@@ -34,6 +34,34 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ categories, se
         setEditingId(newId);
     };
 
+    const handleMoveCategory = (index: number, direction: 'up' | 'down') => {
+        const sortedCategories = [...categories].sort((a, b) => (a.order || 0) - (b.order || 0));
+        if (direction === 'up' && index > 0) {
+            // Swap orders
+            const current = sortedCategories[index];
+            const prev = sortedCategories[index - 1];
+            // Swap logic: if they have order, swap. If not, assign index.
+            // Best approach: Re-assign orders for all based on current index, then swap.
+            // Actually, simplest is to assume the array passed in `categories` is ALREADY sorted by service
+            // But to be safe, let's use the sorted array index
+            const tempOrder = current.order ?? index;
+            const prevOrder = prev.order ?? (index - 1);
+
+            // Just swap their orders in DB
+            onUpdate(current.id, { order: prevOrder });
+            onUpdate(prev.id, { order: tempOrder });
+
+        } else if (direction === 'down' && index < sortedCategories.length - 1) {
+            const current = sortedCategories[index];
+            const next = sortedCategories[index + 1];
+            const tempOrder = current.order ?? index;
+            const nextOrder = next.order ?? (index + 1);
+
+            onUpdate(current.id, { order: nextOrder });
+            onUpdate(next.id, { order: tempOrder });
+        }
+    };
+
     return (
         <div className="space-y-6 animate-in slide-in-from-right duration-500">
             {onBack && (
@@ -46,7 +74,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ categories, se
             </button>
 
             <div className="grid grid-cols-1 gap-4">
-                {categories.map(cat => {
+                {categories.map((cat, idx) => {
                     const itemCount = items.filter(i => i.categoryId === cat.id).length;
                     return (
                         <div key={cat.id} className={`bg-white p-6 rounded-[24px] border ${cat.isActive === false ? 'border-red-100 bg-red-50/10' : 'border-gray-100'} shadow-sm transition-all`}>
@@ -57,6 +85,23 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ categories, se
                                         onClick={() => setMediaModalId(cat.id)}
                                         className="absolute inset-0 bg-black/0 hover:bg-black/20 w-full h-full transition-colors cursor-pointer"
                                     />
+                                    {/* Sort Buttons Overlay */}
+                                    <div className="absolute top-2 left-2 flex flex-col gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                        <button
+                                            onClick={(e) => { e.stopPropagation(); handleMoveCategory(idx, 'up'); }}
+                                            disabled={idx === 0}
+                                            className="w-6 h-6 bg-white/30 backdrop-blur-md rounded-full text-white flex items-center justify-center hover:bg-[#c68a53] disabled:opacity-20"
+                                        >
+                                            ↑
+                                        </button>
+                                        <button
+                                            onClick={(e) => { e.stopPropagation(); handleMoveCategory(idx, 'down'); }}
+                                            disabled={idx === categories.length - 1}
+                                            className="w-6 h-6 bg-white/30 backdrop-blur-md rounded-full text-white flex items-center justify-center hover:bg-[#c68a53] disabled:opacity-20"
+                                        >
+                                            ↓
+                                        </button>
+                                    </div>
                                     <div className="absolute bottom-0 left-0 right-0 bg-black/50 text-white text-[10px] py-1 text-center font-bold pointer-events-none">{t.changeImage}</div>
                                 </div>
 

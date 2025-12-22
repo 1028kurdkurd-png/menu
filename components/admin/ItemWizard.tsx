@@ -87,7 +87,12 @@ const ItemWizard: React.FC<ItemWizardProps> = ({ categories, sections, onSave, o
                     <button onClick={() => setStep(1)} className="bg-gray-100 hover:bg-gray-200 p-3 rounded-full transition-colors">
                         <ChevronRight className="rtl:rotate-180" />
                     </button>
-                    <h2 className="text-2xl md:text-3xl font-black text-[#231f20]">{t.selectCategory}</h2>
+                    <div>
+                        <h2 className="text-2xl md:text-3xl font-black text-[#231f20]">{t.selectCategory}</h2>
+                        <p className="text-[#c68a53] font-bold text-sm">
+                            {sections?.find(s => s.id === selectedSectionId)?.translations.en} / {sections?.find(s => s.id === selectedSectionId)?.translations.ku}
+                        </p>
+                    </div>
                 </div>
 
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">

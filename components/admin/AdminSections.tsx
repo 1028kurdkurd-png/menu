@@ -34,8 +34,35 @@ const AdminSections: React.FC<AdminSectionsProps> = ({ sections, onAdd, onUpdate
         setNewSection({ translations: { ku: '', ar: '', fa: '', en: '' } });
     };
 
+
+    const handleMove = (index: number, direction: 'up' | 'down') => {
+        const newSections = [...sections];
+        if (direction === 'up' && index > 0) {
+            // Swap with previous
+            const temp = newSections[index];
+            newSections[index] = newSections[index - 1];
+            newSections[index - 1] = temp;
+        } else if (direction === 'down' && index < newSections.length - 1) {
+            // Swap with next
+            const temp = newSections[index];
+            newSections[index] = newSections[index + 1];
+            newSections[index + 1] = temp;
+        } else {
+            return;
+        }
+
+        // Update orders in DB
+        // We assign order based on the new array index
+        newSections.forEach((sec, idx) => {
+            if (sec.order !== idx) {
+                onUpdate(sec.id, { order: idx });
+            }
+        });
+    };
+
     return (
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            {/* ... Header ... */}
             <div className="flex items-center justify-between">
                 <div>
                     <h2 className="text-3xl font-black text-[#231f20]">{t.sects.main} ({t.manageMenu})</h2>
@@ -104,16 +131,35 @@ const AdminSections: React.FC<AdminSectionsProps> = ({ sections, onAdd, onUpdate
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {sections.map(section => (
+                {sections.map((section, idx) => (
                     <div key={section.id} className="group relative bg-white rounded-[35px] shadow-lg hover:shadow-2xl transition-all duration-300 border border-gray-50 overflow-hidden">
                         <div className="h-40 w-full relative overflow-hidden">
                             <img src={section.image} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" loading="lazy" />
                             <div className="absolute inset-0 bg-black/40 group-hover:bg-black/50 transition-colors"></div>
-                            <div className="absolute inset-0 flex items-center justify-center">
+
+                            {/* Order Buttons */}
+                            <div className="absolute top-4 left-4 flex flex-col gap-1 z-20 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <button
+                                    onClick={(e) => { e.stopPropagation(); handleMove(idx, 'up'); }}
+                                    disabled={idx === 0}
+                                    className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-md text-white flex items-center justify-center hover:bg-[#c68a53] disabled:opacity-30 disabled:hover:bg-white/20"
+                                >
+                                    ↑
+                                </button>
+                                <button
+                                    onClick={(e) => { e.stopPropagation(); handleMove(idx, 'down'); }}
+                                    disabled={idx === sections.length - 1}
+                                    className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-md text-white flex items-center justify-center hover:bg-[#c68a53] disabled:opacity-30 disabled:hover:bg-white/20"
+                                >
+                                    ↓
+                                </button>
+                            </div>
+
+                            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                                 <h3 className="text-white text-3xl font-black uppercase drop-shadow-lg">{section.translations.ku}</h3>
                             </div>
                             {editingId === section.id && (
-                                <div className="absolute inset-0 bg-black/60 flex items-center justify-center z-10 p-4">
+                                <div className="absolute inset-0 bg-black/60 flex items-center justify-center z-10 p-4 pointer-events-auto">
                                     <div className="bg-white rounded-xl p-4 w-full flex flex-col gap-2">
                                         <button
                                             onClick={() => {

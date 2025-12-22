@@ -41,6 +41,43 @@ const ItemsList: React.FC<ItemsListProps> = ({ items, categories, onUpdate, onDe
         }
     };
 
+    const handleMoveItem = (index: number, direction: 'up' | 'down') => {
+        // We must operate on the FILTERED items or the FULL items? 
+        // If we only sort filtered items, it might be weird. 
+        // BUT usually admin wants to sort within a category. 
+        // If sorting "All Items", it handles global order.
+
+        // Let's operate on the displayed list `filteredItems` to make it intuitive.
+        // BUT `filteredItems` is derived. We need to find the real items in `items` array to update.
+        // Actually, simplest is to finding the item in the full `items` list and swapping with its neighbor in the FULL list 
+        // OR standard reordering.
+
+        // User Requirement: "Sort items ...". 
+        // If filter is active (specific category), we should sort relative to that category?
+        // Let's implement global sort for now, assuming user will likely sort inside a category view.
+        // Wait, if I'm in Category A, and I move Item X up, it swaps with Item Y (also in Cat A).
+        // If I'm in "All", it swaps with whatever is above it.
+
+        // Let's use the `items` prop passed in which IS sorted by `menuService`.
+        // We find the item at `index` (which index? `items.indexOf(item)`).
+
+        if (direction === 'up' && index > 0) {
+            const current = items[index];
+            const prev = items[index - 1];
+            const tempOrder = current.order ?? index;
+            const prevOrder = prev.order ?? (index - 1);
+            onUpdate(current.id, { order: prevOrder });
+            onUpdate(prev.id, { order: tempOrder });
+        } else if (direction === 'down' && index < items.length - 1) {
+            const current = items[index];
+            const next = items[index + 1];
+            const tempOrder = current.order ?? index;
+            const nextOrder = next.order ?? (index + 1);
+            onUpdate(current.id, { order: nextOrder });
+            onUpdate(next.id, { order: tempOrder });
+        }
+    };
+
     if (isAdding && onAdd) {
         return (
             <div className="animate-in slide-in-from-right duration-300">
@@ -126,6 +163,22 @@ const ItemsList: React.FC<ItemsListProps> = ({ items, categories, onUpdate, onDe
                             </div>
 
                             <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <div className="flex flex-col gap-1 mr-2">
+                                    <button
+                                        onClick={(e) => { e.stopPropagation(); handleMoveItem(items.indexOf(item), 'up'); }}
+                                        disabled={items.indexOf(item) === 0}
+                                        className="w-6 h-6 bg-gray-100 rounded-full text-gray-500 flex items-center justify-center hover:bg-[#c68a53] hover:text-white disabled:opacity-20"
+                                    >
+                                        ↑
+                                    </button>
+                                    <button
+                                        onClick={(e) => { e.stopPropagation(); handleMoveItem(items.indexOf(item), 'down'); }}
+                                        disabled={items.indexOf(item) === items.length - 1}
+                                        className="w-6 h-6 bg-gray-100 rounded-full text-gray-500 flex items-center justify-center hover:bg-[#c68a53] hover:text-white disabled:opacity-20"
+                                    >
+                                        ↓
+                                    </button>
+                                </div>
                                 <button
                                     onClick={() => setEditingId(item.id)}
                                     className="p-3 bg-blue-50 text-blue-500 rounded-xl hover:bg-blue-100 transition-colors"

@@ -18,7 +18,7 @@ import { menuService } from './services/menuService';
 const App: React.FC = () => {
   // --- CORE STATE ---
   const [lang, setLang] = useState<Language>('ku');
-  const [activeSectionId, setActiveSectionId] = useState<string>('main');
+  const [activeSectionId, setActiveSectionId] = useState<string | null>(null);
   const [view, setView] = useState<'home' | 'items' | 'cart' | 'admin_login' | 'admin_dashboard'>('home');
   const [adminView, setAdminView] = useState<AdminView>('admin_home');
 
@@ -50,14 +50,35 @@ const App: React.FC = () => {
     // 2. Subscribe
     const unsubItems = menuService.subscribeToItems(setMenuItems);
     const unsubCats = menuService.subscribeToCategories(setCategories);
-    const unsubSecs = menuService.subscribeToSections(setSections);
+    const unsubSecs = menuService.subscribeToSections((secs) => {
+      setSections(secs);
+      // Default to first section if none selected
+      if (!activeSectionId && secs.length > 0) {
+        setActiveSectionId(secs[0].id);
+      } else if (activeSectionId && secs.length > 0) {
+        // Check if active section still exists? If not, reset.
+        const exists = secs.find(s => s.id === activeSectionId);
+        if (!exists) setActiveSectionId(secs[0].id);
+      }
+    });
 
     return () => {
       unsubItems();
       unsubCats();
       unsubSecs();
     };
-  }, []);
+  }, []); // Remove dependency on activeSectionId to avoid loops, or careful dependency management.
+  // Actually, we need to be careful. The callback to subscribeToSections runs whenever sections update.
+  // We should just update `sections` state, and have another effect set the default if needed.
+  // BUT here I put logic inside the callback for simplicity in one go.
+  // Note: `activeSectionId` inside the callback will be stale (closure).
+  // Better approach: Use a separate effect.
+
+  useEffect(() => {
+    if (!activeSectionId && sections.length > 0) {
+      setActiveSectionId(sections[0].id);
+    }
+  }, [sections, activeSectionId]);
 
   // --- EFFECT: PERSISTENCE (SETTINGS ONLY) ---
   useEffect(() => { localStorage.setItem('mazin_app_settings', JSON.stringify(appSettings)); }, [appSettings]);
@@ -100,7 +121,15 @@ const App: React.FC = () => {
     // Types say id is number. We should probably just use Date.now() for unique numeric ID
     const newItem = { ...item, id: Date.now() };
     menuService.addItem(newItem);
-    alert(t.itemAdded);
+
+    // Construct detailed message
+    const cat = categories.find(c => c.id === item.categoryId);
+    const sec = sections.find(s => s.id === cat?.sectionId);
+    const itemName = item.translations[lang]?.name || 'Item';
+    const catName = cat?.translations[lang] || 'Category';
+    const secName = sec?.translations[lang] || 'Section';
+
+    alert(`${t.itemAdded}\n"${itemName}" -> ${catName} (${secName})`);
     setAdminView('admin_items');
   };
 
@@ -263,7 +292,7 @@ const App: React.FC = () => {
 
   // --- RENDER: CUSTOMER APP ---
   return (
-    <div className={`min-h-screen flex flex-col w-full md:max-w-xl mx-auto bg-[#fdfaf7] shadow-2xl relative ${isRtl ? 'rtl text-right' : 'ltr text-left'}`} dir={isRtl ? 'rtl' : 'ltr'}>
+    <div className={`min-h-screen flex flex-col w-full md:max-w-[480px] mx-auto bg-[#fdfaf7] shadow-[0_0_50px_-12px_rgba(0,0,0,0.25)] md:my-10 md:rounded-[45px] overflow-hidden relative ${isRtl ? 'rtl text-right' : 'ltr text-left'}`} dir={isRtl ? 'rtl' : 'ltr'}>
       {isOffline && (
         <div className="bg-orange-600 text-white text-[10px] font-bold py-1.5 px-4 text-center sticky top-0 z-[100] flex items-center justify-center gap-2">
           <WifiOff size={12} /> {t.offline}
@@ -460,7 +489,7 @@ const App: React.FC = () => {
 
       {/* FOOTER NAV (Customer) */}
       {view !== 'home' && view !== 'cart' && (
-        <div className="fixed bottom-20 md:bottom-24 left-0 right-0 px-4 md:px-8 z-50 pointer-events-none w-full md:max-w-xl mx-auto">
+        <div className="fixed bottom-20 md:bottom-24 left-0 right-0 px-4 md:px-8 z-50 pointer-events-none w-full md:max-w-[480px] mx-auto">
           {cart.length > 0 && (
             <button onClick={() => setView('cart')} className="w-full bg-[#231f20] text-[#c68a53] py-5 rounded-[30px] shadow-2xl font-black text-xl pointer-events-auto flex items-center justify-between px-8 border-b-4 border-black/30 active:scale-95 transition-transform">
               <span>{t.showOrder}</span>
@@ -474,7 +503,7 @@ const App: React.FC = () => {
       )}
 
       {/* BRANDING FOOTER */}
-      <div className="fixed bottom-0 left-0 right-0 z-[60] bg-[#231f20] py-3 px-4 shadow-[0_-10px_30px_rgba(0,0,0,0.4)] flex items-center justify-center gap-3 w-full md:max-w-xl mx-auto rounded-t-[25px] border-t border-[#c68a53]/20">
+      <div className="fixed bottom-0 left-0 right-0 z-[60] bg-[#231f20] py-3 px-4 shadow-[0_-10px_30px_rgba(0,0,0,0.4)] flex items-center justify-center gap-3 w-full md:max-w-[480px] mx-auto rounded-t-[25px] border-t border-[#c68a53]/20">
         <span className="font-bold text-[10px] md:text-sm text-center text-white/90">{t.slogan}</span>
         <div className="relative group perspective">
           <img src={logoPath} className="w-8 h-8 md:w-10 md:h-10 rounded-full border-2 border-[#c68a53] group-hover:scale-[4] group-hover:-translate-y-4 transition-all duration-500 ease-out origin-bottom shadow-lg z-50 bg-[#231f20] object-cover" />

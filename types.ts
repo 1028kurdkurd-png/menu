@@ -113,6 +113,7 @@ export interface MenuItem {
   price: number;
   image: string;
   emoji?: string;
+  order?: number;
   calories?: number;
   macros?: {
     protein: number;
@@ -126,6 +127,7 @@ export interface Section {
   id: string;
   image: string;
   emoji?: string;
+  order?: number;
   translations: Record<Language, string>;
 }
 
@@ -134,6 +136,7 @@ export interface Category {
   sectionId: string;
   image: string;
   emoji?: string;
+  order?: number;
   translations: Record<Language, string>;
   isActive?: boolean;
 }

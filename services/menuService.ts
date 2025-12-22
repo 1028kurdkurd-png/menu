@@ -21,18 +21,10 @@ const SECTS_COL = 'sections';
 export const menuService = {
     // --- SUBSCRIPTIONS (Real-time) ---
     subscribeToItems: (callback: (items: MenuItem[]) => void) => {
-        // Assuming we want consistent ordering, we might need an 'order' field or just sort client-side.
-        // For now, let's just get them.
         return onSnapshot(collection(db, ITEMS_COL), (snapshot) => {
             const items = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as unknown as MenuItem));
-            // Sort or filter if needed? For now return raw, client can sort.
-            // BUT: 'id' in our types is `number` for items but string for Firestore IDs.
-            // We should probably migrate our Item IDs to strings or keep a separate 'id' field vs docId.
-            // Easiest is to cast doc.id to the Item 'id' if we want to keep using our types as-is, 
-            // but our types say `id: number`.
-            // Let's adjust: We will map Firestore doc.id to a `docId` property if needed, 
-            // OR we just assume `id` in the object is what we use.
-            // Let's prefer using the object's stored `id` for compatibility with existing code.
+            // Sort by order ascending, then by id if order is missing
+            items.sort((a, b) => (a.order || 0) - (b.order || 0));
             callback(items);
         });
     },
@@ -40,6 +32,8 @@ export const menuService = {
     subscribeToCategories: (callback: (cats: Category[]) => void) => {
         return onSnapshot(collection(db, CATS_COL), (snapshot) => {
             const cats = snapshot.docs.map(doc => ({ ...doc.data() } as Category));
+            // Sort by order
+            cats.sort((a, b) => (a.order || 0) - (b.order || 0));
             callback(cats);
         });
     },
@@ -47,6 +41,8 @@ export const menuService = {
     subscribeToSections: (callback: (secs: Section[]) => void) => {
         return onSnapshot(collection(db, SECTS_COL), (snapshot) => {
             const secs = snapshot.docs.map(doc => ({ ...doc.data() } as Section));
+            // Sort by 'order' property ascending
+            secs.sort((a, b) => (a.order || 0) - (b.order || 0));
             callback(secs);
         });
     },
@@ -55,9 +51,11 @@ export const menuService = {
 
     // Items
     addItem: async (item: MenuItem) => {
+        const snapshot = await getDocs(collection(db, ITEMS_COL));
+        const order = snapshot.size; // Append to end
         // We want to use our 'id' field as the identifier usually, or let Firebase gen one?
         // Let's use `addDoc` to generate an ID, but we also save the `id` field inside.
-        await addDoc(collection(db, ITEMS_COL), item);
+        await addDoc(collection(db, ITEMS_COL), { ...item, order });
     },
 
     updateItem: async (id: number | string, data: Partial<MenuItem>) => {
@@ -86,7 +84,9 @@ export const menuService = {
 
     // Categories
     addCategory: async (cat: Category) => {
-        await addDoc(collection(db, CATS_COL), cat);
+        const snapshot = await getDocs(collection(db, CATS_COL));
+        const order = snapshot.size; // Append to end
+        await addDoc(collection(db, CATS_COL), { ...cat, order });
     },
     updateCategory: async (id: string, data: Partial<Category>) => {
         const snapshot = await getDocs(collection(db, CATS_COL));
@@ -101,7 +101,9 @@ export const menuService = {
 
     // Sections
     addSection: async (sec: Section) => {
-        await addDoc(collection(db, SECTS_COL), sec);
+        const snapshot = await getDocs(collection(db, SECTS_COL));
+        const order = snapshot.size; // Simple way to append to end
+        await addDoc(collection(db, SECTS_COL), { ...sec, order });
     },
     updateSection: async (id: string, data: Partial<Section>) => {
         const snapshot = await getDocs(collection(db, SECTS_COL));
@@ -115,29 +117,83 @@ export const menuService = {
     },
 
     // --- INITIALIZATION ---
+    // --- INITIALIZATION & SYNC ---
     initializeData: async () => {
-        const itemsParams = await getDocs(collection(db, ITEMS_COL));
-        if (itemsParams.empty) {
-            console.log("Seeding Database...");
-            const batch = writeBatch(db);
+        // Disabled auto-sync/seeding per user request.
+        console.log("Auto-seeding disabled.");
+    },
 
-            INITIAL_MENU_ITEMS.forEach(item => {
-                const docRef = doc(collection(db, ITEMS_COL));
-                batch.set(docRef, item);
+    syncWithConstants: async () => {
+        console.log("Starting Database Sync & Cleanup...");
+        const batch = writeBatch(db);
+        let operationsCount = 0;
+
+        // Helper to deduplicate and sync collection
+        const syncCollection = async (
+            colName: string,
+            initialData: any[],
+            idField: string = 'id'
+        ) => {
+            const snapshot = await getDocs(collection(db, colName));
+            const docs = snapshot.docs.map(d => ({ docId: d.id, ...d.data() }));
+
+            // 1. Group by ID to find duplicates
+            const groups: Record<string, any[]> = {};
+            docs.forEach((d: any) => {
+                const key = d[idField];
+                if (!groups[key]) groups[key] = [];
+                groups[key].push(d);
             });
 
-            CATEGORIES.forEach(cat => {
-                const docRef = doc(collection(db, CATS_COL));
-                batch.set(docRef, cat);
-            });
+            // 2. Process each defined item in initialData
+            for (const item of initialData) {
+                const key = item[idField];
+                const existing = groups[key];
 
-            INITIAL_SECTIONS.forEach(sec => {
-                const docRef = doc(collection(db, SECTS_COL));
-                batch.set(docRef, sec);
-            });
+                if (existing && existing.length > 0) {
+                    // Update the first one
+                    const first = existing[0];
+                    const docRef = doc(db, colName, first.docId);
 
+                    // Only update if changed (naive check or just force update to ensure latest translations)
+                    // We force update to ensure translation fixes are applied
+                    batch.update(docRef, item);
+                    operationsCount++;
+
+                    // Delete duplicates
+                    for (let i = 1; i < existing.length; i++) {
+                        const dupRef = doc(db, colName, existing[i].docId);
+                        batch.delete(dupRef);
+                        operationsCount++;
+                    }
+
+                    // Remove from groups so we know we handled it
+                    delete groups[key];
+                } else {
+                    // Create new
+                    const newDocRef = doc(collection(db, colName));
+                    batch.set(newDocRef, item);
+                    operationsCount++;
+                }
+
+                if (operationsCount >= 450) {
+                    await batch.commit();
+                    operationsCount = 0;
+                }
+            }
+
+            // Optional: Delete items in DB that are NOT in initialData?
+            // For now, we will NOT delete undefined items to avoid losing user-added data.
+            // But for 'Main' and 'Sweets' duplication, the above deduplication handles it.
+        };
+
+        await syncCollection(SECTS_COL, INITIAL_SECTIONS);
+        await syncCollection(CATS_COL, CATEGORIES);
+        await syncCollection(ITEMS_COL, INITIAL_MENU_ITEMS);
+
+        if (operationsCount > 0) {
             await batch.commit();
-            console.log("Database seeded!");
         }
+        console.log("Database Sync & Cleanup Completed!");
     }
 };

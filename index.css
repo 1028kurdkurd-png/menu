@@ -3,24 +3,118 @@
 @tailwind utilities;
 
 /* Minimal site stylesheet to avoid build warning and provide basic defaults */
-:root{--primary:#231f20;--accent:#c68a53;--light:#fdfaf7}
-html,body,#root{height:100%;}
-body{margin:0;padding:0;background:var(--light);color:var(--primary);font-family:Vazirmatn,Inter,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial}
-img{max-width:100%;height:auto;display:block}
-.rtl{direction:rtl}
-.ltr{direction:ltr}
+:root {
+    --primary: #231f20;
+    --accent: #c68a53;
+    --light: #fdfaf7
+}
+
+html,
+body,
+#root {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    color: var(--primary);
+    font-family: Vazirmatn, Inter, system-ui, -apple-system, Segoe UI, Roboto, 'Helvetica Neue', Arial
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+    display: block
+}
+
+.rtl {
+    direction: rtl
+}
+
+.ltr {
+    direction: ltr
+}
+
 /* Small helpers used across the app */
-.container{max-width:640px;margin:0 auto;padding:12px}
-.hidden{display:none}
+.container {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 12px
+}
 
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes slideInRight { from { transform: translateX(20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-@keyframes slideInUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-@keyframes scaleIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.hidden {
+    display: none
+}
 
-.animate-in { animation-duration: 0.3s; animation-fill-mode: both; }
-.fade-in { animation-name: fadeIn; }
-.slide-in-from-right { animation-name: slideInRight; }
-.slide-in-from-bottom-4 { animation-name: slideInUp; }
-.zoom-in-95 { animation-name: scaleIn; }
-.view-transition { animation: fadeIn 0.4s ease-out; }
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(20px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideInUp {
+    from {
+        transform: translateY(20px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes scaleIn {
+    from {
+        transform: scale(0.95);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.animate-in {
+    animation-duration: 0.3s;
+    animation-fill-mode: both;
+}
+
+.fade-in {
+    animation-name: fadeIn;
+}
+
+.slide-in-from-right {
+    animation-name: slideInRight;
+}
+
+.slide-in-from-bottom-4 {
+    animation-name: slideInUp;
+}
+
+.zoom-in-95 {
+    animation-name: scaleIn;
+}
+
+.view-transition {
+    animation: fadeIn 0.4s ease-out;
+}
