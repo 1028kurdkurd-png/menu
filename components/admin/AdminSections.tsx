@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Section, Language } from '../../types';
 import { Plus, Edit2, Trash2, Image, Type } from 'lucide-react';
 import MediaLibrary from './MediaLibrary';
+import { TranslationStrings } from '../../types';
 
 interface AdminSectionsProps {
     sections: Section[];
@@ -10,9 +11,10 @@ interface AdminSectionsProps {
     onUpdate: (id: string, section: Partial<Section>) => void;
     onDelete: (id: string) => void;
     onSelect: (id: string) => void;
+    t: TranslationStrings;
 }
 
-const AdminSections: React.FC<AdminSectionsProps> = ({ sections, onAdd, onUpdate, onDelete, onSelect }) => {
+const AdminSections: React.FC<AdminSectionsProps> = ({ sections, onAdd, onUpdate, onDelete, onSelect, t }) => {
     const [isAdding, setIsAdding] = useState(false);
     const [openMedia, setOpenMedia] = useState(false);
     const [newSection, setNewSection] = useState<Partial<Section>>({
@@ -36,21 +38,21 @@ const AdminSections: React.FC<AdminSectionsProps> = ({ sections, onAdd, onUpdate
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
             <div className="flex items-center justify-between">
                 <div>
-                    <h2 className="text-3xl font-black text-[#231f20]">بەشەکان (Sections)</h2>
-                    <p className="text-gray-500 mt-1">بەڕێوەبردنی بەشە سەرەکییەکان (نموونە: سەرەکی، شیرینی، خواردنەوەکان)</p>
+                    <h2 className="text-3xl font-black text-[#231f20]">{t.sects.main} ({t.manageMenu})</h2>
+                    <p className="text-gray-500 mt-1">{t.manageMenu}</p>
                 </div>
                 <button onClick={() => setIsAdding(true)} className="bg-[#231f20] text-[#c68a53] px-6 py-3 rounded-2xl font-bold flex items-center gap-2 hover:bg-[#c68a53] hover:text-white transition-colors">
                     <Plus size={20} />
-                    زیادکردنی بەش
+                    {t.addItem}
                 </button>
             </div>
 
             {isAdding && (
                 <div className="bg-white p-6 rounded-[30px] shadow-xl border border-gray-100 space-y-4">
-                    <h3 className="text-xl font-bold text-[#231f20] mb-4">زیادکردنی بەشی نوێ</h3>
+                    <h3 className="text-xl font-bold text-[#231f20] mb-4">{t.createCategory}</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <input
-                            placeholder="Section ID (e.g., drinks)"
+                            placeholder={t.sectionIdPlaceholder}
                             value={newSection.id || ''}
                             onChange={e => setNewSection({ ...newSection, id: e.target.value.toLowerCase().replace(/\s+/g, '_') })}
                             className="p-4 bg-gray-50 rounded-xl outline-none focus:ring-2 ring-[#c68a53]/20"
@@ -59,7 +61,7 @@ const AdminSections: React.FC<AdminSectionsProps> = ({ sections, onAdd, onUpdate
                             {newSection.image ? (
                                 <img src={newSection.image} className="w-full h-full object-cover opacity-50 group-hover:opacity-100" />
                             ) : (
-                                <span className="text-gray-400 text-sm font-bold flex items-center gap-2"><Image size={16} /> Wêne (Image)</span>
+                                <span className="text-gray-400 text-sm font-bold flex items-center gap-2"><Image size={16} /> {t.chooseImage}</span>
                             )}
                             <button onClick={() => setOpenMedia(true)} className="absolute inset-0 w-full h-full cursor-pointer bg-transparent" />
                         </div>
@@ -74,6 +76,7 @@ const AdminSections: React.FC<AdminSectionsProps> = ({ sections, onAdd, onUpdate
                                         setNewSection(prev => ({ ...prev, image: img.data }));
                                         setOpenMedia(false);
                                     }}
+                                    t={t}
                                 />
                             </div>
                         </div>
@@ -94,8 +97,8 @@ const AdminSections: React.FC<AdminSectionsProps> = ({ sections, onAdd, onUpdate
                         ))}
                     </div>
                     <div className="flex justify-end gap-3 pt-4">
-                        <button onClick={() => setIsAdding(false)} className="px-6 py-3 rounded-xl font-bold text-gray-400 hover:bg-gray-100">Cancel</button>
-                        <button onClick={handleAdd} className="bg-[#231f20] text-[#c68a53] px-8 py-3 rounded-xl font-bold shadow-lg">Save Section</button>
+                        <button onClick={() => setIsAdding(false)} className="px-6 py-3 rounded-xl font-bold text-gray-400 hover:bg-gray-100">{t.cancel}</button>
+                        <button onClick={handleAdd} className="bg-[#231f20] text-[#c68a53] px-8 py-3 rounded-xl font-bold shadow-lg">{t.saveSection}</button>
                     </div>
                 </div>
             )}
@@ -114,19 +117,15 @@ const AdminSections: React.FC<AdminSectionsProps> = ({ sections, onAdd, onUpdate
                                     <div className="bg-white rounded-xl p-4 w-full flex flex-col gap-2">
                                         <button
                                             onClick={() => {
-                                                setNewSection(section); // Hack: use newSection state or a dedicated one
+                                                setNewSection(section);
                                                 setOpenMedia(true);
-                                                // Note: Ideally we pass a context ID to MediaLibrary to know what we are updating
-                                                // For now, let's keep it simple: Add Section uses it. 
-                                                // EDIT IMAGE Not fully implemented in this block without more state.
-                                                // Just showing the button as placeholder or strict edit mode.
                                                 alert("To change image, delete and re-create or use the advanced edit below.");
                                             }}
                                             className="bg-[#231f20] text-white px-4 py-2 rounded-lg font-bold text-xs"
                                         >
-                                            Change Image (Requires Re-Add currently)
+                                            {t.changeImage}
                                         </button>
-                                        <p className="text-[10px] text-gray-500 text-center">Delete & Re-add to change ID/Image fully</p>
+                                        <p className="text-[10px] text-gray-500 text-center">{t.deleteConfirm}</p>
                                     </div>
                                 </div>
                             )}
@@ -159,7 +158,7 @@ const AdminSections: React.FC<AdminSectionsProps> = ({ sections, onAdd, onUpdate
                                     onClick={() => onSelect(section.id)}
                                     className="flex-1 bg-[#231f20] text-white py-3 rounded-xl font-bold text-sm hover:bg-[#c68a53] transition-colors shadow-lg"
                                 >
-                                    Manage Categories
+                                    {t.categories}
                                 </button>
                                 <button
                                     onClick={() => setEditingId(editingId === section.id ? null : section.id)}

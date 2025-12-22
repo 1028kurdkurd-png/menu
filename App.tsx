@@ -13,6 +13,8 @@ import { CategoryManager, SettingsManager } from './components/admin/Managers';
 import MediaLibrary from './components/admin/MediaLibrary';
 import { AdminView } from './components/admin/AdminLayout';
 
+import { menuService } from './services/menuService';
+
 const App: React.FC = () => {
   // --- CORE STATE ---
   const [lang, setLang] = useState<Language>('ku');
@@ -30,47 +32,34 @@ const App: React.FC = () => {
   const [, setIsAdmin] = useState(false);
   const [isOffline, setIsOffline] = useState(!navigator.onLine);
 
-  // --- DATA STATE (PERSISTED) ---
-  const [menuItems, setMenuItems] = useState<MenuItem[]>(() => {
-    const saved = localStorage.getItem('mazin_menu_items');
-    return saved ? JSON.parse(saved) : INITIAL_MENU_ITEMS;
-  });
-
-  const [categories, setCategories] = useState<Category[]>(() => {
-    const saved = localStorage.getItem('mazin_categories');
-    return saved ? JSON.parse(saved) : CATEGORIES;
-  });
-
-  const [sections, setSections] = useState<Section[]>(() => {
-    const saved = localStorage.getItem('mazin_sections');
-    return saved ? JSON.parse(saved) : INITIAL_SECTIONS;
-  });
+  // --- DATA STATE (FIRESTORE SYNCED) ---
+  const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [sections, setSections] = useState<Section[]>([]);
 
   const [appSettings, setAppSettings] = useState<Record<string, any>>(() => {
     const saved = localStorage.getItem('mazin_app_settings');
     return saved ? JSON.parse(saved) : {};
   });
 
-  // --- EFFECT: DATA MIGRATION (Fix missing sections) ---
+  // --- EFFECT: FIRESTORE SUBSCRIPTIONS ---
   useEffect(() => {
-    setCategories(prev => {
-      let changed = false;
-      const migrated = prev.map(c => {
-        // Migration: sect -> sectionId
-        if ((c as any).sect && !c.sectionId) {
-          changed = true;
-          return { ...c, sectionId: (c as any).sect }; // 'main' or 'sweets' usually match
-        }
-        return c;
-      });
-      return changed ? migrated : prev;
-    });
+    // 1. Initialize DB if empty
+    menuService.initializeData();
+
+    // 2. Subscribe
+    const unsubItems = menuService.subscribeToItems(setMenuItems);
+    const unsubCats = menuService.subscribeToCategories(setCategories);
+    const unsubSecs = menuService.subscribeToSections(setSections);
+
+    return () => {
+      unsubItems();
+      unsubCats();
+      unsubSecs();
+    };
   }, []);
 
-  // --- EFFECT: PERSISTENCE ---
-  useEffect(() => { localStorage.setItem('mazin_menu_items', JSON.stringify(menuItems)); }, [menuItems]);
-  useEffect(() => { localStorage.setItem('mazin_categories', JSON.stringify(categories)); }, [categories]);
-  useEffect(() => { localStorage.setItem('mazin_sections', JSON.stringify(sections)); }, [sections]);
+  // --- EFFECT: PERSISTENCE (SETTINGS ONLY) ---
   useEffect(() => { localStorage.setItem('mazin_app_settings', JSON.stringify(appSettings)); }, [appSettings]);
 
   // --- EFFECT: URL CHECK (ADMIN) ---
@@ -92,7 +81,7 @@ const App: React.FC = () => {
       setIsAdmin(true);
       setView('admin_dashboard');
     } else {
-      alert('پاسۆرد هەڵەیە!');
+      alert(t.adminLoginError);
     }
   };
 
@@ -103,17 +92,22 @@ const App: React.FC = () => {
   };
 
   const updateItem = (id: number, patch: Partial<MenuItem>) => {
-    setMenuItems(prev => prev.map(i => i.id === id ? { ...i, ...patch } : i));
+    menuService.updateItem(id, patch);
   };
 
   const addItem = (item: MenuItem) => {
-    setMenuItems(prev => [...prev, item]);
-    alert('خواردن زیادکرا');
-    setAdminView('admin_items'); // Go to list after adding
+    // Generate a random ID if not present? 
+    // Types say id is number. We should probably just use Date.now() for unique numeric ID
+    const newItem = { ...item, id: Date.now() };
+    menuService.addItem(newItem);
+    alert(t.itemAdded);
+    setAdminView('admin_items');
   };
 
   const deleteItem = (id: number) => {
-    setMenuItems(prev => prev.filter(i => i.id !== id));
+    if (confirm(t.deleteConfirm)) {
+      menuService.deleteItem(id);
+    }
   };
 
 
@@ -169,15 +163,16 @@ const App: React.FC = () => {
   // --- RENDER: ADMIN DASHBOARD ---
   if (view === 'admin_dashboard') {
     return (
-      <AdminLayout currentView={adminView} onChangeView={setAdminView} onLogout={handleLogout}>
-        {adminView === 'admin_home' && <AdminDashboard items={menuItems} categories={categories} />}
+      <AdminLayout currentView={adminView} onChangeView={setAdminView} onLogout={handleLogout} t={t}>
+        {adminView === 'admin_home' && <AdminDashboard items={menuItems} categories={categories} t={t} />}
 
         {adminView === 'admin_upload' && (
           <ItemWizard
             categories={categories}
             onSave={addItem}
-            onAddCategory={(cat) => setCategories(prev => [...prev, cat])}
+            onAddCategory={(cat) => menuService.addCategory(cat)}
             onCancel={() => setAdminView('admin_home')}
+            t={t}
           />
         )}
 
@@ -187,15 +182,17 @@ const App: React.FC = () => {
             categories={categories}
             onUpdate={updateItem}
             onDelete={deleteItem}
+            t={t}
           />
         )}
 
         {adminView === 'admin_sections' && (
           <AdminSections
+            t={t}
             sections={sections}
-            onAdd={(s) => setSections(prev => [...prev, s])}
-            onUpdate={(id, s) => setSections(prev => prev.map(sec => sec.id === id ? { ...sec, ...s } : sec))}
-            onDelete={(id) => setSections(prev => prev.filter(sec => sec.id !== id))}
+            onAdd={(s) => menuService.addSection(s)}
+            onUpdate={(id, s) => menuService.updateSection(id, s)}
+            onDelete={(id) => menuService.deleteSection(id)}
             onSelect={(id) => {
               setAdminSelectedSectionId(id);
               setAdminView('admin_categories');
@@ -205,12 +202,13 @@ const App: React.FC = () => {
 
         {adminView === 'admin_categories' && (
           <CategoryManager
+            t={t}
             categories={adminSelectedSectionId ? categories.filter(c => c.sectionId === adminSelectedSectionId) : categories}
             sections={sections}
             items={menuItems}
-            onUpdate={(id, p) => setCategories(prev => prev.map(c => c.id === id ? { ...c, ...p } : c))}
-            onAdd={(c) => setCategories(prev => [...prev, c])}
-            onDelete={(id) => setCategories(prev => prev.filter(c => c.id !== id))}
+            onUpdate={(id, p) => menuService.updateCategory(id, p)}
+            onAdd={(c) => menuService.addCategory(c)}
+            onDelete={(id) => menuService.deleteCategory(id)}
             onBack={adminSelectedSectionId ? () => { setAdminSelectedSectionId(null); setAdminView('admin_sections'); } : undefined}
             onManageItems={(catId) => {
               setAdminSelectedCategoryId(catId);
@@ -228,6 +226,7 @@ const App: React.FC = () => {
             onDelete={deleteItem}
             onAdd={addItem}
             onBack={() => { setAdminSelectedCategoryId(null); setAdminView('admin_categories'); }}
+            t={t}
           />
         )}
 
@@ -255,9 +254,9 @@ const App: React.FC = () => {
         <h2 className="text-3xl font-black text-[#231f20] mb-8">{t.adminLogin}</h2>
         <div className="bg-white p-8 rounded-[40px] shadow-2xl border border-gray-50 flex flex-col gap-6 w-full max-w-md">
           <input type="password" placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} className="w-full bg-gray-50 p-5 rounded-2xl text-center font-bold text-xl outline-none focus:ring-2 ring-[#c68a53]/20" />
-          <button onClick={handleAdminLogin} className="w-full bg-[#231f20] text-[#c68a53] py-5 rounded-2xl font-black text-lg shadow-xl active:scale-95 transition-transform">LOG IN</button>
+          <button onClick={handleAdminLogin} className="w-full bg-[#231f20] text-[#c68a53] py-5 rounded-2xl font-black text-lg shadow-xl active:scale-95 transition-transform">{t.loginButton}</button>
         </div>
-        <button onClick={() => setView('home')} className="mt-8 text-gray-400 font-bold hover:text-[#c68a53]">Return Home</button>
+        <button onClick={() => setView('home')} className="mt-8 text-gray-400 font-bold hover:text-[#c68a53]">{t.backToHome}</button>
       </div>
     );
   }
@@ -267,7 +266,7 @@ const App: React.FC = () => {
     <div className={`min-h-screen flex flex-col w-full md:max-w-xl mx-auto bg-[#fdfaf7] shadow-2xl relative ${isRtl ? 'rtl text-right' : 'ltr text-left'}`} dir={isRtl ? 'rtl' : 'ltr'}>
       {isOffline && (
         <div className="bg-orange-600 text-white text-[10px] font-bold py-1.5 px-4 text-center sticky top-0 z-[100] flex items-center justify-center gap-2">
-          <WifiOff size={12} /> You are offline
+          <WifiOff size={12} /> {t.offline}
         </div>
       )}
 
@@ -301,7 +300,7 @@ const App: React.FC = () => {
             className={`w-40 h-40 md:w-64 md:h-64 bg-[#231f20] rounded-full shadow-[0_0_60px_rgba(198,138,83,0.5)] flex items-center justify-center overflow-hidden mb-4 border-[4px] border-[#c68a53] relative z-20 transition-all duration-1000 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${isLogoZoomed ? 'scale-[2.5] rotate-y-180 shadow-[0_0_100px_rgba(198,138,83,0.8)]' : ''}`}
             style={{ perspective: '1000px', transformStyle: 'preserve-3d' }}
           >
-            <img src={logoPath} className="w-full h-full object-cover" alt="Mazin Logo" onError={(e) => { e.currentTarget.src = 'data:image/svg+xml;base64,...'; }} />
+            <img src={logoPath} className="w-full h-full object-cover" alt={t.logoAlt} onError={(e) => { e.currentTarget.src = 'data:image/svg+xml;base64,...'; }} />
           </button>
 
           <div className="absolute top-8 end-6">
@@ -376,7 +375,7 @@ const App: React.FC = () => {
               </h2>
               <div className="flex items-center gap-1 bg-[#76a35a]/10 px-4 py-1.5 rounded-full">
                 <Leaf size={14} className="text-[#76a35a]" />
-                <span className="text-[10px] font-black text-[#76a35a] uppercase">Premium Keto</span>
+                <span className="text-[10px] font-black text-[#76a35a] uppercase">{t.premiumKeto}</span>
               </div>
             </div>
 
@@ -429,7 +428,7 @@ const App: React.FC = () => {
             {cart.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-28 text-gray-200">
                 <div className="w-32 h-32 bg-gray-50 rounded-full flex items-center justify-center mb-6"><ShoppingBag size={50} strokeWidth={1} /></div>
-                <p className="font-black text-gray-400 uppercase tracking-widest">Your basket is empty</p>
+                <p className="font-black text-gray-400 uppercase tracking-widest">{t.emptyBasket}</p>
               </div>
             ) : (
               <div className="flex flex-col gap-5">
@@ -476,7 +475,7 @@ const App: React.FC = () => {
 
       {/* BRANDING FOOTER */}
       <div className="fixed bottom-0 left-0 right-0 z-[60] bg-[#231f20] py-3 px-4 shadow-[0_-10px_30px_rgba(0,0,0,0.4)] flex items-center justify-center gap-3 w-full md:max-w-xl mx-auto rounded-t-[25px] border-t border-[#c68a53]/20">
-        <span className="font-bold text-[10px] md:text-sm text-center text-white/90">تاکە شوێن بۆ سلامەتی تۆ Mazin For Keto هەڵبژێرە</span>
+        <span className="font-bold text-[10px] md:text-sm text-center text-white/90">{t.slogan}</span>
         <div className="relative group perspective">
           <img src={logoPath} className="w-8 h-8 md:w-10 md:h-10 rounded-full border-2 border-[#c68a53] group-hover:scale-[4] group-hover:-translate-y-4 transition-all duration-500 ease-out origin-bottom shadow-lg z-50 bg-[#231f20] object-cover" />
         </div>

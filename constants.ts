@@ -30,7 +30,79 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       sweets: "شیرینی",
       main: "سەرەکی"
     },
-    categories: {}
+    // New Translations
+    slogan: "تاکە شوێن بۆ سەلامەتی تۆ، مازن بۆ کیتۆ هەڵبژێرە",
+    manageMenu: "بەڕێوەبردنی مێنیو",
+    mediaFolder: "فۆڵدەری وێنەکان",
+    restaurantSettings: "رێکخستنەکان",
+    categories: "هاوپۆلەکان",
+    foods: "خواردنەکان",
+    uploadImage: "دانانی وێنە",
+    active: "چالاک",
+    hidden: "شاراوە",
+    manageFoods: "بەڕێوەبردنی کاڵاکان",
+
+    // Navigation
+    dashboard: "داشبۆرد",
+    sectionsNavbar: "بەشەکان",
+    categoriesNavbar: "هاوپۆلەکان",
+    allItems: "هەموو خواردنەکان",
+    addProduct: "زیادکردنی بەرهەم",
+    settingsNavbar: "ڕێکخستنەکان",
+    mediaLibrary: "فۆڵدەری وێنەکان",
+
+    // Dashboard
+    welcomeAdmin: "بەخێربێیتەوە بەڕێوبەر 👋",
+    dataSummary: "پوختەیەک لە داتاکانی ئەمڕۆ",
+    totalItems: "کۆی بەرهەمەکان",
+    totalCategories: "کۆی هاوپۆلەکان",
+    todaysOrders: "داواکاری ئەمڕۆ",
+    activity: "چالاکی",
+    quickTips: "ڕێنمایی خێرا",
+    tipAdd: "بۆ زیادکردنی خواردن بڕۆ بەشی 'زیادکردن'",
+    tipEdit: "دەتوانیت نرخ و وێنەکان لە 'لیستی خواردن' بگۆڕیت",
+    tipSave: "هەمیشە پاش گۆڕانکاری دوگمەی 'پاشکەوتکردن' دابگرە",
+
+    // Wizard & Forms
+    selectType: "جۆری بەرهەم هەڵبژێرە",
+    typeQuestion: "ئایە بەرهەمەکە سەرەکییە یان شیرینی؟",
+    addNewCategory: "زیادکردنی هاوپۆل",
+    createCategory: "زیادکردنی هاوپۆلی نوێ",
+    kurdishName: "ناوی کوردی",
+    englishName: "English Name",
+    cancel: "پاشگەزبوونەوە",
+    add: "زیادکردن",
+    saveSection: "پاشکەوتکردن",
+    chooseImage: "وێنە هەڵبژێرە",
+    fillAllFields: "تکایە هەموو بەشەکان پڕبکەرەوە",
+    sectionIdPlaceholder: "Section ID (e.g., drinks)",
+    enterId: "ID بنووسە",
+    backToHome: "سەرەکی",
+
+    // Managers
+    restaurantInfo: "زانیاری ڕێستۆرانت (هەموو زمانەکان)",
+    exportJSON: "Export Data (JSON)",
+    exportDesc: "دابەزاندنی هەموو داتاکان وەک فایل",
+    newCategory: "هاوپۆلی نوێ",
+    itemsCount: "Items",
+    changeImage: "گۆڕینی وێنە",
+
+    // Media
+    uploadNew: "زیادکردنی وێنە",
+    uploading: "جارێ دەکرێت...",
+    noImages: "هیچ وێنەیەک نییە",
+    deleteConfirm: "دڵنیایت لە سڕینەوە؟",
+    uploadFailed: "کێشەیەک هەیە لە کاتی بەرزکردنەوە",
+    deleteFailed: "نەتوانرا بسڕدرێتەوە",
+    loading: "چاوەڕوانبە...",
+
+    // Alerts
+    adminLoginError: "پاسۆرد هەڵەیە!",
+    itemAdded: "خواردن زیادکرا",
+    offline: "تۆ ئۆفلاینیت",
+    emptyBasket: "سەبەتەکەت بەتاڵە",
+    premiumKeto: "پریمیۆم کیتۆ",
+    logoAlt: "لۆگۆی مازن",
   },
   ar: {
     restaurantName: "مازن للكيتو",
@@ -60,7 +132,78 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       sweets: "حلويات",
       main: "رئيسي"
     },
-    categories: {}
+    // New Translations
+    slogan: "لأجل سلامتك، اختر مازن للكيتو",
+    manageMenu: "إدارة القائمة",
+    mediaFolder: "مجلد الصور",
+    restaurantSettings: "الإعدادات",
+    categories: "الفئات",
+    foods: "الأطعمة",
+    uploadImage: "رفع صورة",
+    active: "نشط",
+    hidden: "مخفي",
+    manageFoods: "إدارة الأطعمة",
+
+    // Navigation
+    dashboard: "لوحة التحكم",
+    sectionsNavbar: "الأقسام",
+    categoriesNavbar: "الفئات",
+    allItems: "جميع الأطعمة",
+    addProduct: "إضافة منتج",
+    settingsNavbar: "الإعدادات",
+    mediaLibrary: "مكتبة الصور",
+
+    // Dashboard
+    welcomeAdmin: "مرحبًا بك مرة أخرى 👋",
+    dataSummary: "ملخص بيانات اليوم",
+    totalItems: "إجمالي المنتجات",
+    totalCategories: "إجمالي الفئات",
+    todaysOrders: "طلبات اليوم",
+    activity: "النشاط",
+    quickTips: "نصائح سريعة",
+    tipAdd: "لإضافة طعام، انتقل إلى قسم 'إضافة'",
+    tipEdit: "يمكنك تعديل الأسعار والصور من 'قائمة الطعام'",
+    tipSave: "اضغط دائمًا على 'حفظ' بعد التغييرات",
+
+    // Wizard & Forms
+    selectType: "اختر نوع المنتج",
+    typeQuestion: "هل المنتج رئيسي أم حلويات؟",
+    addNewCategory: "إضافة فئة",
+    createCategory: "إنشاء فئة جديدة",
+    kurdishName: "الاسم بالكردي",
+    englishName: "الاسم بالإنجليزية",
+    cancel: "إلغاء",
+    add: "إضافة",
+    saveSection: "حفظ القسم",
+    chooseImage: "اختر صورة",
+    fillAllFields: "يرجى ملء جميع الحقول",
+    sectionIdPlaceholder: "معرف القسم (مثل: drinks)",
+    enterId: "أدخل المعرف",
+    backToHome: "الرئيسية",
+
+    // Managers
+    restaurantInfo: "معلومات المطعم (جميع اللغات)",
+    exportJSON: "تصدير البيانات (JSON)",
+    exportDesc: "تنزيل جميع البيانات كملف",
+    newCategory: "فئة جديدة",
+    itemsCount: "عنصر",
+    changeImage: "تغيير الصورة",
+
+    // Media
+    uploadNew: "رفع صورة جديدة",
+    uploading: "جاري الرفع...",
+    noImages: "لا توجد صور",
+    deleteConfirm: "هل أنت متأكد من الحذف؟",
+    uploadFailed: "فشل الرفع",
+    deleteFailed: "فشل الحذف",
+    loading: "جاري التحميل...",
+
+    adminLoginError: "كلمة المرور غير صحيحة!",
+    itemAdded: "تم إضافة الطعام",
+    offline: "أنت غير متصل بالإنترنت",
+    emptyBasket: "سلتك فارغة",
+    premiumKeto: "كيتو ممتاز",
+    logoAlt: "شعار مازن"
   },
   fa: {
     restaurantName: "مازن برای کیتو",
@@ -90,7 +233,78 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       sweets: "شیرینی",
       main: "اصلی"
     },
-    categories: {}
+    // New Translations
+    slogan: "برای سلامتی خود، مازن برای کیتو را انتخاب کنید",
+    manageMenu: "مدیریت منو",
+    mediaFolder: "پوشه تصاویر",
+    restaurantSettings: "تنظیمات",
+    categories: "دسته‌بندی‌ها",
+    foods: "غذاها",
+    uploadImage: "آپلود تصویر",
+    active: "فعال",
+    hidden: "پنهان",
+    manageFoods: "مدیریت غذاها",
+
+    // Navigation
+    dashboard: "داشبورد",
+    sectionsNavbar: "بخش‌ها",
+    categoriesNavbar: "دسته‌بندی‌ها",
+    allItems: "همه غذاها",
+    addProduct: "افزودن محصول",
+    settingsNavbar: "تنظیمات",
+    mediaLibrary: "کتابخانه تصاویر",
+
+    // Dashboard
+    welcomeAdmin: "خوش آمدید مدیر 👋",
+    dataSummary: "خلاصه داده‌های امروز",
+    totalItems: "کل محصولات",
+    totalCategories: "کل دسته‌بندی‌ها",
+    todaysOrders: "سفارشات امروز",
+    activity: "فعالیت",
+    quickTips: "نکات سریع",
+    tipAdd: "برای افزودن غذا به بخش 'افزودن' بروید",
+    tipEdit: "می‌توانید قیمت و تصاویر را در 'لیست غذا' تغییر دهید",
+    tipSave: "همیشه پس از تغییرات دکمه 'ذخیره' را بزنید",
+
+    // Wizard & Forms
+    selectType: "انتخاب نوع محصول",
+    typeQuestion: "آیا محصول اصلی است یا شیرینی؟",
+    addNewCategory: "افزودن دسته‌بندی",
+    createCategory: "ایجاد دسته‌بندی جدید",
+    kurdishName: "نام کردی",
+    englishName: "نام انگلیسی",
+    cancel: "لغو",
+    add: "افزودن",
+    saveSection: "ذخیره بخش",
+    chooseImage: "انتخاب تصویر",
+    fillAllFields: "لطفا همه فیلدها را پر کنید",
+    sectionIdPlaceholder: "شناسه بخش (مانند: drinks)",
+    enterId: "شناسه را وارد کنید",
+    backToHome: "خانه",
+
+    // Managers
+    restaurantInfo: "اطلاعات رستوران (همه زبان‌ها)",
+    exportJSON: "صدور داده‌ها (JSON)",
+    exportDesc: "دانلود همه داده‌ها به عنوان فایل",
+    newCategory: "دسته‌بندی جدید",
+    itemsCount: "آیتم",
+    changeImage: "تغییر تصویر",
+
+    // Media
+    uploadNew: "آپلود تصویر جدید",
+    uploading: "در حال آپلود...",
+    noImages: "تصویری وجود ندارد",
+    deleteConfirm: "آیا از حذف مطمئن هستید؟",
+    uploadFailed: "آپلود ناموفق بود",
+    deleteFailed: "حذف ناموفق بود",
+    loading: "در حال بارگذاری...",
+
+    adminLoginError: "رمز عبور نادرست است!",
+    itemAdded: "غذا اضافه شد",
+    offline: "شما آفلاین هستید",
+    emptyBasket: "سبد خرید شما خالی است",
+    premiumKeto: "کیتو ممتاز",
+    logoAlt: "لوگوی مازن"
   },
   en: {
     restaurantName: "Mazin For Keto",
@@ -120,7 +334,78 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       sweets: "Sweets",
       main: "Main"
     },
-    categories: {}
+    // New Translations
+    slogan: "Choose Mazin For Keto for your Safety",
+    manageMenu: "Menu Management",
+    mediaFolder: "Media Folder",
+    restaurantSettings: "Settings",
+    categories: "Categories",
+    foods: "Foods",
+    uploadImage: "Upload Image",
+    active: "Active",
+    hidden: "Hidden",
+    manageFoods: "Manage Foods",
+
+    // Navigation
+    dashboard: "Dashboard",
+    sectionsNavbar: "Sections",
+    categoriesNavbar: "Categories",
+    allItems: "All Items",
+    addProduct: "Add Product",
+    settingsNavbar: "Settings",
+    mediaLibrary: "Media Library",
+
+    // Dashboard
+    welcomeAdmin: "Welcome Back Admin 👋",
+    dataSummary: "Summary of today's data",
+    totalItems: "Total Items",
+    totalCategories: "Total Categories",
+    todaysOrders: "Today's Orders",
+    activity: "Activity",
+    quickTips: "Quick Tips",
+    tipAdd: "To add food go to 'Add Product'",
+    tipEdit: "You can edit prices and images in 'All Items'",
+    tipSave: "Always click 'Save' after changes",
+
+    // Wizard & Forms
+    selectType: "Select Product Type",
+    typeQuestion: "Is it a Main dish or Sweets?",
+    addNewCategory: "Add Category",
+    createCategory: "Create New Category",
+    kurdishName: "Kurdish Name",
+    englishName: "English Name",
+    cancel: "Cancel",
+    add: "Add",
+    saveSection: "Save Section",
+    chooseImage: "Choose Image",
+    fillAllFields: "Please fill all fields",
+    sectionIdPlaceholder: "Section ID (e.g., drinks)",
+    enterId: "Enter ID",
+    backToHome: "Home",
+
+    // Managers
+    restaurantInfo: "Restaurant Info (All Languages)",
+    exportJSON: "Export Data (JSON)",
+    exportDesc: "Download all data as a file",
+    newCategory: "New Category",
+    itemsCount: "items",
+    changeImage: "Change Image",
+
+    // Media
+    uploadNew: "Upload New",
+    uploading: "Uploading...",
+    noImages: "No images found",
+    deleteConfirm: "Are you sure you want to delete?",
+    uploadFailed: "Upload failed",
+    deleteFailed: "Delete failed",
+    loading: "Loading...",
+
+    adminLoginError: "Incorrect password!",
+    itemAdded: "Item added successfully",
+    offline: "You are offline",
+    emptyBasket: "Your basket is empty",
+    premiumKeto: "Premium Keto",
+    logoAlt: "Mazin Logo"
   }
 };
 

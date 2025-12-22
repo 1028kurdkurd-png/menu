@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Search, Edit2, Trash2, Plus } from 'lucide-react';
-import { MenuItem, Category } from '../../types';
+import { MenuItem, Category, TranslationStrings } from '../../types';
 import ProductForm from './ProductForm';
 
 interface ItemsListProps {
@@ -11,9 +11,10 @@ interface ItemsListProps {
     onAdd?: (item: MenuItem) => void;
     categoryId?: string | null;
     onBack?: () => void;
+    t: TranslationStrings;
 }
 
-const ItemsList: React.FC<ItemsListProps> = ({ items, categories, onUpdate, onDelete, onAdd, categoryId, onBack }) => {
+const ItemsList: React.FC<ItemsListProps> = ({ items, categories, onUpdate, onDelete, onAdd, categoryId, onBack, t }) => {
     const [searchTerm, setSearchTerm] = useState('');
     const [editingId, setEditingId] = useState<number | null>(null);
     const [isAdding, setIsAdding] = useState(false);
@@ -74,7 +75,7 @@ const ItemsList: React.FC<ItemsListProps> = ({ items, categories, onUpdate, onDe
             <div className="flex flex-col md:flex-row justify-between items-center gap-4 bg-white p-4 rounded-[24px] shadow-sm border border-gray-100">
                 {onBack && (
                     <button onClick={onBack} className="self-start md:self-auto text-gray-500 hover:text-[#c68a53] flex items-center gap-2 font-bold">
-                        <span className="text-xl">←</span> گەڕانەوە
+                        <span className="text-xl">←</span> {t.back}
                     </button>
                 )}
 
@@ -82,7 +83,7 @@ const ItemsList: React.FC<ItemsListProps> = ({ items, categories, onUpdate, onDe
                     <Search className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
                     <input
                         type="text"
-                        placeholder="گەڕان..."
+                        placeholder={t.search}
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         className="w-full bg-gray-50 border-none rounded-xl py-3 pr-12 pl-4 font-bold outline-none focus:ring-2 ring-[#c68a53]/20"
@@ -95,14 +96,14 @@ const ItemsList: React.FC<ItemsListProps> = ({ items, categories, onUpdate, onDe
                         onChange={(e) => setFilterCategory(e.target.value)}
                         className="w-full md:w-auto p-3 rounded-xl bg-gray-50 font-bold text-gray-600 outline-none"
                     >
-                        <option value="all">هەموو هاوپۆلەکان</option>
+                        <option value="all">{t.categories}</option>
                         {categories.map(c => <option key={c.id} value={c.id}>{c.translations.ku}</option>)}
                     </select>
                 )}
 
                 {categoryId && onAdd && (
                     <button onClick={() => setIsAdding(true)} className="w-full md:w-auto px-6 py-3 bg-[#231f20] text-[#c68a53] rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-[#c68a53] hover:text-white transition-colors shadow-lg">
-                        <Plus size={18} /> زیادکردنی خواردن
+                        <Plus size={18} /> {t.addItem}
                     </button>
                 )}
             </div>
@@ -132,7 +133,7 @@ const ItemsList: React.FC<ItemsListProps> = ({ items, categories, onUpdate, onDe
                                     <Edit2 size={18} />
                                 </button>
                                 <button
-                                    onClick={() => { if (window.confirm('دڵنیایت لە سڕینەوە؟')) onDelete(item.id); }}
+                                    onClick={() => { if (window.confirm(t.deleteConfirm)) onDelete(item.id); }}
                                     className="p-3 bg-red-50 text-red-500 rounded-xl hover:bg-red-100 transition-colors"
                                 >
                                     <Trash2 size={18} />
@@ -142,7 +143,7 @@ const ItemsList: React.FC<ItemsListProps> = ({ items, categories, onUpdate, onDe
                     );
                 })}
                 {filteredItems.length === 0 && (
-                    <div className="text-center py-20 text-gray-400 font-bold">هیچ خواردنێک نەدۆزرایەوە</div>
+                    <div className="text-center py-20 text-gray-400 font-bold">{t.noItems}</div>
                 )}
             </div>
         </div>

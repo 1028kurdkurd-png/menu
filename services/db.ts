@@ -7,58 +7,44 @@ export interface StoredImage {
     createdAt: number;
 }
 
+import { db } from '../firebase';
+import { collection, addDoc, getDocs, deleteDoc, doc, query, orderBy } from 'firebase/firestore';
+
+export interface StoredImage {
+    id: string;
+    data: string; // Base64 string
+    name: string;
+    type: string;
+    createdAt: number;
+}
+
 class DBService {
-    private dbName = 'MazinKetoDB';
-    private dbVersion = 1;
-    private db: IDBDatabase | null = null;
-
-    constructor() {
-        this.init();
-    }
-
-    private async init(): Promise<void> {
-        return new Promise((resolve, reject) => {
-            const request = indexedDB.open(this.dbName, this.dbVersion);
-
-            request.onerror = () => reject(request.error);
-            request.onsuccess = () => {
-                this.db = request.result;
-                resolve();
-            };
-
-            request.onupgradeneeded = (event) => {
-                const db = (event.target as IDBOpenDBRequest).result;
-                if (!db.objectStoreNames.contains('images')) {
-                    db.createObjectStore('images', { keyPath: 'id' });
-                }
-            };
-        });
-    }
-
-    private async ensureInit(): Promise<void> {
-        if (!this.db) await this.init();
-    }
+    private collectionName = 'images';
 
     async saveImage(file: File): Promise<StoredImage> {
-        await this.ensureInit();
         return new Promise((resolve, reject) => {
+            // Validate size (approx 1MB limit for Firestore doc)
+            if (file.size > 900000) { // ~900KB safety limit
+                reject(new Error("Image too large. Please use images under 900KB."));
+                return;
+            }
+
             const reader = new FileReader();
             reader.onload = async () => {
                 const base64 = reader.result as string;
-                const image: StoredImage = {
-                    id: crypto.randomUUID(),
+                const newImg = {
                     data: base64,
                     name: file.name,
                     type: file.type,
                     createdAt: Date.now()
                 };
 
-                const tx = this.db!.transaction('images', 'readwrite');
-                const store = tx.objectStore('images');
-                const request = store.add(image);
-
-                request.onsuccess = () => resolve(image);
-                request.onerror = () => reject(request.error);
+                try {
+                    const docRef = await addDoc(collection(db, this.collectionName), newImg);
+                    resolve({ id: docRef.id, ...newImg });
+                } catch (error) {
+                    reject(error);
+                }
             };
             reader.onerror = () => reject(reader.error);
             reader.readAsDataURL(file);
@@ -66,31 +52,13 @@ class DBService {
     }
 
     async getAllImages(): Promise<StoredImage[]> {
-        await this.ensureInit();
-        return new Promise((resolve, reject) => {
-            const tx = this.db!.transaction('images', 'readonly');
-            const store = tx.objectStore('images');
-            const request = store.getAll();
-
-            request.onsuccess = () => {
-                // Sort by newest first
-                const results = request.result as StoredImage[];
-                resolve(results.sort((a, b) => b.createdAt - a.createdAt));
-            };
-            request.onerror = () => reject(request.error);
-        });
+        const q = query(collection(db, this.collectionName), orderBy('createdAt', 'desc'));
+        const snapshot = await getDocs(q);
+        return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as StoredImage));
     }
 
     async deleteImage(id: string): Promise<void> {
-        await this.ensureInit();
-        return new Promise((resolve, reject) => {
-            const tx = this.db!.transaction('images', 'readwrite');
-            const store = tx.objectStore('images');
-            const request = store.delete(id);
-
-            request.onsuccess = () => resolve();
-            request.onerror = () => reject(request.error);
-        });
+        await deleteDoc(doc(db, this.collectionName, id));
     }
 }
 

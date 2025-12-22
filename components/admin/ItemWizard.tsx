@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronRight, Utensils, Coffee, Plus } from 'lucide-react';
-import { Category, MenuItem, Section } from '../../types';
+import { Category, MenuItem, Section, TranslationStrings } from '../../types';
 import MediaLibrary from './MediaLibrary';
 import ProductForm from './ProductForm';
 
@@ -10,9 +10,10 @@ interface ItemWizardProps {
     onSave: (item: MenuItem) => void;
     onCancel: () => void;
     onAddCategory: (cat: Category) => void;
+    t: TranslationStrings;
 }
 
-const ItemWizard: React.FC<ItemWizardProps> = ({ categories, sections, onSave, onCancel, onAddCategory }) => {
+const ItemWizard: React.FC<ItemWizardProps> = ({ categories, sections, onSave, onCancel, onAddCategory, t }) => {
     const [step, setStep] = useState<1 | 2 | 3>(1);
     const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);
     const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
@@ -22,7 +23,7 @@ const ItemWizard: React.FC<ItemWizardProps> = ({ categories, sections, onSave, o
 
     const handleAddCategory = () => {
         if (!newCatData.translations?.ku || !newCatData.image) {
-            alert('تکایە ناو و وێنە دیاری بکە');
+            alert(t.fillAllFields);
             return;
         }
         const newCat: Category = {
@@ -59,14 +60,14 @@ const ItemWizard: React.FC<ItemWizardProps> = ({ categories, sections, onSave, o
         return (
             <div className="animate-in slide-in-from-right duration-300">
                 <div className="mb-6 flex items-center gap-2 text-gray-400 text-sm font-bold">
-                    <button onClick={() => setStep(1)} className="hover:text-[#c68a53]">سەرەکی</button>
+                    <button onClick={() => setStep(1)} className="hover:text-[#c68a53]">{t.backToHome}</button>
                     <ChevronRight size={14} className="rtl:rotate-180" />
                     <button onClick={() => setStep(2)} className="hover:text-[#c68a53]">
                         {/* Show selected section name */}
                         {sections?.find(s => s.id === selectedSectionId)?.translations.ku || selectedSectionId}
                     </button>
                     <ChevronRight size={14} className="rtl:rotate-180" />
-                    <span className="text-[#c68a53]">زیادکردن</span>
+                    <span className="text-[#c68a53]">{t.add}</span>
                 </div>
                 <ProductForm
                     initialData={{ categoryId: selectedCategoryId }}
@@ -86,7 +87,7 @@ const ItemWizard: React.FC<ItemWizardProps> = ({ categories, sections, onSave, o
                     <button onClick={() => setStep(1)} className="bg-gray-100 hover:bg-gray-200 p-3 rounded-full transition-colors">
                         <ChevronRight className="rtl:rotate-180" />
                     </button>
-                    <h2 className="text-2xl md:text-3xl font-black text-[#231f20]">هاوپۆل هەڵبژێرە</h2>
+                    <h2 className="text-2xl md:text-3xl font-black text-[#231f20]">{t.selectCategory}</h2>
                 </div>
 
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
@@ -111,20 +112,20 @@ const ItemWizard: React.FC<ItemWizardProps> = ({ categories, sections, onSave, o
                         <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center text-gray-400 group-hover:bg-[#c68a53] group-hover:text-white transition-colors">
                             <Plus size={24} />
                         </div>
-                        <span className="font-bold text-gray-400 group-hover:text-[#c68a53]">زیادکردنی هاوپۆل</span>
+                        <span className="font-bold text-gray-400 group-hover:text-[#c68a53]">{t.addNewCategory}</span>
                     </button>
 
                     {isAddingCategory && (
                         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
                             <div className="bg-white rounded-[30px] p-6 w-full max-w-md animate-in zoom-in-95 duration-200">
-                                <h3 className="text-xl font-black mb-4 text-[#231f20]">زیادکردنی هاوپۆلی نوێ</h3>
+                                <h3 className="text-xl font-black mb-4 text-[#231f20]">{t.createCategory}</h3>
 
                                 <div className="space-y-4">
                                     <div className="h-32 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200 relative flex items-center justify-center overflow-hidden">
                                         {newCatData.image ? (
                                             <img src={newCatData.image} className="w-full h-full object-cover" />
                                         ) : (
-                                            <span className="text-gray-400 text-sm font-bold">وێنە هەڵبژێرە (Media Library)</span>
+                                            <span className="text-gray-400 text-sm font-bold">{t.chooseImage}</span>
                                         )}
                                         <button
                                             onClick={() => setShowMediaLibrary(true)}
@@ -142,28 +143,29 @@ const ItemWizard: React.FC<ItemWizardProps> = ({ categories, sections, onSave, o
                                                         setNewCatData(prev => ({ ...prev, image: img.data }));
                                                         setShowMediaLibrary(false);
                                                     }}
+                                                    t={t}
                                                 />
                                             </div>
                                         </div>
                                     )}
 
                                     <input
-                                        placeholder="ناوی کوردی"
+                                        placeholder={t.kurdishName}
                                         value={newCatData.translations?.ku}
                                         onChange={e => setNewCatData(prev => ({ ...prev, translations: { ...prev.translations!, ku: e.target.value } }))}
                                         className="w-full bg-gray-50 p-3 rounded-xl font-bold outline-none ring-1 ring-transparent focus:ring-[#c68a53]/20"
                                     />
 
                                     <input
-                                        placeholder="English Name"
+                                        placeholder={t.englishName}
                                         value={newCatData.translations?.en}
                                         onChange={e => setNewCatData(prev => ({ ...prev, translations: { ...prev.translations!, en: e.target.value } }))}
                                         className="w-full bg-gray-50 p-3 rounded-xl font-bold outline-none ring-1 ring-transparent focus:ring-[#c68a53]/20"
                                     />
 
                                     <div className="flex gap-3 pt-2">
-                                        <button onClick={() => setIsAddingCategory(false)} className="flex-1 py-3 text-gray-500 font-bold hover:bg-gray-50 rounded-xl">پاشگەزبوونەوە</button>
-                                        <button onClick={handleAddCategory} className="flex-1 py-3 bg-[#231f20] text-[#c68a53] font-bold rounded-xl shadow-lg">زیادکردن</button>
+                                        <button onClick={() => setIsAddingCategory(false)} className="flex-1 py-3 text-gray-500 font-bold hover:bg-gray-50 rounded-xl">{t.cancel}</button>
+                                        <button onClick={handleAddCategory} className="flex-1 py-3 bg-[#231f20] text-[#c68a53] font-bold rounded-xl shadow-lg">{t.add}</button>
                                     </div>
                                 </div>
                             </div>
@@ -179,8 +181,8 @@ const ItemWizard: React.FC<ItemWizardProps> = ({ categories, sections, onSave, o
     // Step 1: Section Selection
     return (
         <div className="max-w-4xl mx-auto py-6 md:py-10 animate-in fade-in zoom-in-95 duration-300">
-            <h2 className="text-center text-2xl md:text-4xl font-black text-[#231f20] mb-2">جۆری بەرهەم هەڵبژێرە</h2>
-            <p className="text-center text-gray-400 font-bold mb-8 md:mb-12 text-sm md:text-base">ئایە بەرهەمەکە سەرەکییە یان شیرینی؟</p>
+            <h2 className="text-center text-2xl md:text-4xl font-black text-[#231f20] mb-2">{t.selectType}</h2>
+            <p className="text-center text-gray-400 font-bold mb-8 md:mb-12 text-sm md:text-base">{t.typeQuestion}</p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 px-4 md:px-0">
                 {sections?.map(section => (

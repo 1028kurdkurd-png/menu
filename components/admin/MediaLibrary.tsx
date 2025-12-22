@@ -2,15 +2,17 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Upload, X, Trash2, Check, Image as ImageIcon, Loader } from 'lucide-react';
 import { dbService, StoredImage } from '../../services/db';
+import { TranslationStrings } from '../../types';
 
 interface MediaLibraryProps {
     onSelect?: (image: StoredImage) => void;
     onClose?: () => void;
     className?: string;
     isModal?: boolean;
+    t?: TranslationStrings;
 }
 
-const MediaLibrary: React.FC<MediaLibraryProps> = ({ onSelect, onClose, className = '', isModal = false }) => {
+const MediaLibrary: React.FC<MediaLibraryProps> = ({ onSelect, onClose, className = '', isModal = false, t }) => {
     const [images, setImages] = useState<StoredImage[]>([]);
     const [loading, setLoading] = useState(true);
     const [uploading, setUploading] = useState(false);
@@ -26,7 +28,7 @@ const MediaLibrary: React.FC<MediaLibraryProps> = ({ onSelect, onClose, classNam
             setImages(imgs);
         } catch (error) {
             console.error('Failed to load images', error);
-            alert('Failed to load images');
+            alert(t?.uploadFailed || 'Failed to load images');
         } finally {
             setLoading(false);
         }
@@ -41,7 +43,7 @@ const MediaLibrary: React.FC<MediaLibraryProps> = ({ onSelect, onClose, classNam
                 setImages(prev => [newImage, ...prev]);
             } catch (error) {
                 console.error('Upload failed', error);
-                alert('Upload failed');
+                alert(t?.uploadFailed || 'Upload failed');
             } finally {
                 setUploading(false);
                 if (fileInputRef.current) fileInputRef.current.value = '';
@@ -51,14 +53,14 @@ const MediaLibrary: React.FC<MediaLibraryProps> = ({ onSelect, onClose, classNam
 
     const handleDelete = async (e: React.MouseEvent, id: string) => {
         e.stopPropagation();
-        if (!confirm('Are you sure you want to delete this image?')) return;
+        if (!confirm(t?.deleteConfirm || 'Are you sure you want to delete this image?')) return;
 
         try {
             await dbService.deleteImage(id);
             setImages(prev => prev.filter(img => img.id !== id));
         } catch (error) {
             console.error('Delete failed', error);
-            alert('Delete failed');
+            alert(t?.deleteFailed || 'Delete failed');
         }
     };
 
@@ -66,7 +68,7 @@ const MediaLibrary: React.FC<MediaLibraryProps> = ({ onSelect, onClose, classNam
         <div className={`flex flex-col h-full bg-white ${className} ${isModal ? 'p-6' : ''}`}>
             <div className="flex justify-between items-center mb-6">
                 <h3 className="text-2xl font-black text-[#231f20] flex items-center gap-3">
-                    <ImageIcon className="text-[#c68a53]" /> Media Library
+                    <ImageIcon className="text-[#c68a53]" /> {t?.mediaLibrary || "Media Library"}
                 </h3>
                 <div className="flex gap-3">
                     <button
@@ -75,7 +77,7 @@ const MediaLibrary: React.FC<MediaLibraryProps> = ({ onSelect, onClose, classNam
                         disabled={uploading}
                     >
                         {uploading ? <Loader className="animate-spin" size={18} /> : <Upload size={18} />}
-                        Upload New
+                        {t?.uploadNew || "Upload New"}
                     </button>
                     <input
                         type="file"
@@ -94,11 +96,11 @@ const MediaLibrary: React.FC<MediaLibraryProps> = ({ onSelect, onClose, classNam
 
             <div className="flex-1 overflow-y-auto min-h-[300px] bg-gray-50 rounded-2xl p-4 border border-gray-100">
                 {loading ? (
-                    <div className="flex items-center justify-center h-full text-gray-400">Loading library...</div>
+                    <div className="flex items-center justify-center h-full text-gray-400">{t?.loading || "Loading library..."}</div>
                 ) : images.length === 0 ? (
                     <div className="flex flex-col items-center justify-center h-full text-gray-300 gap-4">
                         <ImageIcon size={48} />
-                        <p className="font-bold">No images found</p>
+                        <p className="font-bold">{t?.noImages || "No images found"}</p>
                     </div>
                 ) : (
                     <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">

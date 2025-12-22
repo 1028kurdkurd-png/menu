@@ -4,6 +4,8 @@ import { Plus, Trash2, Edit2, Save } from 'lucide-react';
 import MediaLibrary from './MediaLibrary';
 import { MenuItem, Category, Section } from '../../types';
 
+import { TranslationStrings } from '../../types';
+
 interface CategoryManagerProps {
     categories: Category[];
     sections?: Section[];
@@ -13,9 +15,10 @@ interface CategoryManagerProps {
     onBack?: () => void;
     onManageItems?: (id: string) => void;
     items?: MenuItem[]; // For calculating counts
+    t: TranslationStrings;
 }
 
-export const CategoryManager: React.FC<CategoryManagerProps> = ({ categories, sections, onUpdate, onAdd, onDelete, onBack, onManageItems, items = [] }) => {
+export const CategoryManager: React.FC<CategoryManagerProps> = ({ categories, sections, onUpdate, onAdd, onDelete, onBack, onManageItems, items = [], t }) => {
     const [editingId, setEditingId] = useState<string | null>(null);
     const [mediaModalId, setMediaModalId] = useState<string | null>(null);
 
@@ -35,11 +38,11 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ categories, se
         <div className="space-y-6 animate-in slide-in-from-right duration-500">
             {onBack && (
                 <button onClick={onBack} className="text-gray-500 hover:text-[#c68a53] flex items-center gap-2 font-bold mb-4">
-                    <span className="text-2xl">←</span> Back to Sections
+                    <span className="text-2xl">←</span> {t.back}
                 </button>
             )}
             <button onClick={handleAddNew} className="w-full py-4 bg-[#231f20] text-[#c68a53] rounded-[22px] font-black flex items-center justify-center gap-2 shadow-lg hover:translate-y-[-2px] transition-all">
-                <Plus /> زیادکردنی هاوپۆل
+                <Plus /> {t.addItem}
             </button>
 
             <div className="grid grid-cols-1 gap-4">
@@ -49,18 +52,18 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ categories, se
                         <div key={cat.id} className={`bg-white p-6 rounded-[24px] border ${cat.isActive === false ? 'border-red-100 bg-red-50/10' : 'border-gray-100'} shadow-sm transition-all`}>
                             <div className="flex flex-col md:flex-row gap-6 items-start">
                                 <div className="relative w-full md:w-32 h-32 bg-gray-50 rounded-2xl overflow-hidden group shrink-0">
-                                    {cat.image ? <img src={cat.image} className={`w-full h-full object-cover ${!cat.isActive && 'grayscale'}`} /> : <div className="w-full h-full flex items-center justify-center text-xs text-gray-400">No Img</div>}
+                                    {cat.image ? <img src={cat.image} className={`w-full h-full object-cover ${!cat.isActive && 'grayscale'}`} /> : <div className="w-full h-full flex items-center justify-center text-xs text-gray-400">{t.noImages}</div>}
                                     <button
                                         onClick={() => setMediaModalId(cat.id)}
                                         className="absolute inset-0 bg-black/0 hover:bg-black/20 w-full h-full transition-colors cursor-pointer"
                                     />
-                                    <div className="absolute bottom-0 left-0 right-0 bg-black/50 text-white text-[10px] py-1 text-center font-bold pointer-events-none">Change Image</div>
+                                    <div className="absolute bottom-0 left-0 right-0 bg-black/50 text-white text-[10px] py-1 text-center font-bold pointer-events-none">{t.changeImage}</div>
                                 </div>
 
                                 <div className="flex-1 space-y-4 w-full">
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                         <div className="flex items-center gap-2">
-                                            <span className="text-xs font-black text-white bg-[#c68a53] px-2 py-1 rounded-lg shadow-sm">{itemCount} Items</span>
+                                            <span className="text-xs font-black text-white bg-[#c68a53] px-2 py-1 rounded-lg shadow-sm">{itemCount} {t.itemsCount}</span>
                                             <label className="flex items-center gap-2 cursor-pointer bg-gray-100 px-3 py-1 rounded-lg hover:bg-gray-200 transition-colors">
                                                 <input
                                                     type="checkbox"
@@ -69,7 +72,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ categories, se
                                                     className="w-4 h-4 accent-[#c68a53]"
                                                 />
                                                 <span className={`text-xs font-bold ${cat.isActive !== false ? 'text-green-600' : 'text-gray-400'}`}>
-                                                    {cat.isActive !== false ? 'Active' : 'Hidden'}
+                                                    {cat.isActive !== false ? t.active : t.hidden}
                                                 </span>
                                             </label>
                                         </div>
@@ -80,7 +83,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ categories, se
                                         <input
                                             value={cat.translations.ku}
                                             onChange={(e) => onUpdate(cat.id, { translations: { ...cat.translations, ku: e.target.value } })}
-                                            className="bg-gray-50 p-3 rounded-xl font-bold text-right outline-none focus:ring-1 ring-[#c68a53]" placeholder="Kurdish"
+                                            className="bg-gray-50 p-3 rounded-xl font-bold text-right outline-none focus:ring-1 ring-[#c68a53]" placeholder={t.kurdishName}
                                         />
                                         <input
                                             value={cat.translations.ar}
@@ -95,7 +98,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ categories, se
                                         <input
                                             value={cat.translations.en}
                                             onChange={(e) => onUpdate(cat.id, { translations: { ...cat.translations, en: e.target.value } })}
-                                            className="bg-gray-50 p-3 rounded-xl font-bold text-left ltr outline-none focus:ring-1 ring-[#c68a53]" placeholder="English"
+                                            className="bg-gray-50 p-3 rounded-xl font-bold text-left ltr outline-none focus:ring-1 ring-[#c68a53]" placeholder={t.englishName}
                                         />
                                     </div>
 
@@ -107,7 +110,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ categories, se
                                         >
                                             {sections?.map(s => (
                                                 <option key={s.id} value={s.id}>{s.translations.ku} ({s.id})</option>
-                                            )) || <option value="main">Main (Default)</option>}
+                                            )) || <option value="main">Main</option>}
                                         </select>
 
                                         {onManageItems && (
@@ -115,11 +118,11 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ categories, se
                                                 onClick={() => onManageItems(cat.id)}
                                                 className="flex-1 bg-[#231f20] text-white px-4 py-2.5 rounded-xl text-sm font-bold hover:bg-[#c68a53] transition-colors shadow-md flex items-center justify-center gap-2"
                                             >
-                                                Manage Foods ({itemCount})
+                                                {t.manageFoods} ({itemCount})
                                             </button>
                                         )}
 
-                                        <button onClick={() => { if (confirm('سڕینەوە؟')) onDelete(cat.id) }} className="w-10 h-10 flex items-center justify-center bg-red-50 text-red-500 rounded-xl hover:bg-red-500 hover:text-white transition-colors">
+                                        <button onClick={() => { if (confirm(t.deleteConfirm)) onDelete(cat.id) }} className="w-10 h-10 flex items-center justify-center bg-red-50 text-red-500 rounded-xl hover:bg-red-500 hover:text-white transition-colors">
                                             <Trash2 size={16} />
                                         </button>
                                     </div>
@@ -139,6 +142,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ categories, se
                                     onUpdate(mediaModalId, { image: img.data });
                                     setMediaModalId(null);
                                 }}
+                                t={t}
                             />
                         </div>
                     </div>
@@ -148,11 +152,10 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ categories, se
     );
 };
 
-export const SettingsManager: React.FC<any> = ({ settings, onUpdate, translations }) => {
-    // Simplified settings manager
+export const SettingsManager: React.FC<any> = ({ settings, onUpdate, t }) => {
     return (
         <div className="bg-white p-6 rounded-[24px] shadow-sm border border-gray-100">
-            <h2 className="text-xl font-black mb-6">زانیاری ڕێستۆرانت (هەموو زمانەکان)</h2>
+            <h2 className="text-xl font-black mb-6">{t.restaurantInfo}</h2>
             <div className="space-y-6">
                 {(['ku', 'en', 'ar', 'fa'] as const).map(lang => (
                     <div key={lang} className="p-4 border border-gray-100 rounded-2xl bg-gray-50/50">
@@ -161,13 +164,13 @@ export const SettingsManager: React.FC<any> = ({ settings, onUpdate, translation
                             <input
                                 value={settings[lang]?.restaurantName ?? ''}
                                 onChange={(e) => onUpdate(lang, { restaurantName: e.target.value })}
-                                placeholder="Restaurant Name"
+                                placeholder={t.restaurantName}
                                 className="w-full p-3 rounded-xl bg-white border border-gray-100 outline-none focus:border-[#c68a53]"
                             />
                             <input
                                 value={settings[lang]?.phone ?? ''}
                                 onChange={(e) => onUpdate(lang, { phone: e.target.value })}
-                                placeholder="Phone"
+                                placeholder={t.phone}
                                 className="w-full p-3 rounded-xl bg-white border border-gray-100 outline-none focus:border-[#c68a53]"
                             />
                         </div>
@@ -195,9 +198,9 @@ export const SettingsManager: React.FC<any> = ({ settings, onUpdate, translation
                         className="w-full py-4 bg-gray-900 text-white rounded-2xl font-black shadow-lg hover:bg-black transition-colors flex items-center justify-center gap-2"
                     >
                         <Save size={20} />
-                        Export Data (JSON)
+                        {t.exportJSON}
                     </button>
-                    <p className="text-center text-xs text-gray-400 mt-2 font-bold">دابەزاندنی هەموو داتاکان وەک فایل</p>
+                    <p className="text-center text-xs text-gray-400 mt-2 font-bold">{t.exportDesc}</p>
                 </div>
             </div>
         </div>

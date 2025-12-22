@@ -11,14 +11,17 @@ export type AdminView =
     | 'admin_settings'
     | 'admin_media';        // Media Library
 
+import { TranslationStrings } from '../../types';
+
 interface AdminLayoutProps {
     currentView: AdminView;
     onChangeView: (view: AdminView) => void;
     onLogout: () => void;
     children: React.ReactNode;
+    t: TranslationStrings;
 }
 
-const AdminLayout: React.FC<AdminLayoutProps> = ({ currentView, onChangeView, onLogout, children }) => {
+const AdminLayout: React.FC<AdminLayoutProps> = ({ currentView, onChangeView, onLogout, children, t }) => {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
 
     const NavItem = ({ view, icon: Icon, label }: { view: AdminView; icon: any; label: string }) => {
@@ -65,15 +68,15 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ currentView, onChangeView, on
 
                     {/* Navigation */}
                     <nav className="flex-1 space-y-2">
-                        <NavItem view="admin_home" icon={LayoutDashboard} label="داشبۆرد" />
-                        <NavItem view="admin_sections" icon={Layers} label="بەشەکان (Sections)" />
-                        <NavItem view="admin_categories" icon={List} label="هاوپۆلەکان (Categories)" />
-                        <NavItem view="admin_items" icon={List} label="هەموو خواردنەکان" />
+                        <NavItem view="admin_home" icon={LayoutDashboard} label={t?.dashboard || "Dashboard"} />
+                        <NavItem view="admin_sections" icon={Layers} label={t?.sectionsNavbar || "Sections"} />
+                        <NavItem view="admin_categories" icon={List} label={t?.categories || "Categories"} />
+                        <NavItem view="admin_items" icon={List} label={t?.allItems || "All Items"} />
                         <div className="border-t border-gray-100 my-2"></div>
-                        <NavItem view="admin_upload" icon={PlusCircle} label="زیادکردنی بەرهەم" />
-                        <NavItem view="admin_settings" icon={Settings} label="ڕێکخستنەکان" />
+                        <NavItem view="admin_upload" icon={PlusCircle} label={t?.addProduct || "Add Product"} />
+                        <NavItem view="admin_settings" icon={Settings} label={t?.settingsNavbar || "Settings"} />
                         <div className="border-t border-gray-100 my-2"></div>
-                        <NavItem view="admin_media" icon={Image} label="فۆڵدەری وێنەکان" />
+                        <NavItem view="admin_media" icon={Image} label={t?.mediaLibrary || "Media Library"} />
                     </nav>
 
                     {/* Logout */}
@@ -83,7 +86,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ currentView, onChangeView, on
                             className="w-full flex items-center gap-3 px-4 py-3 text-red-500 hover:bg-red-50 rounded-xl transition-all font-bold"
                         >
                             <LogOut size={20} />
-                            <span>چوونە دەرەوە</span>
+                            <span>{t?.logoutButton || "Logout"}</span>
                         </button>
                     </div>
                 </div>

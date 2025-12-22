@@ -30,9 +30,81 @@ export interface TranslationStrings {
     sweets: string;
     main: string;
   };
-  categories: {
-    [_k: string]: string;
-  };
+  categories: string;
+  // Navigation
+  dashboard: string;
+  sectionsNavbar: string;
+  categoriesNavbar: string;
+  allItems: string;
+  addProduct: string;
+  settingsNavbar: string;
+  mediaLibrary: string;
+
+  // Dashboard
+  welcomeAdmin: string;
+  dataSummary: string;
+  totalItems: string;
+  totalCategories: string;
+  todaysOrders: string;
+  activity: string;
+  quickTips: string;
+  tipAdd: string;
+  tipEdit: string;
+  tipSave: string;
+
+  // Wizard & Forms
+  selectType: string;
+  typeQuestion: string;
+  addNewCategory: string;
+  createCategory: string;
+  kurdishName: string;
+  englishName: string;
+  cancel: string;
+  add: string;
+  saveSection: string;
+  chooseImage: string;
+  fillAllFields: string;
+  sectionIdPlaceholder: string;
+  enterId: string;
+  backToHome: string;
+
+  // Managers
+  restaurantInfo: string;
+  exportJSON: string;
+  exportDesc: string;
+  newCategory: string;
+  itemsCount: string;
+  changeImage: string;
+
+  // Media
+  uploadNew: string;
+  uploading: string;
+  noImages: string;
+  deleteConfirm: string;
+  uploadFailed: string;
+  deleteFailed: string;
+  loading: string;
+
+  // Alerts & Messages
+  adminLoginError: string;
+  itemAdded: string;
+  offline: string;
+  emptyBasket: string;
+  slogan: string;
+
+  // Missing Keys from Constants
+  manageMenu: string;
+  mediaFolder: string;
+  restaurantSettings: string;
+  foods: string;
+  uploadImage: string;
+  active: string;
+  hidden: string;
+  manageFoods: string;
+
+  // Specific Labels
+  premiumKeto: string;
+  logoAlt: string;
 }
 
 export interface MenuItem {
