@@ -1,10 +1,8 @@
-
-import React, { useState } from 'react';
-import { Plus, Trash2, Edit2, Save } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { Plus, Trash2, Edit2, Save, Download, Upload, Database, RefreshCw } from 'lucide-react';
 import MediaLibrary from './MediaLibrary';
-import { MenuItem, Category, Section } from '../../types';
-
-import { TranslationStrings } from '../../types';
+import { MenuItem, Category, Section, TranslationStrings } from '../../types';
+import { menuService } from '../../services/menuService';
 
 interface CategoryManagerProps {
     categories: Category[];
@@ -197,55 +195,210 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ categories, se
     );
 };
 
-export const SettingsManager: React.FC<any> = ({ settings, onUpdate, t }) => {
-    return (
-        <div className="bg-white p-6 rounded-[24px] shadow-sm border border-gray-100">
-            <h2 className="text-xl font-black mb-6">{t.restaurantInfo}</h2>
-            <div className="space-y-6">
-                {(['ku', 'en', 'ar', 'fa'] as const).map(lang => (
-                    <div key={lang} className="p-4 border border-gray-100 rounded-2xl bg-gray-50/50">
-                        <h3 className="font-bold uppercase mb-3 text-[#c68a53]">{lang}</h3>
-                        <div className="space-y-3">
-                            <input
-                                value={settings[lang]?.restaurantName ?? ''}
-                                onChange={(e) => onUpdate(lang, { restaurantName: e.target.value })}
-                                placeholder={t.restaurantName}
-                                className="w-full p-3 rounded-xl bg-white border border-gray-100 outline-none focus:border-[#c68a53]"
-                            />
-                            <input
-                                value={settings[lang]?.phone ?? ''}
-                                onChange={(e) => onUpdate(lang, { phone: e.target.value })}
-                                placeholder={t.phone}
-                                className="w-full p-3 rounded-xl bg-white border border-gray-100 outline-none focus:border-[#c68a53]"
-                            />
-                        </div>
-                    </div>
-                ))}
+interface SettingsManagerProps {
+    settings: Record<string, any>;
+    onUpdate: (lang: string, params: any) => void;
+    t: TranslationStrings;
+    items: MenuItem[];
+    categories: Category[];
+    sections: Section[];
+}
 
-                <div className="pt-6 border-t border-gray-100">
+export const SettingsManager: React.FC<SettingsManagerProps> = ({ settings, onUpdate, t, items, categories, sections }) => {
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [isRestoring, setIsRestoring] = useState(false);
+
+    const handleExport = () => {
+        const data = {
+            metadata: {
+                version: '1.0',
+                date: new Date().toISOString(),
+                stats: {
+                    items: items.length,
+                    categories: categories.length,
+                    sections: sections.length
+                }
+            },
+            settings,
+            sections,
+            categories,
+            items
+        };
+
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `menu_backup_${new Date().toISOString().split('T')[0]}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    };
+
+    const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        if (!confirm(t.deleteConfirm || "This will overwrite all current data. Are you sure?")) {
+            if (fileInputRef.current) fileInputRef.current.value = '';
+            return;
+        }
+
+        setIsRestoring(true);
+        const reader = new FileReader();
+        reader.onload = async (event) => {
+            try {
+                const json = JSON.parse(event.target?.result as string);
+
+                // Validate basic structure
+                if (!json.items || !json.categories || !json.sections) {
+                    throw new Error("Invalid backup file format");
+                }
+
+                // 1. Restore Firestore Data
+                await menuService.restoreData({
+                    items: json.items,
+                    categories: json.categories,
+                    sections: json.sections
+                });
+
+                // 2. Restore Settings (Local State/Storage)
+                if (json.settings) {
+                    Object.keys(json.settings).forEach(lang => {
+                        onUpdate(lang, json.settings[lang]);
+                    });
+                }
+
+                alert("Data restored successfully!");
+            } catch (err) {
+                console.error(err);
+                alert("Failed to restore data: " + err);
+            } finally {
+                setIsRestoring(false);
+                if (fileInputRef.current) fileInputRef.current.value = '';
+            }
+        };
+        reader.readAsText(file);
+    };
+
+    console.log("Rendering SettingsManager", { items: items?.length, categories: categories?.length });
+
+    return (
+        <div className="space-y-8">
+            {/* Header */}
+            <div className="flex flex-col gap-2 border-b border-gray-100 pb-6">
+                <h2 className="text-3xl font-black text-[#231f20] flex items-center gap-3">
+                    <Database className="text-[#c68a53]" />
+                    {t?.settingsNavbar || "System Settings"}
+                </h2>
+                <p className="text-gray-500">Manage your restaurant information and data backups.</p>
+            </div>
+
+            {/* Restaurant Info Section */}
+            <div className="bg-white p-8 rounded-[30px] shadow-lg border border-gray-100">
+                <h3 className="text-xl font-bold text-[#231f20] mb-6 flex items-center gap-2">
+                    <span className="w-1.5 h-6 bg-[#231f20] rounded-full"></span>
+                    {t?.restaurantInfo || "Restaurant Information"}
+                </h3>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {(['ku', 'en', 'ar', 'fa'] as const).map(lang => (
+                        <div key={lang} className="p-5 border border-gray-100 rounded-2xl bg-gray-50/50 hover:bg-white hover:shadow-md transition-all">
+                            <div className="flex items-center gap-2 mb-4">
+                                <span className="w-8 h-8 rounded-full bg-[#c68a53] text-white flex items-center justify-center text-xs font-black uppercase">
+                                    {lang}
+                                </span>
+                                <span className="font-bold text-gray-400 uppercase tracking-wider text-xs">
+                                    {lang === 'ku' ? 'Kurdish' : lang === 'en' ? 'English' : lang === 'ar' ? 'Arabic' : 'Persian'}
+                                </span>
+                            </div>
+                            <div className="space-y-4">
+                                <div>
+                                    <label className="block text-[10px] uppercase font-bold text-gray-400 mb-1.5 ml-1">Restaurant Name</label>
+                                    <input
+                                        value={settings[lang]?.restaurantName ?? ''}
+                                        onChange={(e) => onUpdate(lang, { restaurantName: e.target.value })}
+                                        placeholder={t?.restaurantName}
+                                        className="w-full p-3.5 rounded-xl bg-white border border-gray-200 outline-none focus:border-[#c68a53] focus:ring-4 ring-[#c68a53]/10 font-bold text-[#231f20] transition-all"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] uppercase font-bold text-gray-400 mb-1.5 ml-1">Phone Number</label>
+                                    <input
+                                        value={settings[lang]?.phone ?? ''}
+                                        onChange={(e) => onUpdate(lang, { phone: e.target.value })}
+                                        placeholder={t?.phone}
+                                        className="w-full p-3.5 rounded-xl bg-white border border-gray-200 outline-none focus:border-[#c68a53] focus:ring-4 ring-[#c68a53]/10 font-bold text-[#231f20] transition-all"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+
+            {/* Data Management Section */}
+            <div className="bg-[#231f20] p-8 rounded-[30px] shadow-2xl relative overflow-hidden text-white">
+                <div className="absolute top-0 right-0 w-64 h-64 bg-[#c68a53] rounded-full blur-[100px] opacity-20 pointer-events-none"></div>
+
+                <h3 className="text-xl font-bold mb-6 flex items-center gap-2 relative z-10">
+                    <span className="w-1.5 h-6 bg-[#c68a53] rounded-full"></span>
+                    {t?.backupRestore || "Data Management"}
+                </h3>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
+                    {/* Export Card */}
                     <button
-                        onClick={() => {
-                            const data = {
-                                items: JSON.parse(localStorage.getItem('mazin_menu_items') || '[]'),
-                                categories: JSON.parse(localStorage.getItem('mazin_categories') || '[]'),
-                                settings: JSON.parse(localStorage.getItem('mazin_app_settings') || '{}')
-                            };
-                            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-                            const url = URL.createObjectURL(blob);
-                            const a = document.createElement('a');
-                            a.href = url;
-                            a.download = `menu_backup_${new Date().toISOString().split('T')[0]}.json`;
-                            document.body.appendChild(a);
-                            a.click();
-                            document.body.removeChild(a);
-                            URL.revokeObjectURL(url);
-                        }}
-                        className="w-full py-4 bg-gray-900 text-white rounded-2xl font-black shadow-lg hover:bg-black transition-colors flex items-center justify-center gap-2"
+                        onClick={handleExport}
+                        className="bg-white/5 hover:bg-white/10 border border-white/10 p-6 rounded-2xl flex flex-col items-start gap-4 transition-all group text-left"
                     >
-                        <Save size={20} />
-                        {t.exportJSON}
+                        <div className="w-12 h-12 rounded-xl bg-green-500/20 text-green-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <Download size={24} />
+                        </div>
+                        <div>
+                            <h4 className="font-bold text-lg mb-1">{t?.exportJSON || "Backup Data"}</h4>
+                            <p className="text-sm text-gray-400">Download a complete JSON backup of your menu, categories, and settings.</p>
+                        </div>
+                        <div className="mt-auto pt-4 flex gap-4 text-xs font-mono text-gray-500">
+                            <span>{items.length} Items</span>
+                            <span>•</span>
+                            <span>{categories.length} Categories</span>
+                        </div>
                     </button>
-                    <p className="text-center text-xs text-gray-400 mt-2 font-bold">{t.exportDesc}</p>
+
+                    {/* Import Card */}
+                    <div className="bg-white/5 hover:bg-white/10 border border-white/10 p-6 rounded-2xl flex flex-col items-start gap-4 transition-all group relative">
+                        <div className="w-12 h-12 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                            {isRestoring ? <RefreshCw className="animate-spin" size={24} /> : <Upload size={24} />}
+                        </div>
+                        <div>
+                            <h4 className="font-bold text-lg mb-1">{t?.importJSON || "Restore Data"}</h4>
+                            <p className="text-sm text-gray-400">Restore your application data from a previously saved JSON file.</p>
+                        </div>
+
+                        <input
+                            type="file"
+                            accept=".json"
+                            ref={fileInputRef}
+                            onChange={handleImport}
+                            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                            disabled={isRestoring}
+                        />
+
+                        {isRestoring && (
+                            <div className="absolute inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center rounded-2xl">
+                                <span className="font-bold text-[#c68a53] animate-pulse">Restoring Data...</span>
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                <div className="mt-6 p-4 bg-orange-900/20 border border-orange-500/20 rounded-xl flex gap-3 items-start">
+                    <Database className="text-orange-500 shrink-0 mt-0.5" size={18} />
+                    <p className="text-xs text-orange-200/80 leading-relaxed">
+                        <strong>Warning:</strong> Restoring data will completely replace all existing sections, categories, and items with the data from the backup file. This action cannot be undone. Please ensure you have a current backup before restoring.
+                    </p>
                 </div>
             </div>
         </div>

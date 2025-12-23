@@ -80,6 +80,9 @@ const App: React.FC = () => {
     }
   }, [sections, activeSectionId]);
 
+  // --- REVIEW STATE ---
+  const [previewItem, setPreviewItem] = useState<MenuItem | null>(null);
+
   // --- EFFECT: PERSISTENCE (SETTINGS ONLY) ---
   useEffect(() => { localStorage.setItem('mazin_app_settings', JSON.stringify(appSettings)); }, [appSettings]);
 
@@ -263,6 +266,10 @@ const App: React.FC = () => {
           <SettingsManager
             settings={appSettings}
             onUpdate={(l: string, p: any) => setAppSettings(prev => ({ ...prev, [l]: { ...(prev[l] || {}), ...p } }))}
+            t={t}
+            items={menuItems}
+            categories={categories}
+            sections={sections}
           />
         )}
 
@@ -292,7 +299,7 @@ const App: React.FC = () => {
 
   // --- RENDER: CUSTOMER APP ---
   return (
-    <div className={`min-h-screen flex flex-col w-full md:max-w-[480px] mx-auto bg-[#fdfaf7] shadow-[0_0_50px_-12px_rgba(0,0,0,0.25)] md:my-10 md:rounded-[45px] overflow-hidden relative ${isRtl ? 'rtl text-right' : 'ltr text-left'}`} dir={isRtl ? 'rtl' : 'ltr'}>
+    <div className={`min-h-screen flex flex-col w-full md:max-w-[600px] mx-auto bg-[#fdfaf7] shadow-[0_0_50px_-12px_rgba(0,0,0,0.25)] md:my-10 md:rounded-[45px] overflow-hidden relative ${isRtl ? 'rtl text-right' : 'ltr text-left'}`} dir={isRtl ? 'rtl' : 'ltr'}>
       {isOffline && (
         <div className="bg-orange-600 text-white text-[10px] font-bold py-1.5 px-4 text-center sticky top-0 z-[100] flex items-center justify-center gap-2">
           <WifiOff size={12} /> {t.offline}
@@ -301,7 +308,7 @@ const App: React.FC = () => {
 
       {/* HEADER */}
       <header className="relative z-20">
-        <div className="poly-bg h-64 md:h-80 flex flex-col items-center justify-center pt-8 px-6 shadow-2xl relative overflow-hidden">
+        <div className="poly-bg h-56 md:h-72 flex flex-col items-center justify-center pt-8 px-6 shadow-2xl relative overflow-hidden">
           {/* Decorative Circles */}
           <div className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
             <div className="absolute top-[-10%] left-[-10%] w-64 h-64 border border-[#c68a53] rounded-full"></div>
@@ -326,7 +333,7 @@ const App: React.FC = () => {
 
           <button
             onClick={handleLogoClick}
-            className={`w-40 h-40 md:w-64 md:h-64 bg-[#231f20] rounded-full shadow-[0_0_60px_rgba(198,138,83,0.5)] flex items-center justify-center overflow-hidden mb-4 border-[4px] border-[#c68a53] relative z-20 transition-all duration-1000 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${isLogoZoomed ? 'scale-[2.5] rotate-y-180 shadow-[0_0_100px_rgba(198,138,83,0.8)]' : ''}`}
+            className={`w-36 h-36 md:w-52 md:h-52 bg-[#231f20] rounded-full shadow-[0_0_60px_rgba(198,138,83,0.5)] flex items-center justify-center overflow-hidden mb-4 border-[4px] border-[#c68a53] relative z-20 transition-all duration-1000 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${isLogoZoomed ? 'scale-[2.5] rotate-y-180 shadow-[0_0_100px_rgba(198,138,83,0.8)]' : ''}`}
             style={{ perspective: '1000px', transformStyle: 'preserve-3d' }}
           >
             <img src={logoPath} className="w-full h-full object-cover" alt={t.logoAlt} onError={(e) => { e.currentTarget.src = 'data:image/svg+xml;base64,...'; }} />
@@ -346,7 +353,7 @@ const App: React.FC = () => {
         </div>
 
         <div className="relative -mt-10 bg-white rounded-t-[40px] px-6 md:px-10 pt-10 pb-6 border-b border-gray-100 shadow-[0_-15px_40px_-15px_rgba(0,0,0,0.1)]">
-          <h1 className="text-2xl md:text-4xl font-black text-[#231f20] tracking-tight leading-none mb-2 text-center transition-all">{t.restaurantName}</h1>
+          <h1 className="text-xl md:text-3xl font-black text-[#231f20] tracking-tight leading-none mb-2 text-center transition-all">{t.restaurantName}</h1>
           <div className="flex justify-center items-center gap-6 mt-3 text-gray-400 text-[10px] font-bold uppercase tracking-widest text-center">
             <div className="flex items-center gap-1.5"><MapPin size={12} className="text-[#c68a53]" /><span>{t.address}</span></div>
             <div className="w-1.5 h-1.5 bg-[#c68a53]/30 rounded-full"></div>
@@ -358,7 +365,7 @@ const App: React.FC = () => {
               <button
                 key={section.id}
                 onClick={() => { setActiveSectionId(section.id); setView('home'); setSelectedCategoryId(null); }}
-                className={`flex-1 min-w-[100px] py-4 rounded-2xl text-base font-black transition-all duration-300 flex items-center justify-center gap-2 ${activeSectionId === section.id ? 'bg-[#231f20] text-[#c68a53] shadow-2xl scale-[1.02]' : 'text-gray-400'}`}
+                className={`flex-1 min-w-[90px] py-3 rounded-2xl text-sm font-black transition-all duration-300 flex items-center justify-center gap-2 ${activeSectionId === section.id ? 'bg-[#231f20] text-[#c68a53] shadow-2xl scale-[1.02]' : 'text-gray-400'}`}
               >
                 {/* Icons could be mapped if needed, or just text */}
                 {section.translations[lang]}
@@ -378,15 +385,15 @@ const App: React.FC = () => {
             </div>
             <div className="grid grid-cols-1 gap-4 md:gap-6">
               {filteredCategories.map(category => (
-                <button key={category.id} onClick={() => { setSelectedCategoryId(category.id); setView('items'); }} className="relative h-32 md:h-44 w-full rounded-[35px] overflow-hidden group shadow-2xl active:scale-95 transition-all hover:translate-y-[-4px]">
+                <button key={category.id} onClick={() => { setSelectedCategoryId(category.id); setView('items'); }} className="relative h-28 md:h-36 w-full rounded-[30px] overflow-hidden group shadow-2xl active:scale-95 transition-all hover:translate-y-[-4px]">
                   <div className="w-full h-full">
                     <img src={category.image} className="w-full h-full object-cover group-hover:scale-110 duration-1000" loading="lazy" />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#231f20] via-[#231f20]/20 to-transparent"></div>
                   </div>
-                  <div className="absolute inset-0 flex flex-col justify-end p-8">
-                    <div className="flex items-center gap-2 mb-2">
+                  <div className="absolute inset-0 flex flex-col justify-end p-6">
+                    <div className="flex items-center gap-2 mb-1">
                       <div className="w-1.5 h-6 bg-[#c68a53] rounded-full"></div>
-                      <h2 className="text-white text-3xl font-black uppercase tracking-tight">{category.translations[lang]}</h2>
+                      <h2 className="text-white text-2xl font-black uppercase tracking-tight">{category.translations[lang]}</h2>
                     </div>
                   </div>
                 </button>
@@ -398,7 +405,7 @@ const App: React.FC = () => {
         {view === 'items' && (
           <div className="flex flex-col gap-8 pt-2">
             <div className="flex items-center justify-between">
-              <h2 className="text-3xl font-black text-[#231f20] uppercase flex items-center gap-4">
+              <h2 className="text-2xl font-black text-[#231f20] uppercase flex items-center gap-4">
                 <span className="w-2.5 h-10 bg-[#c68a53] rounded-full"></span>
                 {currentCategory?.translations[lang]}
               </h2>
@@ -408,38 +415,38 @@ const App: React.FC = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-8 md:gap-14">
+            <div className="grid grid-cols-1 gap-6 md:gap-10">
               {filteredItems.map(item => {
                 const qty = cart.find(c => c.id === item.id)?.quantity || 0;
                 return (
-                  <div key={item.id} className="flex flex-col gap-6 group">
-                    <div className="img-container rounded-[45px] shadow-[0_20px_40px_-15px_rgba(35,31,32,0.2)] border-[6px] border-white overflow-hidden relative">
+                  <div key={item.id} className="flex flex-col gap-4 group">
+                    <div className="img-container rounded-[35px] shadow-[0_15px_30px_-10px_rgba(35,31,32,0.2)] border-[5px] border-white overflow-hidden relative cursor-pointer" onClick={() => setPreviewItem(item)}>
                       <img src={item.image} className="w-full object-cover group-hover:scale-105 duration-700" loading="lazy" />
-                      <div className="absolute top-6 end-6 bg-[#231f20]/95 backdrop-blur-md px-5 py-2.5 rounded-[20px] font-black text-[#c68a53] shadow-2xl text-lg border border-[#c68a53]/20">
+                      <div className="absolute top-4 end-4 bg-[#231f20]/95 backdrop-blur-md px-4 py-2 rounded-[16px] font-black text-[#c68a53] shadow-2xl text-base border border-[#c68a53]/20">
                         {item.price.toLocaleString()} <span className="text-[10px] opacity-70 ml-1">{t.currency}</span>
                       </div>
                     </div>
-                    <div className="px-3 flex flex-col gap-3">
+                    <div className="px-2 flex flex-col gap-2">
                       <div className="flex justify-between items-start">
                         <div className="flex-1">
-                          <h3 className="text-3xl font-black text-[#231f20] leading-tight mb-1 group-hover:text-[#c68a53] transition-colors">{item.emoji ? <span className="mr-2">{item.emoji}</span> : null}{item.translations[lang]?.name}</h3>
+                          <h3 className="text-2xl font-black text-[#231f20] leading-tight mb-1 group-hover:text-[#c68a53] transition-colors">{item.emoji ? <span className="mr-2">{item.emoji}</span> : null}{item.translations[lang]?.name}</h3>
                         </div>
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2">
                           {qty > 0 ? (
-                            <div className="flex items-center gap-4 bg-white rounded-3xl p-1 shadow-2xl border border-gray-100">
-                              <button onClick={() => removeFromCart(item.id)} className="w-10 h-10 rounded-full bg-gray-50 text-red-500 shadow-sm flex items-center justify-center active:scale-90"><Minus size={18} /></button>
-                              <span className="font-black text-lg w-6 text-center text-[#231f20]">{qty}</span>
-                              <button onClick={() => addToCart(item.id)} className="w-10 h-10 rounded-full bg-[#231f20] text-[#c68a53] shadow-lg flex items-center justify-center active:scale-90"><Plus size={18} /></button>
+                            <div className="flex items-center gap-3 bg-white rounded-3xl p-1 shadow-2xl border border-gray-100">
+                              <button onClick={() => removeFromCart(item.id)} className="w-8 h-8 rounded-full bg-gray-50 text-red-500 shadow-sm flex items-center justify-center active:scale-90"><Minus size={16} /></button>
+                              <span className="font-black text-base w-5 text-center text-[#231f20]">{qty}</span>
+                              <button onClick={() => addToCart(item.id)} className="w-8 h-8 rounded-full bg-[#231f20] text-[#c68a53] shadow-lg flex items-center justify-center active:scale-90"><Plus size={16} /></button>
                             </div>
                           ) : (
-                            <button onClick={() => addToCart(item.id)} className="w-16 h-16 flex items-center justify-center rounded-[24px] bg-[#231f20] text-[#c68a53] shadow-[0_15px_30px_rgba(35,31,32,0.3)] active:scale-95 transition-all hover:bg-[#c68a53] hover:text-white border-b-4 border-black/30">
-                              <Plus size={32} />
+                            <button onClick={() => addToCart(item.id)} className="w-12 h-12 flex items-center justify-center rounded-[20px] bg-[#231f20] text-[#c68a53] shadow-[0_10px_20px_rgba(35,31,32,0.2)] active:scale-95 transition-all hover:bg-[#c68a53] hover:text-white border-b-4 border-black/30">
+                              <Plus size={24} />
                             </button>
                           )}
                         </div>
                       </div>
                       {item.translations[lang]?.description && (
-                        <p className="text-gray-500 text-xs leading-relaxed border-t border-gray-100 pt-3 italic">{item.translations[lang].description}</p>
+                        <p className="text-gray-500 text-[10px] leading-relaxed border-t border-gray-100 pt-2 italic line-clamp-2">{item.translations[lang].description}</p>
                       )}
                     </div>
                   </div>
@@ -455,28 +462,28 @@ const App: React.FC = () => {
               <ShoppingBag className="text-[#c68a53]" size={32} /> {t.myOrder}
             </h2>
             {cart.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-28 text-gray-200">
-                <div className="w-32 h-32 bg-gray-50 rounded-full flex items-center justify-center mb-6"><ShoppingBag size={50} strokeWidth={1} /></div>
-                <p className="font-black text-gray-400 uppercase tracking-widest">{t.emptyBasket}</p>
+              <div className="flex flex-col items-center justify-center py-24 text-gray-200">
+                <div className="w-24 h-24 bg-gray-50 rounded-full flex items-center justify-center mb-4"><ShoppingBag size={40} strokeWidth={1} /></div>
+                <p className="font-black text-gray-400 uppercase tracking-widest text-sm">{t.emptyBasket}</p>
               </div>
             ) : (
-              <div className="flex flex-col gap-5">
+              <div className="flex flex-col gap-4">
                 {cart.map(cartItem => {
                   const item = menuItems.find(i => i.id === cartItem.id);
                   if (!item) return null;
                   return (
-                    <div key={item.id} className="flex justify-between items-center p-5 bg-white rounded-[35px] shadow-xl border border-gray-50">
-                      <div className="flex items-center gap-5">
-                        <img src={item.image} className="w-20 h-20 rounded-[24px] object-cover shadow-lg border-2 border-white" />
+                    <div key={item.id} className="flex justify-between items-center p-4 bg-white rounded-[28px] shadow-xl border border-gray-50">
+                      <div className="flex items-center gap-4">
+                        <img src={item.image} className="w-16 h-16 rounded-[20px] object-cover shadow-lg border-2 border-white" />
                         <div className="flex flex-col">
-                          <span className="font-black text-[#231f20] text-base leading-tight">{item.emoji} {item.translations[lang].name}</span>
-                          <span className="text-[#c68a53] font-black text-sm mt-1.5">{(item.price * cartItem.quantity).toLocaleString()} IQD</span>
+                          <span className="font-black text-[#231f20] text-sm leading-tight">{item.emoji} {item.translations[lang].name}</span>
+                          <span className="text-[#c68a53] font-black text-xs mt-1">{(item.price * cartItem.quantity).toLocaleString()} IQD</span>
                         </div>
                       </div>
-                      <div className="flex items-center gap-4 bg-gray-50 rounded-2xl p-1.5 border border-gray-100">
-                        <button onClick={() => removeFromCart(item.id)} className="text-red-500 p-1.5 active:scale-95"><Minus size={20} /></button>
-                        <span className="font-black text-lg w-6 text-center text-[#231f20]">{cartItem.quantity}</span>
-                        <button onClick={() => addToCart(item.id)} className="text-[#c68a53] p-1.5 active:scale-95"><Plus size={20} /></button>
+                      <div className="flex items-center gap-3 bg-gray-50 rounded-2xl p-1 border border-gray-100">
+                        <button onClick={() => removeFromCart(item.id)} className="text-red-500 p-1 active:scale-95"><Minus size={16} /></button>
+                        <span className="font-black text-base w-5 text-center text-[#231f20]">{cartItem.quantity}</span>
+                        <button onClick={() => addToCart(item.id)} className="text-[#c68a53] p-1 active:scale-95"><Plus size={16} /></button>
                       </div>
                     </div>
                   );
@@ -489,9 +496,9 @@ const App: React.FC = () => {
 
       {/* FOOTER NAV (Customer) */}
       {view !== 'home' && view !== 'cart' && (
-        <div className="fixed bottom-20 md:bottom-24 left-0 right-0 px-4 md:px-8 z-50 pointer-events-none w-full md:max-w-[480px] mx-auto">
+        <div className="fixed bottom-20 md:bottom-24 left-0 right-0 px-4 md:px-8 z-50 pointer-events-none w-full md:max-w-[600px] mx-auto">
           {cart.length > 0 && (
-            <button onClick={() => setView('cart')} className="w-full bg-[#231f20] text-[#c68a53] py-5 rounded-[30px] shadow-2xl font-black text-xl pointer-events-auto flex items-center justify-between px-8 border-b-4 border-black/30 active:scale-95 transition-transform">
+            <button onClick={() => setView('cart')} className="w-full bg-[#231f20] text-[#c68a53] py-4 rounded-[30px] shadow-2xl font-black text-lg pointer-events-auto flex items-center justify-between px-8 border-b-4 border-black/30 active:scale-95 transition-transform">
               <span>{t.showOrder}</span>
               <div className="flex items-center gap-4">
                 <span className="text-white text-base opacity-50 font-normal">|</span>
@@ -503,12 +510,51 @@ const App: React.FC = () => {
       )}
 
       {/* BRANDING FOOTER */}
-      <div className="fixed bottom-0 left-0 right-0 z-[60] bg-[#231f20] py-3 px-4 shadow-[0_-10px_30px_rgba(0,0,0,0.4)] flex items-center justify-center gap-3 w-full md:max-w-[480px] mx-auto rounded-t-[25px] border-t border-[#c68a53]/20">
-        <span className="font-bold text-[10px] md:text-sm text-center text-white/90">{t.slogan}</span>
+      <div className="fixed bottom-0 left-0 right-0 z-[60] bg-[#231f20] py-3 px-4 shadow-[0_-10px_30px_rgba(0,0,0,0.4)] flex items-center justify-center gap-3 w-full md:max-w-[600px] mx-auto rounded-t-[25px] border-t border-[#c68a53]/20">
+        <span className="font-bold text-[10px] md:text-xs text-center text-white/90">{t.slogan}</span>
         <div className="relative group perspective">
-          <img src={logoPath} className="w-8 h-8 md:w-10 md:h-10 rounded-full border-2 border-[#c68a53] group-hover:scale-[4] group-hover:-translate-y-4 transition-all duration-500 ease-out origin-bottom shadow-lg z-50 bg-[#231f20] object-cover" />
+          <img src={logoPath} className="w-6 h-6 md:w-8 md:h-8 rounded-full border-2 border-[#c68a53] group-hover:scale-[4] group-hover:-translate-y-4 transition-all duration-500 ease-out origin-bottom shadow-lg z-50 bg-[#231f20] object-cover" />
         </div>
       </div>
+
+      {/* ITEM PREVIEW MODAL */}
+      {previewItem && (
+        <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200" onClick={() => setPreviewItem(null)}>
+          <div className="bg-white rounded-[35px] w-full max-w-sm overflow-hidden shadow-2xl relative animate-in zoom-in-95 duration-300" onClick={e => e.stopPropagation()}>
+            <button
+              onClick={() => setPreviewItem(null)}
+              className="absolute top-4 right-4 z-10 w-10 h-10 bg-black/50 text-white rounded-full flex items-center justify-center backdrop-blur-md hover:bg-black/70 transition-colors"
+            >
+              x
+            </button>
+
+            <div className="w-full h-80 relative">
+              <img src={previewItem.image} className="w-full h-full object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent pointer-events-none"></div>
+              <div className="absolute bottom-6 left-6 right-6 text-white">
+                <h3 className="text-2xl font-black mb-1">{previewItem.emoji} {previewItem.translations[lang]?.name}</h3>
+                <span className="text-[#c68a53] font-black text-lg bg-black/40 px-3 py-1 rounded-lg backdrop-blur-md">
+                  {previewItem.price.toLocaleString()} {t.currency}
+                </span>
+              </div>
+            </div>
+
+            <div className="p-6 pt-4">
+              <h4 className="font-bold text-gray-400 text-xs uppercase tracking-widest mb-3">Description</h4>
+              <p className="text-[#231f20] font-medium leading-relaxed text-sm">
+                {previewItem.translations[lang]?.description || "No description available."}
+              </p>
+
+              <button
+                onClick={() => { addToCart(previewItem.id); setPreviewItem(null); }}
+                className="w-full mt-6 bg-[#231f20] text-[#c68a53] py-4 rounded-2xl font-black text-lg shadow-xl flex items-center justify-center gap-2 active:scale-95 transition-transform"
+              >
+                <Plus size={20} /> {t.addToCart || "Add to Cart"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

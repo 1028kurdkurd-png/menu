@@ -195,5 +195,56 @@ export const menuService = {
             await batch.commit();
         }
         console.log("Database Sync & Cleanup Completed!");
+    },
+
+    // --- RESTORE ---
+    restoreData: async (data: { items: MenuItem[], categories: Category[], sections: Section[] }) => {
+        // Simpler approach: Delete all first (in chunks), then Add all (in chunks).
+
+        const deleteCollection = async (colName: string) => {
+            const snapshot = await getDocs(collection(db, colName));
+            const chunks = [];
+            let currentBatch = writeBatch(db);
+            let counter = 0;
+
+            for (const d of snapshot.docs) {
+                currentBatch.delete(doc(db, colName, d.id));
+                counter++;
+                if (counter === 450) {
+                    chunks.push(currentBatch.commit());
+                    currentBatch = writeBatch(db);
+                    counter = 0;
+                }
+            }
+            if (counter > 0) chunks.push(currentBatch.commit());
+            await Promise.all(chunks);
+        };
+
+        const addCollection = async (colName: string, items: any[]) => {
+            const chunks = [];
+            let currentBatch = writeBatch(db);
+            let counter = 0;
+
+            for (const item of items) {
+                const newRef = doc(collection(db, colName));
+                currentBatch.set(newRef, item);
+                counter++;
+                if (counter === 450) {
+                    chunks.push(currentBatch.commit());
+                    currentBatch = writeBatch(db);
+                    counter = 0;
+                }
+            }
+            if (counter > 0) chunks.push(currentBatch.commit());
+            await Promise.all(chunks);
+        };
+
+        await deleteCollection(ITEMS_COL);
+        await deleteCollection(CATS_COL);
+        await deleteCollection(SECTS_COL);
+
+        await addCollection(SECTS_COL, data.sections);
+        await addCollection(CATS_COL, data.categories);
+        await addCollection(ITEMS_COL, data.items);
     }
 };
