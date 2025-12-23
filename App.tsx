@@ -511,7 +511,7 @@ const App: React.FC = () => {
 
       {/* BRANDING FOOTER */}
       <div className="fixed bottom-0 left-0 right-0 z-[60] bg-[#231f20] py-3 px-4 shadow-[0_-10px_30px_rgba(0,0,0,0.4)] flex items-center justify-center gap-3 w-full md:max-w-[600px] mx-auto rounded-t-[25px] border-t border-[#c68a53]/20">
-        <span className="font-bold text-[10px] md:text-xs text-center text-white/90">{t.slogan}</span>
+        <span className="font-bold text-sm md:text-base text-center text-white/90">{t.slogan}</span>
         <div className="relative group perspective">
           <img src={logoPath} className="w-6 h-6 md:w-8 md:h-8 rounded-full border-2 border-[#c68a53] group-hover:scale-[4] group-hover:-translate-y-4 transition-all duration-500 ease-out origin-bottom shadow-lg z-50 bg-[#231f20] object-cover" />
         </div>
