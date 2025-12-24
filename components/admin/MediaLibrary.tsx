@@ -1,6 +1,7 @@
 
-import React, { useEffect, useState, useRef } from 'react';
-import { Upload, X, Trash2, Check, Image as ImageIcon, Loader } from 'lucide-react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
+import { Upload, X, Trash2, Check, Image as ImageIcon, Loader, Crop as CropIcon } from 'lucide-react';
+import Cropper from 'react-easy-crop';
 import { dbService, StoredImage } from '../../services/db';
 import { TranslationStrings } from '../../types';
 
@@ -18,6 +19,13 @@ const MediaLibrary: React.FC<MediaLibraryProps> = ({ onSelect, onClose, classNam
     const [uploading, setUploading] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
+    // Cropper State
+    const [cropImage, setCropImage] = useState<string | null>(null);
+    const [crop, setCrop] = useState({ x: 0, y: 0 });
+    const [zoom, setZoom] = useState(1);
+    const [croppedAreaPixels, setCroppedAreaPixels] = useState<any>(null);
+    const [cropFileName, setCropFileName] = useState("image.jpg");
+
     useEffect(() => {
         loadImages();
     }, []);
@@ -34,20 +42,88 @@ const MediaLibrary: React.FC<MediaLibraryProps> = ({ onSelect, onClose, classNam
         }
     };
 
-    const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {
             const file = e.target.files[0];
+            setCropFileName(file.name);
+            const reader = new FileReader();
+            reader.addEventListener('load', () => {
+                setCropImage(reader.result?.toString() || null);
+            });
+            reader.readAsDataURL(file);
+            // Clear input so same file can be selected again
+            e.target.value = '';
+        }
+    };
+
+    const onCropComplete = useCallback((croppedArea: any, croppedAreaPixels: any) => {
+        setCroppedAreaPixels(croppedAreaPixels);
+    }, []);
+
+    const createImage = (url: string): Promise<HTMLImageElement> =>
+        new Promise((resolve, reject) => {
+            const image = new Image();
+            image.addEventListener('load', () => resolve(image));
+            image.addEventListener('error', (error) => reject(error));
+            image.setAttribute('crossOrigin', 'anonymous');
+            image.src = url;
+        });
+
+    const getCroppedImg = async (imageSrc: string, pixelCrop: any): Promise<Blob | null> => {
+        const image = await createImage(imageSrc);
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+
+        if (!ctx) {
+            return null;
+        }
+
+        canvas.width = pixelCrop.width;
+        canvas.height = pixelCrop.height;
+
+        ctx.drawImage(
+            image,
+            pixelCrop.x,
+            pixelCrop.y,
+            pixelCrop.width,
+            pixelCrop.height,
+            0,
+            0,
+            pixelCrop.width,
+            pixelCrop.height
+        );
+
+        return new Promise((resolve) => {
+            canvas.toBlob((blob) => {
+                resolve(blob);
+            }, 'image/jpeg');
+        });
+    };
+
+    const handleSaveCrop = async () => {
+        if (!cropImage || !croppedAreaPixels) return;
+
+        try {
             setUploading(true);
-            try {
+            const croppedBlob = await getCroppedImg(cropImage, croppedAreaPixels);
+
+            if (croppedBlob) {
+                // Convert Blob to File
+                const file = new File([croppedBlob], cropFileName, { type: 'image/jpeg' });
+
+                // Save to DB
                 const newImage = await dbService.saveImage(file);
                 setImages(prev => [newImage, ...prev]);
-            } catch (error) {
-                console.error('Upload failed', error);
-                alert(t?.uploadFailed || 'Upload failed');
-            } finally {
-                setUploading(false);
-                if (fileInputRef.current) fileInputRef.current.value = '';
+
+                // Close Cropper
+                setCropImage(null);
+                setZoom(1);
             }
+        } catch (e) {
+            console.error(e);
+            alert("Failed to crop/save image");
+        } finally {
+            setUploading(false);
         }
     };
 
@@ -63,6 +139,66 @@ const MediaLibrary: React.FC<MediaLibraryProps> = ({ onSelect, onClose, classNam
             alert(t?.deleteFailed || 'Delete failed');
         }
     };
+
+    // If Cropping, render Crop UI
+    if (cropImage) {
+        return (
+            <div className={`flex flex-col h-full bg-white relative ${className} ${isModal ? 'p-6' : ''}`}>
+                <div className="flex justify-between items-center mb-4">
+                    <h3 className="text-xl font-black text-[#231f20] flex items-center gap-2">
+                        <CropIcon className="text-[#c68a53]" /> Crop Image
+                    </h3>
+                    <button onClick={() => setCropImage(null)} className="p-2 bg-gray-100 rounded-full hover:bg-gray-200">
+                        <X size={20} />
+                    </button>
+                </div>
+
+                <div className="relative flex-1 bg-black rounded-2xl overflow-hidden min-h-[300px]">
+                    <Cropper
+                        image={cropImage}
+                        crop={crop}
+                        zoom={zoom}
+                        aspect={1} // Force Square
+                        onCropChange={setCrop}
+                        onCropComplete={onCropComplete}
+                        onZoomChange={setZoom}
+                    />
+                </div>
+
+                <div className="mt-4 flex flex-col gap-4">
+                    <div className="flex items-center gap-4 px-2">
+                        <span className="text-xs font-bold text-gray-400">Zoom</span>
+                        <input
+                            type="range"
+                            value={zoom}
+                            min={1}
+                            max={3}
+                            step={0.1}
+                            aria-labelledby="Zoom"
+                            onChange={(e) => setZoom(Number(e.target.value))}
+                            className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#c68a53]"
+                        />
+                    </div>
+                    <div className="flex gap-3">
+                        <button
+                            onClick={() => setCropImage(null)}
+                            className="flex-1 py-3 rounded-xl font-bold bg-gray-100 text-gray-500 hover:bg-gray-200"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            onClick={handleSaveCrop}
+                            disabled={uploading}
+                            className="flex-1 py-3 rounded-xl font-bold bg-[#231f20] text-[#c68a53] hover:bg-black flex items-center justify-center gap-2"
+                        >
+                            {uploading ? <Loader className="animate-spin" /> : <Check />}
+                            Save & Use
+                        </button>
+                    </div>
+                </div>
+            </div>
+        )
+    }
 
     return (
         <div className={`flex flex-col h-full bg-white ${className} ${isModal ? 'p-6' : ''}`}>
