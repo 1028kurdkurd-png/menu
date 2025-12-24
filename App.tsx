@@ -169,13 +169,41 @@ const App: React.FC = () => {
 
   const handleAddRole = async (names: { ku: string, ar: string, fa: string, en: string }) => {
     const defaultName = names.en || names.ku || 'New Role';
-    const id = defaultName.toLowerCase().replace(/\s+/g, '_');
+    // Use timestamp to avoid duplicates if name is same
+    const id = defaultName.toLowerCase().replace(/\s+/g, '_') + '_' + Date.now();
     await menuService.addRole({
       id,
       name: defaultName,
       translations: names,
       order: roles.length
     });
+  };
+
+  const handleUpdateRole = async (id: string, updates: Partial<Role>) => {
+    await menuService.updateRole(id, updates);
+  };
+
+  const handleMoveRole = async (id: string, direction: 'up' | 'down') => {
+    const sortedRoles = [...roles].sort((a, b) => (a.order || 0) - (b.order || 0));
+    const index = sortedRoles.findIndex(r => r.id === id);
+    if (index === -1) return;
+
+    if (direction === 'up' && index > 0) {
+      const prev = sortedRoles[index - 1];
+      const curr = sortedRoles[index];
+      const tempOrder = prev.order ?? (index - 1);
+      const currOrder = curr.order ?? index;
+      // Swap explicit orders
+      await menuService.updateRole(curr.id, { order: tempOrder });
+      await menuService.updateRole(prev.id, { order: currOrder });
+    } else if (direction === 'down' && index < sortedRoles.length - 1) {
+      const next = sortedRoles[index + 1];
+      const curr = sortedRoles[index];
+      const tempOrder = next.order ?? (index + 1);
+      const currOrder = curr.order ?? index;
+      await menuService.updateRole(curr.id, { order: tempOrder });
+      await menuService.updateRole(next.id, { order: currOrder });
+    }
   };
 
   const handleLogoClick = () => {
@@ -326,6 +354,8 @@ const App: React.FC = () => {
             onToggleTeamSection={(val) => setAppSettings(prev => ({ ...prev, showTeamSection: val }))}
             roles={roles}
             onAddRole={handleAddRole}
+            onUpdateRole={handleUpdateRole}
+            onMoveRole={handleMoveRole}
             onDeleteRole={handleDeleteRole}
           />
         )}

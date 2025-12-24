@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, Trash2, Edit2, User, Phone, Mail, Facebook, Instagram, Video, MessageCircle } from 'lucide-react';
+import { Plus, Trash2, Edit2, User, Phone, Mail, Facebook, Instagram, Video, MessageCircle, ArrowUp, ArrowDown, X, Check } from 'lucide-react';
 import { Profile, TranslationStrings } from '../../types';
 import MediaLibrary from './MediaLibrary';
 
@@ -13,6 +13,8 @@ interface ProfileManagerProps {
     onToggleTeamSection: (isActive: boolean) => void;
     roles: import('../../types').Role[];
     onAddRole: (names: { ku: string, ar: string, fa: string, en: string }) => void;
+    onUpdateRole: (id: string, updates: Partial<import('../../types').Role>) => void;
+    onMoveRole: (id: string, direction: 'up' | 'down') => void;
     onDeleteRole: (id: string) => void;
 }
 
@@ -23,6 +25,7 @@ export const ProfileManager: React.FC<ProfileManagerProps> = ({ profiles, onAdd,
     const [mediaModalOpen, setMediaModalOpen] = useState(false);
     const [roleModalOpen, setRoleModalOpen] = useState(false);
     const [newRoleNames, setNewRoleNames] = useState({ ku: '', ar: '', fa: '', en: '' });
+    const [editingRoleId, setEditingRoleId] = useState<string | null>(null);
 
     // Form State
     const [formData, setFormData] = useState<Partial<Profile>>({});
@@ -289,36 +292,92 @@ export const ProfileManager: React.FC<ProfileManagerProps> = ({ profiles, onAdd,
                                         value={newRoleNames[lang]}
                                         onChange={(e) => setNewRoleNames({ ...newRoleNames, [lang]: e.target.value })}
                                         placeholder={`Role Name (${lang.toUpperCase()})`}
-                                        className="p-3 bg-gray-50 rounded-xl font-bold border-none focus:ring-2 ring-[#c68a53]/20 outline-none text-right placeholder:text-left dir-auto transition-all"
+                                        className={`p-3 bg-gray-50 rounded-xl font-bold border-none focus:ring-2 outline-none text-right placeholder:text-left dir-auto transition-all ${editingRoleId ? 'ring-blue-500/20 ring-2' : 'ring-[#c68a53]/20'}`}
                                         dir="auto"
                                     />
                                 ))}
 
-                                <button
-                                    onClick={() => {
-                                        if (newRoleNames.ku || newRoleNames.en) {
-                                            onAddRole(newRoleNames);
-                                            setNewRoleNames({ ku: '', ar: '', fa: '', en: '' });
-                                        } else {
-                                            alert("Please enter at least Kurdish or English name");
-                                        }
-                                    }}
-                                    className="p-3 bg-[#c68a53] text-white rounded-xl hover:opacity-80 font-bold flex items-center justify-center gap-2 mt-2"
-                                >
-                                    <Plus size={18} /> Add New Role
-                                </button>
+                                <div className="flex gap-2">
+                                    <button
+                                        onClick={() => {
+                                            if (editingRoleId) {
+                                                const defaultName = newRoleNames.en || newRoleNames.ku || 'Role';
+                                                onUpdateRole(editingRoleId, { name: defaultName, translations: newRoleNames });
+                                                setNewRoleNames({ ku: '', ar: '', fa: '', en: '' });
+                                                setEditingRoleId(null);
+                                            } else {
+                                                if (newRoleNames.ku || newRoleNames.en) {
+                                                    onAddRole(newRoleNames);
+                                                    setNewRoleNames({ ku: '', ar: '', fa: '', en: '' });
+                                                } else {
+                                                    alert("Please enter at least Kurdish or English name");
+                                                }
+                                            }
+                                        }}
+                                        className={`p-3 flex-1 text-white rounded-xl hover:opacity-80 font-bold flex items-center justify-center gap-2 mt-2 ${editingRoleId ? 'bg-blue-600' : 'bg-[#c68a53]'}`}
+                                    >
+                                        {editingRoleId ? <><Check size={18} /> Update Role</> : <><Plus size={18} /> Add New Role</>}
+                                    </button>
+
+                                    {editingRoleId && (
+                                        <button
+                                            onClick={() => {
+                                                setNewRoleNames({ ku: '', ar: '', fa: '', en: '' });
+                                                setEditingRoleId(null);
+                                            }}
+                                            className="p-3 bg-gray-200 text-gray-600 rounded-xl hover:bg-gray-300 font-bold mt-2"
+                                        >
+                                            <X size={18} />
+                                        </button>
+                                    )}
+                                </div>
                             </div>
 
                             <div className="flex flex-col gap-3 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
-                                {roles.map((role) => (
-                                    <div key={role.id} className="flex items-center justify-between bg-gray-50 p-3 rounded-xl border border-gray-100">
-                                        <span className="font-bold text-[#231f20]">{role.name}</span>
-                                        <button
-                                            onClick={() => { if (confirm("Are you sure? Delete role?")) onDeleteRole(role.id) }}
-                                            className="text-red-400 hover:text-red-600 p-2"
-                                        >
-                                            <Trash2 size={16} />
-                                        </button>
+                                {roles.map((role, idx) => (
+                                    <div key={role.id} className={`flex items-center justify-between bg-gray-50 p-3 rounded-xl border ${editingRoleId === role.id ? 'border-blue-500 bg-blue-50' : 'border-gray-100'}`}>
+                                        <div className="flex items-center gap-2">
+                                            <div className="flex flex-col">
+                                                <button
+                                                    disabled={idx === 0}
+                                                    onClick={() => onMoveRole(role.id, 'up')}
+                                                    className="p-1 text-gray-400 hover:text-[#c68a53] disabled:opacity-30 disabled:hover:text-gray-400"
+                                                >
+                                                    <ArrowUp size={14} />
+                                                </button>
+                                                <button
+                                                    disabled={idx === roles.length - 1}
+                                                    onClick={() => onMoveRole(role.id, 'down')}
+                                                    className="p-1 text-gray-400 hover:text-[#c68a53] disabled:opacity-30 disabled:hover:text-gray-400"
+                                                >
+                                                    <ArrowDown size={14} />
+                                                </button>
+                                            </div>
+                                            <span className="font-bold text-[#231f20]">{role.name}</span>
+                                        </div>
+
+                                        <div className="flex items-center gap-1">
+                                            <button
+                                                onClick={() => {
+                                                    setEditingRoleId(role.id);
+                                                    setNewRoleNames({
+                                                        ku: role.translations?.ku || '',
+                                                        ar: role.translations?.ar || '',
+                                                        fa: role.translations?.fa || '',
+                                                        en: role.translations?.en || ''
+                                                    });
+                                                }}
+                                                className="text-blue-400 hover:text-blue-600 p-2"
+                                            >
+                                                <Edit2 size={16} />
+                                            </button>
+                                            <button
+                                                onClick={() => { if (confirm("Are you sure? Delete role?")) onDeleteRole(role.id) }}
+                                                className="text-red-400 hover:text-red-600 p-2"
+                                            >
+                                                <Trash2 size={16} />
+                                            </button>
+                                        </div>
                                     </div>
                                 ))}
                             </div>
