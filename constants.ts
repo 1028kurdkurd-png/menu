@@ -106,6 +106,11 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     premiumKeto: "پریمیۆم کیتۆ",
     logoAlt: "لۆگۆی مازن",
     descriptionLabel: "دەربارە (ژیاننامە)",
+    // Roles
+    role_owner: "خاوەنی ڕێستورانت",
+    role_manager: "بەڕێوەبەر",
+    role_chef: "شێف",
+    role_staff: "کارمەندانی ڕێستورانت",
   },
   ar: {
     restaurantName: "مازن للكيتو",
@@ -210,6 +215,11 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     premiumKeto: "كيتو ممتاز",
     logoAlt: "شعار مازن",
     descriptionLabel: "عن الشخص (السيرة الذاتية)",
+    // Roles
+    role_owner: "صاحب المطعم",
+    role_manager: "المدير",
+    role_chef: "شيف",
+    role_staff: "طاقم العمل",
   },
   fa: {
     restaurantName: "مازن برای کیتو",
@@ -314,6 +324,11 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     premiumKeto: "کیتو ممتاز",
     logoAlt: "لوگوی مازن",
     descriptionLabel: "درباره (بیوگرافی)",
+    // Roles
+    role_owner: "صاحب رستوران",
+    role_manager: "مدیر",
+    role_chef: "سرآشپز",
+    role_staff: "کارکنان",
   },
   en: {
     restaurantName: "Mazin For Keto",
@@ -418,6 +433,11 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     premiumKeto: "Premium Keto",
     logoAlt: "Mazin Logo",
     descriptionLabel: "About (Bio)",
+    // Roles
+    role_owner: "Restaurant Owner",
+    role_manager: "Manager",
+    role_chef: "Chef",
+    role_staff: "Restaurant Staff",
   }
 };
 

@@ -108,6 +108,10 @@ export interface TranslationStrings {
   premiumKeto: string;
   logoAlt: string;
   descriptionLabel: string; // Added field
+  role_owner: string;
+  role_manager: string;
+  role_chef: string;
+  role_staff: string;
 }
 
 export interface MenuItem {
@@ -149,9 +153,12 @@ export interface CartItem {
   quantity: number;
 }
 
+export type ProfileRole = 'owner' | 'manager' | 'chef' | 'staff';
+
 export interface Profile {
   id: string;
   name: string; // Full name (Fallback or internal)
+  role: ProfileRole; // New Role field
   description?: string; // (Fallback)
   translations: Record<Language, { name: string; description: string; }>; // New multi-language support
   image: string;
@@ -162,6 +169,7 @@ export interface Profile {
     instagram?: string;
     whatsapp?: string;
     tiktok?: string;
+    snapchat?: string;
   };
   isActive: boolean;
   order?: number;

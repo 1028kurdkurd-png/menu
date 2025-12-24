@@ -44,7 +44,8 @@ export const ProfileManager: React.FC<ProfileManagerProps> = ({ profiles, onAdd,
                 fa: { name: '', description: '' },
                 en: { name: '', description: '' }
             },
-            socials: { facebook: '', instagram: '', whatsapp: '', tiktok: '' }
+            socials: { facebook: '', instagram: '', whatsapp: '', tiktok: '' },
+            role: 'staff'
         });
         setView('form');
     };
@@ -91,6 +92,21 @@ export const ProfileManager: React.FC<ProfileManagerProps> = ({ profiles, onAdd,
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {/* Role Selection */}
+                        <div className="md:col-span-2 space-y-2">
+                            <label className="text-xs font-bold text-gray-400 uppercase">Select Role / Group</label>
+                            <select
+                                value={formData.role || 'staff'}
+                                onChange={(e) => setFormData({ ...formData, role: e.target.value as any })}
+                                className="w-full p-4 bg-gray-50 rounded-xl font-bold border-none focus:ring-2 ring-[#c68a53]/20 outline-none"
+                            >
+                                <option value="owner">{t.role_owner || "Owner"}</option>
+                                <option value="manager">{t.role_manager || "Manager"}</option>
+                                <option value="chef">{t.role_chef || "Chef"}</option>
+                                <option value="staff">{t.role_staff || "Staff"}</option>
+                            </select>
+                        </div>
+
                         {/* Language Tabs */}
                         <div className="md:col-span-2 flex gap-2 bg-gray-50 p-1 rounded-xl mb-4">
                             {(['ku', 'ar', 'fa', 'en'] as const).map(lang => (

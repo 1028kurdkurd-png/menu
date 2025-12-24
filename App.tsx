@@ -362,7 +362,7 @@ const App: React.FC = () => {
 
           <button
             onClick={handleLogoClick}
-            className={`w-36 h-36 md:w-52 md:h-52 bg-[#231f20] rounded-full shadow-[0_0_60px_rgba(198,138,83,0.5)] flex items-center justify-center overflow-hidden mb-4 border-[4px] border-[#c68a53] relative z-20 transition-all duration-1000 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${isLogoZoomed ? 'scale-[2.5] rotate-y-180 shadow-[0_0_100px_rgba(198,138,83,0.8)]' : ''}`}
+            className={`w-36 h-36 md:w-52 md:h-52 bg-[#231f20] rounded-full shadow-[0_0_60px_rgba(198,138,83,0.5)] flex items-center justify-center overflow-hidden mb-8 translate-y-[-15px] border-[4px] border-[#c68a53] relative z-20 transition-all duration-1000 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${isLogoZoomed ? 'scale-[2.5] rotate-y-180 shadow-[0_0_100px_rgba(198,138,83,0.8)]' : ''}`}
             style={{ perspective: '1000px', transformStyle: 'preserve-3d' }}
           >
             <img src={logoPath} className="w-full h-full object-cover" alt={t.logoAlt} onError={(e) => { e.currentTarget.src = 'data:image/svg+xml;base64,...'; }} />
@@ -443,29 +443,42 @@ const App: React.FC = () => {
         )}
 
         {view === 'profiles' && (
-          <div className="flex flex-col gap-6 animate-in slide-in-from-right duration-500">
-            <h2 className="text-3xl font-black text-[#231f20] flex items-center gap-3 mb-4">
+          <div className="flex flex-col gap-8 animate-in slide-in-from-right duration-500">
+            <h2 className="text-3xl font-black text-[#231f20] flex items-center gap-3 mb-2">
               <span className="w-2.5 h-10 bg-[#c68a53] rounded-full"></span>
               {t.restaurantName} Team
             </h2>
-            <div className="grid grid-cols-2 gap-4">
-              {profiles.filter(p => p.isActive).map(profile => (
-                <div
-                  key={profile.id}
-                  onClick={() => { setSelectedProfile(profile); setView('profile_details'); }}
-                  className="bg-white p-6 rounded-[30px] shadow-xl flex flex-col items-center gap-4 cursor-pointer hover:scale-105 transition-transform border border-gray-50"
-                >
-                  <div className="w-24 h-24 rounded-full border-4 border-[#c68a53]/20 overflow-hidden shadow-lg">
-                    {profile.image ? <img src={profile.image} className="w-full h-full object-cover" /> : <div className="w-full h-full bg-gray-100 flex items-center justify-center text-gray-300"><User size={32} /></div>}
-                  </div>
-                  <div className="text-center">
-                    <h3 className="font-black text-[#231f20] text-lg leading-tight">
-                      {profile.translations?.[lang]?.name || profile.name}
-                    </h3>
+
+            {(['owner', 'manager', 'chef', 'staff'] as const).map(role => {
+              const groupProfiles = profiles.filter(p => p.isActive && (p.role === role || (!p.role && role === 'staff')));
+              if (groupProfiles.length === 0) return null;
+
+              return (
+                <div key={role} className="flex flex-col gap-4">
+                  <h3 className="text-xl font-black text-[#c68a53] uppercase tracking-wider border-b border-gray-100 pb-2">
+                    {t[`role_${role}`] || role}
+                  </h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    {groupProfiles.map(profile => (
+                      <div
+                        key={profile.id}
+                        onClick={() => { setSelectedProfile(profile); setView('profile_details'); }}
+                        className="bg-white p-6 rounded-[30px] shadow-xl flex flex-col items-center gap-4 cursor-pointer hover:scale-105 transition-transform border border-gray-50"
+                      >
+                        <div className="w-24 h-24 rounded-full border-4 border-[#c68a53]/20 overflow-hidden shadow-lg">
+                          {profile.image ? <img src={profile.image} className="w-full h-full object-cover" /> : <div className="w-full h-full bg-gray-100 flex items-center justify-center text-gray-300"><User size={32} /></div>}
+                        </div>
+                        <div className="text-center">
+                          <h3 className="font-black text-[#231f20] text-lg leading-tight">
+                            {profile.translations?.[lang]?.name || profile.name}
+                          </h3>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
-              ))}
-            </div>
+              );
+            })}
           </div>
         )}
 
@@ -483,7 +496,9 @@ const App: React.FC = () => {
                 <h2 className="text-3xl font-black text-[#231f20] text-center mb-1">
                   {selectedProfile.translations?.[lang]?.name || selectedProfile.name}
                 </h2>
-                <p className="text-[#c68a53] font-bold text-sm uppercase tracking-widest mb-6 border-b border-gray-100 pb-4 w-full text-center">Team Member</p>
+                <p className="text-[#c68a53] font-bold text-sm uppercase tracking-widest mb-6 border-b border-gray-100 pb-4 w-full text-center">
+                  {t[`role_${selectedProfile.role || 'staff'}`] || 'Team Member'}
+                </p>
 
                 {(selectedProfile.translations?.[lang]?.description || selectedProfile.description) && (
                   <div className="w-full bg-gray-50/80 p-6 rounded-[22px] border border-gray-100 mb-6 relative overflow-hidden group">
