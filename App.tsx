@@ -167,9 +167,15 @@ const App: React.FC = () => {
     await menuService.deleteRole(id);
   };
 
-  const handleAddRole = async (name: string) => {
-    const id = name.toLowerCase().replace(/\s+/g, '_');
-    await menuService.addRole({ id, name, order: roles.length });
+  const handleAddRole = async (names: { ku: string, ar: string, fa: string, en: string }) => {
+    const defaultName = names.en || names.ku || 'New Role';
+    const id = defaultName.toLowerCase().replace(/\s+/g, '_');
+    await menuService.addRole({
+      id,
+      name: defaultName,
+      translations: names,
+      order: roles.length
+    });
   };
 
   const handleLogoClick = () => {
@@ -523,7 +529,10 @@ const App: React.FC = () => {
                   {selectedProfile.translations?.[lang]?.name || selectedProfile.name}
                 </h2>
                 <p className="text-[#c68a53] font-bold text-sm uppercase tracking-widest mb-6 border-b border-gray-100 pb-4 w-full text-center">
-                  {(t as any)[`role_${selectedProfile.role}`] || roles.find(r => r.id === selectedProfile.role)?.name || 'Team Member'}
+                  {(() => {
+                    const r = roles.find(r => r.id === selectedProfile.role);
+                    return r?.translations?.[lang] || (t as any)[`role_${selectedProfile.role}`] || r?.name || 'Team Member';
+                  })()}
                 </p>
 
                 {(selectedProfile.translations?.[lang]?.description || selectedProfile.description) && (

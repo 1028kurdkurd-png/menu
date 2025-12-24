@@ -462,10 +462,10 @@ export const CATEGORIES: Category[] = [
 ];
 
 export const INITIAL_ROLES: import('./types').Role[] = [
-  { id: 'owner', name: 'Restaurant Owner', order: 0 },
-  { id: 'manager', name: 'Manager', order: 1 },
-  { id: 'chef', name: 'Chef', order: 2 },
-  { id: 'staff', name: 'Staff', order: 3 },
+  { id: 'owner', name: 'Restaurant Owner', order: 0, translations: { ku: 'خاوەنی ڕێستورانت', ar: 'صاحب المطعم', fa: 'صاحب رستوران', en: 'Restaurant Owner' } },
+  { id: 'manager', name: 'Manager', order: 1, translations: { ku: 'بەڕێوەبەر', ar: 'المدير', fa: 'مدیر', en: 'Manager' } },
+  { id: 'chef', name: 'Chef', order: 2, translations: { ku: 'شێف', ar: 'شيف', fa: 'سرآشپز', en: 'Chef' } },
+  { id: 'staff', name: 'Staff', order: 3, translations: { ku: 'کارمەندانی ڕێستورانت', ar: 'طاقم العمل', fa: 'کارکنان', en: 'Staff' } },
 ];
 
 export const INITIAL_MENU_ITEMS: MenuItem[] = [

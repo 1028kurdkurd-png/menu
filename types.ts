@@ -155,7 +155,8 @@ export interface CartItem {
 
 export interface Role {
   id: string;
-  name: string;
+  name: string; // Fallback
+  translations: Record<Language, string>;
   order: number;
 }
 

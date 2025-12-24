@@ -12,7 +12,7 @@ interface ProfileManagerProps {
     isTeamSectionVisible: boolean;
     onToggleTeamSection: (isActive: boolean) => void;
     roles: import('../../types').Role[];
-    onAddRole: (name: string) => void;
+    onAddRole: (names: { ku: string, ar: string, fa: string, en: string }) => void;
     onDeleteRole: (id: string) => void;
 }
 
@@ -22,7 +22,7 @@ export const ProfileManager: React.FC<ProfileManagerProps> = ({ profiles, onAdd,
     const [editingProfile, setEditingProfile] = useState<Profile | null>(null);
     const [mediaModalOpen, setMediaModalOpen] = useState(false);
     const [roleModalOpen, setRoleModalOpen] = useState(false);
-    const [newRoleName, setNewRoleName] = useState('');
+    const [newRoleNames, setNewRoleNames] = useState({ ku: '', ar: '', fa: '', en: '' });
 
     // Form State
     const [formData, setFormData] = useState<Partial<Profile>>({});
@@ -282,23 +282,30 @@ export const ProfileManager: React.FC<ProfileManagerProps> = ({ profiles, onAdd,
                         <div className="bg-white rounded-[30px] w-full max-w-md p-8 relative shadow-2xl animate-in zoom-in-95 duration-200">
                             <h2 className="text-2xl font-black text-[#231f20] mb-6">Manage Roles / Groups</h2>
 
-                            <div className="flex gap-2 mb-6">
-                                <input
-                                    value={newRoleName}
-                                    onChange={(e) => setNewRoleName(e.target.value)}
-                                    placeholder="New Role Name (e.g. Delivery)"
-                                    className="flex-1 p-3 bg-gray-50 rounded-xl font-bold border-none focus:ring-2 ring-[#c68a53]/20 outline-none"
-                                />
+                            <div className="flex flex-col gap-3 mb-6">
+                                {(['ku', 'ar', 'fa', 'en'] as const).map(lang => (
+                                    <input
+                                        key={lang}
+                                        value={newRoleNames[lang]}
+                                        onChange={(e) => setNewRoleNames({ ...newRoleNames, [lang]: e.target.value })}
+                                        placeholder={`Role Name (${lang.toUpperCase()})`}
+                                        className="p-3 bg-gray-50 rounded-xl font-bold border-none focus:ring-2 ring-[#c68a53]/20 outline-none text-right placeholder:text-left dir-auto transition-all"
+                                        dir="auto"
+                                    />
+                                ))}
+
                                 <button
                                     onClick={() => {
-                                        if (newRoleName.trim()) {
-                                            onAddRole(newRoleName);
-                                            setNewRoleName('');
+                                        if (newRoleNames.ku || newRoleNames.en) {
+                                            onAddRole(newRoleNames);
+                                            setNewRoleNames({ ku: '', ar: '', fa: '', en: '' });
+                                        } else {
+                                            alert("Please enter at least Kurdish or English name");
                                         }
                                     }}
-                                    className="p-3 bg-[#c68a53] text-white rounded-xl hover:opacity-80"
+                                    className="p-3 bg-[#c68a53] text-white rounded-xl hover:opacity-80 font-bold flex items-center justify-center gap-2 mt-2"
                                 >
-                                    <Plus />
+                                    <Plus size={18} /> Add New Role
                                 </button>
                             </div>
 
