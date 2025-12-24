@@ -475,7 +475,7 @@ const App: React.FC = () => {
               <div className="h-32 bg-[#231f20] relative">
                 <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-[#c68a53] to-transparent"></div>
               </div>
-              <div className="px-8 pb-8 flex flex-col items-center -mt-16">
+              <div className="px-8 pb-8 flex flex-col items-center -mt-10 relative z-10">
                 <div className="w-32 h-32 rounded-full border-[6px] border-white shadow-2xl overflow-hidden bg-gray-100 mb-4">
                   {selectedProfile.image ? <img src={selectedProfile.image} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-gray-300"><User size={40} /></div>}
                 </div>
