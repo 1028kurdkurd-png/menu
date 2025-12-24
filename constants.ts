@@ -81,7 +81,9 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
 
     // Managers
     restaurantInfo: "زانیاری ڕێستۆرانت (هەموو زمانەکان)",
-    exportJSON: "Export Data (JSON)",
+    exportJSON: "دابەزاندنی داتا (JSON)",
+    importJSON: "گەڕاندنەوەی داتا (JSON)",
+    backupRestore: "هەڵگرتن و گەڕاندنەوە",
     exportDesc: "دابەزاندنی هەموو داتاکان وەک فایل",
     newCategory: "هاوپۆلی نوێ",
     itemsCount: "Items",
@@ -103,6 +105,7 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     emptyBasket: "سەبەتەکەت بەتاڵە",
     premiumKeto: "پریمیۆم کیتۆ",
     logoAlt: "لۆگۆی مازن",
+    descriptionLabel: "دەربارە (ژیاننامە)",
   },
   ar: {
     restaurantName: "مازن للكيتو",
@@ -184,6 +187,8 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     // Managers
     restaurantInfo: "معلومات المطعم (جميع اللغات)",
     exportJSON: "تصدير البيانات (JSON)",
+    importJSON: "استيراد البيانات (JSON)",
+    backupRestore: "النسخ الاحتياطي والاستعادة",
     exportDesc: "تنزيل جميع البيانات كملف",
     newCategory: "فئة جديدة",
     itemsCount: "عنصر",
@@ -203,7 +208,8 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     offline: "أنت غير متصل بالإنترنت",
     emptyBasket: "سلتك فارغة",
     premiumKeto: "كيتو ممتاز",
-    logoAlt: "شعار مازن"
+    logoAlt: "شعار مازن",
+    descriptionLabel: "عن الشخص (السيرة الذاتية)",
   },
   fa: {
     restaurantName: "مازن برای کیتو",
@@ -285,6 +291,8 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     // Managers
     restaurantInfo: "اطلاعات رستوران (همه زبان‌ها)",
     exportJSON: "صدور داده‌ها (JSON)",
+    importJSON: "وارد کردن داده‌ها (JSON)",
+    backupRestore: "پشتیبان‌گیری و بازیابی",
     exportDesc: "دانلود همه داده‌ها به عنوان فایل",
     newCategory: "دسته‌بندی جدید",
     itemsCount: "آیتم",
@@ -304,7 +312,8 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     offline: "شما آفلاین هستید",
     emptyBasket: "سبد خرید شما خالی است",
     premiumKeto: "کیتو ممتاز",
-    logoAlt: "لوگوی مازن"
+    logoAlt: "لوگوی مازن",
+    descriptionLabel: "درباره (بیوگرافی)",
   },
   en: {
     restaurantName: "Mazin For Keto",
@@ -386,6 +395,8 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     // Managers
     restaurantInfo: "Restaurant Info (All Languages)",
     exportJSON: "Export Data (JSON)",
+    importJSON: "Restore Data (JSON)",
+    backupRestore: "Backup & Restore",
     exportDesc: "Download all data as a file",
     newCategory: "New Category",
     itemsCount: "items",
@@ -405,7 +416,8 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     offline: "You are offline",
     emptyBasket: "Your basket is empty",
     premiumKeto: "Premium Keto",
-    logoAlt: "Mazin Logo"
+    logoAlt: "Mazin Logo",
+    descriptionLabel: "About (Bio)",
   }
 };
 

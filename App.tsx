@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
-import { Search, MapPin, Phone, ArrowLeft, Plus, Minus, LogOut, ShoppingBag, ChevronDown, WifiOff, Star, Flame, Leaf } from 'lucide-react';
-import { Language, CartItem, MenuItem, Category, Section } from './types';
+import { Search, MapPin, Phone, ArrowLeft, Plus, Minus, LogOut, ShoppingBag, ChevronDown, WifiOff, Star, Flame, Leaf, User, Mail, Facebook, Instagram, Video, MessageCircle } from 'lucide-react';
+import { Language, CartItem, MenuItem, Category, Section, Profile } from './types';
 import { TRANSLATIONS, CATEGORIES, INITIAL_MENU_ITEMS, INITIAL_SECTIONS } from './constants';
 
 // Admin Components
@@ -10,6 +10,7 @@ import ItemWizard from './components/admin/ItemWizard';
 import ItemsList from './components/admin/ItemsList';
 import AdminSections from './components/admin/AdminSections';
 import { CategoryManager, SettingsManager } from './components/admin/Managers';
+import { ProfileManager } from './components/admin/ProfileManager';
 import MediaLibrary from './components/admin/MediaLibrary';
 import { AdminView } from './components/admin/AdminLayout';
 
@@ -19,7 +20,8 @@ const App: React.FC = () => {
   // --- CORE STATE ---
   const [lang, setLang] = useState<Language>('ku');
   const [activeSectionId, setActiveSectionId] = useState<string | null>(null);
-  const [view, setView] = useState<'home' | 'items' | 'cart' | 'admin_login' | 'admin_dashboard'>('home');
+  const [view, setView] = useState<'home' | 'items' | 'cart' | 'admin_login' | 'admin_dashboard' | 'profiles' | 'profile_details'>('home');
+  const [selectedProfile, setSelectedProfile] = useState<Profile | null>(null);
   const [adminView, setAdminView] = useState<AdminView>('admin_home');
 
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
@@ -32,10 +34,22 @@ const App: React.FC = () => {
   const [, setIsAdmin] = useState(false);
   const [isOffline, setIsOffline] = useState(!navigator.onLine);
 
+  useEffect(() => {
+    const handleOnline = () => setIsOffline(false);
+    const handleOffline = () => setIsOffline(true);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
   // --- DATA STATE (FIRESTORE SYNCED) ---
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [sections, setSections] = useState<Section[]>([]);
+  const [profiles, setProfiles] = useState<Profile[]>([]);
 
   const [appSettings, setAppSettings] = useState<Record<string, any>>(() => {
     const saved = localStorage.getItem('mazin_app_settings');
@@ -61,11 +75,13 @@ const App: React.FC = () => {
         if (!exists) setActiveSectionId(secs[0].id);
       }
     });
+    const unsubProfiles = menuService.subscribeToProfiles(setProfiles);
 
     return () => {
       unsubItems();
       unsubCats();
       unsubSecs();
+      unsubProfiles();
     };
   }, []); // Remove dependency on activeSectionId to avoid loops, or careful dependency management.
   // Actually, we need to be careful. The callback to subscribeToSections runs whenever sections update.
@@ -270,11 +286,24 @@ const App: React.FC = () => {
             items={menuItems}
             categories={categories}
             sections={sections}
+            profiles={profiles}
           />
         )}
 
         {adminView === 'admin_media' && (
           <MediaLibrary className="h-full" />
+        )}
+
+        {adminView === 'admin_profiles' && (
+          <ProfileManager
+            profiles={profiles}
+            onAdd={(p) => menuService.addProfile(p)}
+            onUpdate={(id, p) => menuService.updateProfile(id, p)}
+            onDelete={(id) => menuService.deleteProfile(id)}
+            t={t}
+            isTeamSectionVisible={appSettings.showTeamSection !== false}
+            onToggleTeamSection={(val) => setAppSettings(prev => ({ ...prev, showTeamSection: val }))}
+          />
         )}
       </AdminLayout>
     );
@@ -379,10 +408,21 @@ const App: React.FC = () => {
       <main className="flex-1 px-4 md:px-8 pb-32 md:pb-44 pt-6 view-transition">
         {view === 'home' && (
           <>
-            <div className="relative mb-8">
+            <div className="relative mb-6">
               <input type="text" placeholder={t.search} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full bg-white rounded-[22px] px-7 py-5 outline-none text-base font-bold border border-gray-100 focus:border-[#c68a53]/30 transition-all shadow-xl shadow-gray-200/50" />
               <Search className="absolute end-6 top-1/2 -translate-y-1/2 text-[#c68a53]" size={20} />
             </div>
+
+            {appSettings.showTeamSection !== false && (
+              <button
+                onClick={() => setView('profiles')}
+                className="w-full mb-8 bg-[#231f20] text-[#c68a53] py-4 rounded-[22px] font-black text-lg shadow-xl flex items-center justify-center gap-3 active:scale-95 transition-transform"
+              >
+                <User size={24} />
+                <span>{t.restaurantName} Team</span>
+              </button>
+            )}
+
             <div className="grid grid-cols-1 gap-4 md:gap-6">
               {filteredCategories.map(category => (
                 <button key={category.id} onClick={() => { setSelectedCategoryId(category.id); setView('items'); }} className="relative h-28 md:h-36 w-full rounded-[30px] overflow-hidden group shadow-2xl active:scale-95 transition-all hover:translate-y-[-4px]">
@@ -400,6 +440,105 @@ const App: React.FC = () => {
               ))}
             </div>
           </>
+        )}
+
+        {view === 'profiles' && (
+          <div className="flex flex-col gap-6 animate-in slide-in-from-right duration-500">
+            <h2 className="text-3xl font-black text-[#231f20] flex items-center gap-3 mb-4">
+              <span className="w-2.5 h-10 bg-[#c68a53] rounded-full"></span>
+              {t.restaurantName} Team
+            </h2>
+            <div className="grid grid-cols-2 gap-4">
+              {profiles.filter(p => p.isActive).map(profile => (
+                <div
+                  key={profile.id}
+                  onClick={() => { setSelectedProfile(profile); setView('profile_details'); }}
+                  className="bg-white p-6 rounded-[30px] shadow-xl flex flex-col items-center gap-4 cursor-pointer hover:scale-105 transition-transform border border-gray-50"
+                >
+                  <div className="w-24 h-24 rounded-full border-4 border-[#c68a53]/20 overflow-hidden shadow-lg">
+                    {profile.image ? <img src={profile.image} className="w-full h-full object-cover" /> : <div className="w-full h-full bg-gray-100 flex items-center justify-center text-gray-300"><User size={32} /></div>}
+                  </div>
+                  <div className="text-center">
+                    <h3 className="font-black text-[#231f20] text-lg leading-tight">
+                      {profile.translations?.[lang]?.name || profile.name}
+                    </h3>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {view === 'profile_details' && selectedProfile && (
+          <div className="flex flex-col gap-6 animate-in zoom-in-95 duration-300">
+            <div className="bg-white rounded-[40px] shadow-2xl overflow-hidden relative">
+              <div className="h-32 bg-[#231f20] relative">
+                <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-[#c68a53] to-transparent"></div>
+              </div>
+              <div className="px-8 pb-8 flex flex-col items-center -mt-16">
+                <div className="w-32 h-32 rounded-full border-[6px] border-white shadow-2xl overflow-hidden bg-gray-100 mb-4">
+                  {selectedProfile.image ? <img src={selectedProfile.image} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-gray-300"><User size={40} /></div>}
+                </div>
+
+                <h2 className="text-3xl font-black text-[#231f20] text-center mb-1">
+                  {selectedProfile.translations?.[lang]?.name || selectedProfile.name}
+                </h2>
+                <p className="text-[#c68a53] font-bold text-sm uppercase tracking-widest mb-6 border-b border-gray-100 pb-4 w-full text-center">Team Member</p>
+
+                {(selectedProfile.translations?.[lang]?.description || selectedProfile.description) && (
+                  <div className="w-full bg-gray-50/80 p-6 rounded-[22px] border border-gray-100 mb-6 relative overflow-hidden group">
+                    <div className="absolute top-0 left-0 w-1 h-full bg-[#c68a53]"></div>
+                    <p className="text-[#231f20] font-medium leading-loose text-base md:text-lg text-justify whitespace-pre-wrap relative z-10">
+                      {selectedProfile.translations?.[lang]?.description || selectedProfile.description}
+                    </p>
+                    <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-[#c68a53]/5 rounded-full blur-2xl group-hover:bg-[#c68a53]/10 transition-colors"></div>
+                  </div>
+                )}
+
+                <div className="w-full space-y-4">
+                  {selectedProfile.phone && (
+                    <a href={`tel:${selectedProfile.phone}`} className="flex items-center gap-4 p-4 bg-gray-50 rounded-2xl hover:bg-[#c68a53] hover:text-white transition-colors group">
+                      <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#231f20] shadow-sm group-hover:text-[#c68a53]">
+                        <Phone size={20} />
+                      </div>
+                      <span className="font-bold text-lg">{selectedProfile.phone}</span>
+                    </a>
+                  )}
+                  {selectedProfile.email && (
+                    <a href={`mailto:${selectedProfile.email}`} className="flex items-center gap-4 p-4 bg-gray-50 rounded-2xl hover:bg-[#c68a53] hover:text-white transition-colors group">
+                      <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#231f20] shadow-sm group-hover:text-[#c68a53]">
+                        <Mail size={20} />
+                      </div>
+                      <span className="font-bold text-lg truncate">{selectedProfile.email}</span>
+                    </a>
+                  )}
+
+                  <div className="grid grid-cols-4 gap-3 pt-4">
+                    {selectedProfile.socials.facebook && (
+                      <a href={selectedProfile.socials.facebook} target="_blank" className="aspect-square bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center hover:bg-blue-600 hover:text-white transition-colors text-2xl">
+                        <Facebook />
+                      </a>
+                    )}
+                    {selectedProfile.socials.instagram && (
+                      <a href={selectedProfile.socials.instagram} target="_blank" className="aspect-square bg-pink-50 text-pink-600 rounded-2xl flex items-center justify-center hover:bg-pink-600 hover:text-white transition-colors text-2xl">
+                        <Instagram />
+                      </a>
+                    )}
+                    {selectedProfile.socials.whatsapp && (
+                      <a href={selectedProfile.socials.whatsapp} target="_blank" className="aspect-square bg-green-50 text-green-600 rounded-2xl flex items-center justify-center hover:bg-green-600 hover:text-white transition-colors text-2xl">
+                        <MessageCircle />
+                      </a>
+                    )}
+                    {selectedProfile.socials.tiktok && (
+                      <a href={selectedProfile.socials.tiktok} target="_blank" className="aspect-square bg-gray-100 text-black rounded-2xl flex items-center justify-center hover:bg-black hover:text-white transition-colors text-2xl">
+                        <Video />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         )}
 
         {view === 'items' && (

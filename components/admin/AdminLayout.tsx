@@ -1,5 +1,5 @@
 import React from 'react';
-import { LayoutDashboard, PlusCircle, List, Layers, Settings, LogOut, Menu, Image } from 'lucide-react';
+import { LayoutDashboard, PlusCircle, List, Layers, Settings, LogOut, Menu, Image, User } from 'lucide-react';
 
 export type AdminView =
     | 'admin_home'
@@ -9,7 +9,8 @@ export type AdminView =
     | 'admin_items_by_category' // List Items (Context aware)
     | 'admin_upload'        // Add Item Wizard
     | 'admin_settings'
-    | 'admin_media';        // Media Library
+    | 'admin_media'         // Media Library
+    | 'admin_profiles';     // Manage Profiles
 
 import { TranslationStrings } from '../../types';
 
@@ -75,6 +76,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ currentView, onChangeView, on
                         <div className="border-t border-gray-100 my-2"></div>
                         <NavItem view="admin_upload" icon={PlusCircle} label={t?.addProduct || "Add Product"} />
                         <NavItem view="admin_settings" icon={Settings} label={t?.settingsNavbar || "Settings"} />
+                        <NavItem view="admin_profiles" icon={User} label="Profiles" />
                         <div className="border-t border-gray-100 my-2"></div>
                         <NavItem view="admin_media" icon={Image} label={t?.mediaLibrary || "Media Library"} />
                     </nav>

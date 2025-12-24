@@ -71,6 +71,8 @@ export interface TranslationStrings {
   // Managers
   restaurantInfo: string;
   exportJSON: string;
+  importJSON: string; // Added
+  backupRestore: string; // Added
   exportDesc: string;
   newCategory: string;
   itemsCount: string;
@@ -105,6 +107,7 @@ export interface TranslationStrings {
   // Specific Labels
   premiumKeto: string;
   logoAlt: string;
+  descriptionLabel: string; // Added field
 }
 
 export interface MenuItem {
@@ -144,4 +147,22 @@ export interface Category {
 export interface CartItem {
   id: number;
   quantity: number;
+}
+
+export interface Profile {
+  id: string;
+  name: string; // Full name (Fallback or internal)
+  description?: string; // (Fallback)
+  translations: Record<Language, { name: string; description: string; }>; // New multi-language support
+  image: string;
+  phone: string;
+  email: string;
+  socials: {
+    facebook?: string;
+    instagram?: string;
+    whatsapp?: string;
+    tiktok?: string;
+  };
+  isActive: boolean;
+  order?: number;
 }

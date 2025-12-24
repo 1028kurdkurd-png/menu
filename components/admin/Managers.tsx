@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { Plus, Trash2, Edit2, Save, Download, Upload, Database, RefreshCw } from 'lucide-react';
 import MediaLibrary from './MediaLibrary';
-import { MenuItem, Category, Section, TranslationStrings } from '../../types';
+import { MenuItem, Category, Section, TranslationStrings, Profile } from '../../types';
 import { menuService } from '../../services/menuService';
 
 interface CategoryManagerProps {
@@ -202,9 +202,10 @@ interface SettingsManagerProps {
     items: MenuItem[];
     categories: Category[];
     sections: Section[];
+    profiles: Profile[];
 }
 
-export const SettingsManager: React.FC<SettingsManagerProps> = ({ settings, onUpdate, t, items, categories, sections }) => {
+export const SettingsManager: React.FC<SettingsManagerProps> = ({ settings, onUpdate, t, items, categories, sections, profiles }) => {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [isRestoring, setIsRestoring] = useState(false);
 
@@ -216,13 +217,15 @@ export const SettingsManager: React.FC<SettingsManagerProps> = ({ settings, onUp
                 stats: {
                     items: items.length,
                     categories: categories.length,
-                    sections: sections.length
+                    sections: sections.length,
+                    profiles: profiles.length
                 }
             },
             settings,
             sections,
             categories,
-            items
+            items,
+            profiles
         };
 
         const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -251,7 +254,7 @@ export const SettingsManager: React.FC<SettingsManagerProps> = ({ settings, onUp
             try {
                 const json = JSON.parse(event.target?.result as string);
 
-                // Validate basic structure
+                // Validate basic structure (profiles might be optional for old backups, but checking others)
                 if (!json.items || !json.categories || !json.sections) {
                     throw new Error("Invalid backup file format");
                 }
@@ -260,7 +263,8 @@ export const SettingsManager: React.FC<SettingsManagerProps> = ({ settings, onUp
                 await menuService.restoreData({
                     items: json.items,
                     categories: json.categories,
-                    sections: json.sections
+                    sections: json.sections,
+                    profiles: json.profiles || []
                 });
 
                 // 2. Restore Settings (Local State/Storage)
@@ -364,6 +368,8 @@ export const SettingsManager: React.FC<SettingsManagerProps> = ({ settings, onUp
                             <span>{items.length} Items</span>
                             <span>•</span>
                             <span>{categories.length} Categories</span>
+                            <span>•</span>
+                            <span>{profiles.length} Profiles</span>
                         </div>
                     </button>
 
