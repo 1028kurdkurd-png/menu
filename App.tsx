@@ -425,7 +425,7 @@ const App: React.FC = () => {
 
             <div className="grid grid-cols-1 gap-4 md:gap-6">
               {filteredCategories.map(category => (
-                <button key={category.id} onClick={() => { setSelectedCategoryId(category.id); setView('items'); }} className="relative h-28 md:h-36 w-full rounded-[30px] overflow-hidden group shadow-2xl active:scale-95 transition-all hover:translate-y-[-4px]">
+                <button key={category.id} onClick={() => { setSelectedCategoryId(category.id); setView('items'); }} className="relative h-48 md:h-60 w-full rounded-[30px] overflow-hidden group shadow-2xl active:scale-95 transition-all hover:translate-y-[-4px]">
                   <div className="w-full h-full">
                     <img src={category.image} className="w-full h-full object-cover group-hover:scale-110 duration-1000" loading="lazy" />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#231f20] via-[#231f20]/20 to-transparent"></div>
