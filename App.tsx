@@ -362,7 +362,7 @@ const App: React.FC = () => {
 
           <button
             onClick={handleLogoClick}
-            className={`w-36 h-36 md:w-52 md:h-52 bg-[#231f20] rounded-full shadow-[0_0_60px_rgba(198,138,83,0.5)] flex items-center justify-center overflow-hidden mb-4 border-[4px] border-[#c68a53] relative z-20 transition-all duration-1000 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${isLogoZoomed ? 'scale-[2.5] rotate-y-180 shadow-[0_0_100px_rgba(198,138,83,0.8)]' : ''}`}
+            className={`w-40 h-40 md:w-64 md:h-64 bg-[#231f20] rounded-full shadow-[0_0_60px_rgba(198,138,83,0.5)] flex items-center justify-center overflow-hidden mb-4 border-[4px] border-[#c68a53] relative z-20 transition-all duration-1000 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${isLogoZoomed ? 'scale-[2.5] rotate-y-180 shadow-[0_0_100px_rgba(198,138,83,0.8)]' : ''}`}
             style={{ perspective: '1000px', transformStyle: 'preserve-3d' }}
           >
             <img src={logoPath} className="w-full h-full object-cover" alt={t.logoAlt} onError={(e) => { e.currentTarget.src = 'data:image/svg+xml;base64,...'; }} />
@@ -383,10 +383,10 @@ const App: React.FC = () => {
 
         <div className="relative -mt-10 bg-white rounded-t-[40px] px-6 md:px-10 pt-10 pb-6 border-b border-gray-100 shadow-[0_-15px_40px_-15px_rgba(0,0,0,0.1)]">
           <h1 className="text-2xl md:text-4xl font-black text-[#231f20] tracking-tight leading-none mb-2 text-center transition-all">{t.restaurantName}</h1>
-          <div className="flex justify-center items-center gap-6 mt-3 text-gray-400 text-xs font-bold uppercase tracking-widest text-center">
-            <div className="flex items-center gap-1.5"><MapPin size={14} className="text-[#c68a53]" /><span>{t.address}</span></div>
+          <div className="flex justify-center items-center gap-6 mt-3 text-gray-400 text-sm font-bold uppercase tracking-widest text-center">
+            <div className="flex items-center gap-2"><MapPin size={16} className="text-[#c68a53]" /><span>{t.address}</span></div>
             <div className="w-1.5 h-1.5 bg-[#c68a53]/30 rounded-full"></div>
-            <div className="flex items-center gap-1.5"><Phone size={14} className="text-[#c68a53]" /><span>{t.phone}</span></div>
+            <div className="flex items-center gap-2"><Phone size={16} className="text-[#c68a53]" /><span>{t.phone}</span></div>
           </div>
 
           <div className="flex gap-3 mt-8 bg-gray-50 p-1.5 rounded-[22px] border border-gray-100 overflow-x-auto">
@@ -425,7 +425,7 @@ const App: React.FC = () => {
 
             <div className="grid grid-cols-1 gap-4 md:gap-6">
               {filteredCategories.map(category => (
-                <button key={category.id} onClick={() => { setSelectedCategoryId(category.id); setView('items'); }} className="relative h-48 md:h-60 w-full rounded-[30px] overflow-hidden group shadow-2xl active:scale-95 transition-all hover:translate-y-[-4px]">
+                <button key={category.id} onClick={() => { setSelectedCategoryId(category.id); setView('items'); }} className="relative h-36 md:h-48 w-full rounded-[30px] overflow-hidden group shadow-2xl active:scale-95 transition-all hover:translate-y-[-4px]">
                   <div className="w-full h-full">
                     <img src={category.image} className="w-full h-full object-cover group-hover:scale-110 duration-1000" loading="lazy" />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#231f20] via-[#231f20]/20 to-transparent"></div>
