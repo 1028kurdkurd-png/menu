@@ -382,11 +382,11 @@ const App: React.FC = () => {
         </div>
 
         <div className="relative -mt-10 bg-white rounded-t-[40px] px-6 md:px-10 pt-10 pb-6 border-b border-gray-100 shadow-[0_-15px_40px_-15px_rgba(0,0,0,0.1)]">
-          <h1 className="text-xl md:text-3xl font-black text-[#231f20] tracking-tight leading-none mb-2 text-center transition-all">{t.restaurantName}</h1>
-          <div className="flex justify-center items-center gap-6 mt-3 text-gray-400 text-[10px] font-bold uppercase tracking-widest text-center">
-            <div className="flex items-center gap-1.5"><MapPin size={12} className="text-[#c68a53]" /><span>{t.address}</span></div>
+          <h1 className="text-2xl md:text-4xl font-black text-[#231f20] tracking-tight leading-none mb-2 text-center transition-all">{t.restaurantName}</h1>
+          <div className="flex justify-center items-center gap-6 mt-3 text-gray-400 text-xs font-bold uppercase tracking-widest text-center">
+            <div className="flex items-center gap-1.5"><MapPin size={14} className="text-[#c68a53]" /><span>{t.address}</span></div>
             <div className="w-1.5 h-1.5 bg-[#c68a53]/30 rounded-full"></div>
-            <div className="flex items-center gap-1.5"><Phone size={12} className="text-[#c68a53]" /><span>{t.phone}</span></div>
+            <div className="flex items-center gap-1.5"><Phone size={14} className="text-[#c68a53]" /><span>{t.phone}</span></div>
           </div>
 
           <div className="flex gap-3 mt-8 bg-gray-50 p-1.5 rounded-[22px] border border-gray-100 overflow-x-auto">
