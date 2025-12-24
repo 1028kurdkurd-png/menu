@@ -11,13 +11,18 @@ interface ProfileManagerProps {
     t: TranslationStrings;
     isTeamSectionVisible: boolean;
     onToggleTeamSection: (isActive: boolean) => void;
+    roles: import('../../types').Role[];
+    onAddRole: (name: string) => void;
+    onDeleteRole: (id: string) => void;
 }
 
-export const ProfileManager: React.FC<ProfileManagerProps> = ({ profiles, onAdd, onUpdate, onDelete, t, isTeamSectionVisible, onToggleTeamSection }) => {
+export const ProfileManager: React.FC<ProfileManagerProps> = ({ profiles, onAdd, onUpdate, onDelete, t, isTeamSectionVisible, onToggleTeamSection, roles, onAddRole, onDeleteRole }) => {
     const [view, setView] = useState<'list' | 'form'>('list');
     const [activeLang, setActiveLang] = useState<import('../../types').Language>('ku');
     const [editingProfile, setEditingProfile] = useState<Profile | null>(null);
     const [mediaModalOpen, setMediaModalOpen] = useState(false);
+    const [roleModalOpen, setRoleModalOpen] = useState(false);
+    const [newRoleName, setNewRoleName] = useState('');
 
     // Form State
     const [formData, setFormData] = useState<Partial<Profile>>({});
@@ -45,7 +50,7 @@ export const ProfileManager: React.FC<ProfileManagerProps> = ({ profiles, onAdd,
                 en: { name: '', description: '' }
             },
             socials: { facebook: '', instagram: '', whatsapp: '', tiktok: '' },
-            role: 'staff'
+            role: roles.length > 0 ? roles[roles.length - 1].id : ''
         });
         setView('form');
     };
@@ -95,16 +100,20 @@ export const ProfileManager: React.FC<ProfileManagerProps> = ({ profiles, onAdd,
                         {/* Role Selection */}
                         <div className="md:col-span-2 space-y-2">
                             <label className="text-xs font-bold text-gray-400 uppercase">Select Role / Group</label>
-                            <select
-                                value={formData.role || 'staff'}
-                                onChange={(e) => setFormData({ ...formData, role: e.target.value as any })}
-                                className="w-full p-4 bg-gray-50 rounded-xl font-bold border-none focus:ring-2 ring-[#c68a53]/20 outline-none"
-                            >
-                                <option value="owner">{t.role_owner || "Owner"}</option>
-                                <option value="manager">{t.role_manager || "Manager"}</option>
-                                <option value="chef">{t.role_chef || "Chef"}</option>
-                                <option value="staff">{t.role_staff || "Staff"}</option>
-                            </select>
+                            <div className="flex gap-2">
+                                <select
+                                    value={formData.role || (roles.length > 0 ? roles[roles.length - 1].id : '')}
+                                    onChange={(e) => setFormData({ ...formData, role: e.target.value as any })}
+                                    className="w-full p-4 bg-gray-50 rounded-xl font-bold border-none focus:ring-2 ring-[#c68a53]/20 outline-none"
+                                >
+                                    {roles.map(r => (
+                                        <option key={r.id} value={r.id}>{r.name}</option>
+                                    ))}
+                                </select>
+                                <button onClick={() => setRoleModalOpen(true)} className="px-4 bg-[#231f20] text-white rounded-xl font-bold text-sm hover:opacity-80 transition-opacity whitespace-nowrap">
+                                    Manage Roles
+                                </button>
+                            </div>
                         </div>
 
                         {/* Language Tabs */}
@@ -266,6 +275,53 @@ export const ProfileManager: React.FC<ProfileManagerProps> = ({ profiles, onAdd,
                         </div>
                     )
                 }
+
+                {/* Role Management Modal */}
+                {roleModalOpen && (
+                    <div className="fixed inset-0 z-[75] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+                        <div className="bg-white rounded-[30px] w-full max-w-md p-8 relative shadow-2xl animate-in zoom-in-95 duration-200">
+                            <h2 className="text-2xl font-black text-[#231f20] mb-6">Manage Roles / Groups</h2>
+
+                            <div className="flex gap-2 mb-6">
+                                <input
+                                    value={newRoleName}
+                                    onChange={(e) => setNewRoleName(e.target.value)}
+                                    placeholder="New Role Name (e.g. Delivery)"
+                                    className="flex-1 p-3 bg-gray-50 rounded-xl font-bold border-none focus:ring-2 ring-[#c68a53]/20 outline-none"
+                                />
+                                <button
+                                    onClick={() => {
+                                        if (newRoleName.trim()) {
+                                            onAddRole(newRoleName);
+                                            setNewRoleName('');
+                                        }
+                                    }}
+                                    className="p-3 bg-[#c68a53] text-white rounded-xl hover:opacity-80"
+                                >
+                                    <Plus />
+                                </button>
+                            </div>
+
+                            <div className="flex flex-col gap-3 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
+                                {roles.map((role) => (
+                                    <div key={role.id} className="flex items-center justify-between bg-gray-50 p-3 rounded-xl border border-gray-100">
+                                        <span className="font-bold text-[#231f20]">{role.name}</span>
+                                        <button
+                                            onClick={() => { if (confirm("Are you sure? Delete role?")) onDeleteRole(role.id) }}
+                                            className="text-red-400 hover:text-red-600 p-2"
+                                        >
+                                            <Trash2 size={16} />
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+
+                            <button onClick={() => setRoleModalOpen(false)} className="w-full mt-6 py-3 bg-gray-100 text-gray-500 rounded-xl font-bold hover:bg-gray-200">
+                                Close
+                            </button>
+                        </div>
+                    </div>
+                )}
             </div >
         );
     }

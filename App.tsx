@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { Search, MapPin, Phone, ArrowLeft, Plus, Minus, LogOut, ShoppingBag, ChevronDown, WifiOff, Star, Flame, Leaf, User, Mail, Facebook, Instagram, Video, MessageCircle } from 'lucide-react';
-import { Language, CartItem, MenuItem, Category, Section, Profile } from './types';
+import { Language, CartItem, MenuItem, Category, Section, Profile, Role } from './types';
 import { TRANSLATIONS, CATEGORIES, INITIAL_MENU_ITEMS, INITIAL_SECTIONS } from './constants';
 
 // Admin Components
@@ -50,6 +50,7 @@ const App: React.FC = () => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [sections, setSections] = useState<Section[]>([]);
   const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [roles, setRoles] = useState<Role[]>([]);
 
   const [appSettings, setAppSettings] = useState<Record<string, any>>(() => {
     const saved = localStorage.getItem('mazin_app_settings');
@@ -76,12 +77,15 @@ const App: React.FC = () => {
       }
     });
     const unsubProfiles = menuService.subscribeToProfiles(setProfiles);
+    const unsubRoles = menuService.subscribeToRoles(setRoles);
 
     return () => {
       unsubItems();
       unsubCats();
       unsubSecs();
+      unsubSecs();
       unsubProfiles();
+      unsubRoles();
     };
   }, []); // Remove dependency on activeSectionId to avoid loops, or careful dependency management.
   // Actually, we need to be careful. The callback to subscribeToSections runs whenever sections update.
@@ -158,6 +162,15 @@ const App: React.FC = () => {
     }
   };
 
+
+  const handleDeleteRole = async (id: string) => {
+    await menuService.deleteRole(id);
+  };
+
+  const handleAddRole = async (name: string) => {
+    const id = name.toLowerCase().replace(/\s+/g, '_');
+    await menuService.addRole({ id, name, order: roles.length });
+  };
 
   const handleLogoClick = () => {
     setIsLogoZoomed(true);
@@ -286,7 +299,9 @@ const App: React.FC = () => {
             items={menuItems}
             categories={categories}
             sections={sections}
+
             profiles={profiles}
+            roles={roles}
           />
         )}
 
@@ -303,6 +318,9 @@ const App: React.FC = () => {
             t={t}
             isTeamSectionVisible={appSettings.showTeamSection !== false}
             onToggleTeamSection={(val) => setAppSettings(prev => ({ ...prev, showTeamSection: val }))}
+            roles={roles}
+            onAddRole={handleAddRole}
+            onDeleteRole={handleDeleteRole}
           />
         )}
       </AdminLayout>
@@ -449,14 +467,22 @@ const App: React.FC = () => {
               {t.restaurantName} Team
             </h2>
 
-            {(['owner', 'manager', 'chef', 'staff'] as const).map(role => {
-              const groupProfiles = profiles.filter(p => p.isActive && (p.role === role || (!p.role && role === 'staff')));
+            {(roles.length > 0 ? roles : ['staff']).map(roleItem => {
+              const roleId = typeof roleItem === 'string' ? roleItem : roleItem.id;
+              const roleName = typeof roleItem === 'string' ? 'Staff' : roleItem.name;
+
+              // If no roles defined yet, fallback to logic? No, we load INITIAL_ROLES.
+              // Logic: show profiles for this role.
+              const groupProfiles = profiles.filter(p => p.isActive && (p.role === roleId || (!p.role && roleId === 'staff')));
+
               if (groupProfiles.length === 0) return null;
 
+              const displayLabel = (t as any)[`role_${roleId}`] || roleName;
+
               return (
-                <div key={role} className="flex flex-col gap-4">
+                <div key={roleId} className="flex flex-col gap-4">
                   <h3 className="text-xl font-black text-[#c68a53] uppercase tracking-wider border-b border-gray-100 pb-2">
-                    {t[`role_${role}`] || role}
+                    {displayLabel}
                   </h3>
                   <div className="grid grid-cols-2 gap-4">
                     {groupProfiles.map(profile => (
@@ -497,7 +523,7 @@ const App: React.FC = () => {
                   {selectedProfile.translations?.[lang]?.name || selectedProfile.name}
                 </h2>
                 <p className="text-[#c68a53] font-bold text-sm uppercase tracking-widest mb-6 border-b border-gray-100 pb-4 w-full text-center">
-                  {t[`role_${selectedProfile.role || 'staff'}`] || 'Team Member'}
+                  {(t as any)[`role_${selectedProfile.role}`] || roles.find(r => r.id === selectedProfile.role)?.name || 'Team Member'}
                 </p>
 
                 {(selectedProfile.translations?.[lang]?.description || selectedProfile.description) && (

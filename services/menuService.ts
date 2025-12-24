@@ -11,8 +11,8 @@ import {
     orderBy
 } from 'firebase/firestore';
 import { db } from '../firebase';
-import { MenuItem, Category, Section, Profile } from '../types';
-import { INITIAL_MENU_ITEMS, CATEGORIES, INITIAL_SECTIONS } from '../constants';
+import { MenuItem, Category, Section, Profile, Role } from '../types';
+import { INITIAL_MENU_ITEMS, CATEGORIES, INITIAL_SECTIONS, INITIAL_ROLES } from '../constants';
 
 const ITEMS_COL = 'menuItems';
 const CATS_COL = 'categories';
@@ -44,6 +44,22 @@ export const menuService = {
             // Sort by 'order' property ascending
             secs.sort((a, b) => (a.order || 0) - (b.order || 0));
             callback(secs);
+        });
+    },
+
+    subscribeToProfiles: (callback: (profiles: Profile[]) => void) => {
+        return onSnapshot(collection(db, 'profiles'), (snapshot) => {
+            const profiles = snapshot.docs.map(doc => ({ ...doc.data() } as Profile));
+            profiles.sort((a, b) => (a.order || 0) - (b.order || 0));
+            callback(profiles);
+        });
+    },
+
+    subscribeToRoles: (callback: (roles: Role[]) => void) => {
+        return onSnapshot(collection(db, 'roles'), (snapshot) => {
+            const roles = snapshot.docs.map(doc => ({ ...doc.data() } as Role));
+            roles.sort((a, b) => (a.order || 0) - (b.order || 0));
+            callback(roles);
         });
     },
 
@@ -117,13 +133,6 @@ export const menuService = {
     },
 
     // --- PROFILES ---
-    subscribeToProfiles: (callback: (profiles: Profile[]) => void) => {
-        return onSnapshot(collection(db, 'profiles'), (snapshot) => {
-            const profiles = snapshot.docs.map(doc => ({ ...doc.data() } as Profile));
-            profiles.sort((a, b) => (a.order || 0) - (b.order || 0));
-            callback(profiles);
-        });
-    },
     addProfile: async (profile: Profile) => {
         const snapshot = await getDocs(collection(db, 'profiles'));
         const order = snapshot.size;
@@ -138,6 +147,23 @@ export const menuService = {
         const snapshot = await getDocs(collection(db, 'profiles'));
         const d = snapshot.docs.find(doc => doc.data().id === id);
         if (d) await deleteDoc(doc(db, 'profiles', d.id));
+    },
+
+    // --- ROLES ---
+    addRole: async (role: Role) => {
+        const snapshot = await getDocs(collection(db, 'roles'));
+        const order = snapshot.size;
+        await addDoc(collection(db, 'roles'), { ...role, order });
+    },
+    updateRole: async (id: string, data: Partial<Role>) => {
+        const snapshot = await getDocs(collection(db, 'roles'));
+        const d = snapshot.docs.find(doc => doc.data().id === id);
+        if (d) await updateDoc(doc(db, 'roles', d.id), data);
+    },
+    deleteRole: async (id: string) => {
+        const snapshot = await getDocs(collection(db, 'roles'));
+        const d = snapshot.docs.find(doc => doc.data().id === id);
+        if (d) await deleteDoc(doc(db, 'roles', d.id));
     },
 
     // --- INITIALIZATION ---
@@ -223,6 +249,7 @@ export const menuService = {
         await syncCollection(SECTS_COL, INITIAL_SECTIONS);
         await syncCollection(CATS_COL, CATEGORIES);
         await syncCollection(ITEMS_COL, INITIAL_MENU_ITEMS);
+        await syncCollection('roles', INITIAL_ROLES);
 
         if (operationsCount > 0) {
             await batch.commit();
@@ -231,7 +258,7 @@ export const menuService = {
     },
 
     // --- RESTORE ---
-    restoreData: async (data: { items: MenuItem[], categories: Category[], sections: Section[], profiles: Profile[] }) => {
+    restoreData: async (data: { items: MenuItem[], categories: Category[], sections: Section[], profiles: Profile[], roles?: Role[] }) => {
         // Simpler approach: Delete all first (in chunks), then Add all (in chunks).
 
         const deleteCollection = async (colName: string) => {
@@ -276,10 +303,12 @@ export const menuService = {
         await deleteCollection(CATS_COL);
         await deleteCollection(SECTS_COL);
         await deleteCollection('profiles');
+        await deleteCollection('roles');
 
         await addCollection(SECTS_COL, data.sections);
         await addCollection(CATS_COL, data.categories);
         await addCollection(ITEMS_COL, data.items);
         if (data.profiles) await addCollection('profiles', data.profiles);
+        if (data.roles) await addCollection('roles', data.roles);
     }
 };

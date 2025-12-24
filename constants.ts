@@ -442,75 +442,82 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
 };
 
 export const INITIAL_SECTIONS: import('./types').Section[] = [
-  { id: 'main', image: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&q=80&w=800', translations: { ku: 'سەرەکی', ar: 'رئيسي', fa: 'اصلی', en: 'Main' } },
-  { id: 'sweets', image: 'https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&q=80&w=800', translations: { ku: 'شیرینی', ar: 'حلويات', fa: 'شیرینی', en: 'Sweets' } }
+  { id: 'main', image: '', translations: { ku: 'سەرەکی', ar: 'رئيسي', fa: 'اصلی', en: 'Main' } },
+  { id: 'sweets', image: '', translations: { ku: 'شیرینی', ar: 'حلويات', fa: 'شیرینی', en: 'Sweets' } }
 ];
 
 export const CATEGORIES: Category[] = [
   // Sweets Sect
-  { id: 'drinks', sectionId: 'sweets', image: 'https://images.unsplash.com/photo-1544145945-f904253d0c7b?auto=format&fit=crop&q=80&w=800', translations: { ku: 'خواردنەوەکان', ar: 'مشروبات', fa: 'نوشیدنی‌ها', en: 'DRINKS' } },
-  { id: 'sweets', sectionId: 'sweets', image: 'https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&q=80&w=800', translations: { ku: 'شیرینیەکانی کیتۆ', ar: 'حلويات كيتو', fa: 'شیرینی کیتو', en: 'KETO SWEETS' } },
-  { id: 'ice_cream', sectionId: 'sweets', image: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&q=80&w=800', translations: { ku: 'ئایسکرێمی کیتۆ', ar: 'آيس كريم كيتو', fa: 'بستنی کیتو', en: 'KETO ICE CREAM' } },
+  { id: 'drinks', sectionId: 'sweets', image: '', translations: { ku: 'خواردنەوەکان', ar: 'مشروبات', fa: 'نوشیدنی‌ها', en: 'DRINKS' } },
+  { id: 'sweets', sectionId: 'sweets', image: '', translations: { ku: 'شیرینیەکانی کیتۆ', ar: 'حلويات كيتو', fa: 'شیرینی کیتو', en: 'KETO SWEETS' } },
+  { id: 'ice_cream', sectionId: 'sweets', image: '', translations: { ku: 'ئایسکرێمی کیتۆ', ar: 'آيس كريم كيتو', fa: 'بستنی کیتو', en: 'KETO ICE CREAM' } },
 
   // Main Sect
-  { id: 'soup', sectionId: 'main', image: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&q=80&w=800', translations: { ku: 'شۆربا', ar: 'شوربة', fa: 'سوپ', en: 'SOUP' } },
-  { id: 'salads', sectionId: 'main', image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&q=80&w=800', translations: { ku: 'زەڵاتەکان', ar: 'سلطات', fa: 'سالاد', en: 'SALADS' } },
-  { id: 'main_dishes', sectionId: 'main', image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&q=80&w=800', translations: { ku: 'ژەمە سەرەکیەکان', ar: 'وجبات رئيسية', fa: 'غذاهای اصلی', en: 'MAIN DISHES' } },
-  { id: 'burger', sectionId: 'main', image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=800', translations: { ku: 'بەرگری کیتۆ', ar: 'برجر كيتو', fa: 'برگر کیتو', en: 'KETO BURGER' } },
-  { id: 'pizza', sectionId: 'main', image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&q=80&w=800', translations: { ku: 'پیزای بادەم', ar: 'بيتزا اللوز', fa: 'پیتزا بادام', en: 'ALMOND PIZZA' } },
-  { id: 'grilled', sectionId: 'main', image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&q=80&w=800', translations: { ku: 'برژاوەکان', ar: 'مشويات', fa: 'کبابی', en: 'GRILLED' } }
+  { id: 'soup', sectionId: 'main', image: '', translations: { ku: 'شۆربا', ar: 'شوربة', fa: 'سوپ', en: 'SOUP' } },
+  { id: 'salads', sectionId: 'main', image: '', translations: { ku: 'زەڵاتەکان', ar: 'سلطات', fa: 'سالاد', en: 'SALADS' } },
+  { id: 'main_dishes', sectionId: 'main', image: '', translations: { ku: 'ژەمە سەرەکیەکان', ar: 'وجبات رئيسية', fa: 'غذاهای اصلی', en: 'MAIN DISHES' } },
+  { id: 'burger', sectionId: 'main', image: '', translations: { ku: 'بەرگری کیتۆ', ar: 'برجر كيتو', fa: 'برگر کیتو', en: 'KETO BURGER' } },
+  { id: 'pizza', sectionId: 'main', image: '', translations: { ku: 'پیزای بادەم', ar: 'بيتزا اللوز', fa: 'پیتزا بادام', en: 'ALMOND PIZZA' } },
+  { id: 'grilled', sectionId: 'main', image: '', translations: { ku: 'برژاوەکان', ar: 'مشويات', fa: 'کبابی', en: 'GRILLED' } }
+];
+
+export const INITIAL_ROLES: import('./types').Role[] = [
+  { id: 'owner', name: 'Restaurant Owner', order: 0 },
+  { id: 'manager', name: 'Manager', order: 1 },
+  { id: 'chef', name: 'Chef', order: 2 },
+  { id: 'staff', name: 'Staff', order: 3 },
 ];
 
 export const INITIAL_MENU_ITEMS: MenuItem[] = [
   // Drinks
   {
-    id: 1, categoryId: 'drinks', price: 4500, image: 'https://images.unsplash.com/photo-1544145945-f904253d0c7b?auto=format&fit=crop&q=80&w=800',
+    id: 1, categoryId: 'drinks', price: 4500, image: '',
     translations: { ku: { name: 'قاوەی بولێت پڕۆف (کیتۆ)' }, ar: { name: 'قهوة بوليت بروف' }, fa: { name: 'قهوه بولت پروف' }, en: { name: 'Bulletproof Coffee' } }
   },
   {
-    id: 2, categoryId: 'drinks', price: 3000, image: 'https://images.unsplash.com/photo-1513558161293-cdaf76589fdc?auto=format&fit=crop&q=80&w=800',
+    id: 2, categoryId: 'drinks', price: 3000, image: '',
     translations: { ku: { name: 'لیمۆنادی تازە بە ستیڤیا' }, ar: { name: 'ليموناضة بالستيفيا' }, fa: { name: 'لموناد با استویا' }, en: { name: 'Fresh Lemonade with Stevia' } }
   },
 
   // Sweets
   {
-    id: 3, categoryId: 'sweets', price: 6500, image: 'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&q=80&w=800',
+    id: 3, categoryId: 'sweets', price: 6500, image: '',
     translations: { ku: { name: 'چیزکەیکی بێری کیتۆ' }, ar: { name: 'تشيز كيك كيتو' }, fa: { name: 'چیزکیک کیتو' }, en: { name: 'Keto Berry Cheesecake' } }
   },
   {
-    id: 4, categoryId: 'sweets', price: 5000, image: 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&q=80&w=800',
+    id: 4, categoryId: 'sweets', price: 5000, image: '',
     translations: { ku: { name: 'بڕاونیس بە ئاردی بادەم' }, ar: { name: 'براونيز بدقيق اللوز' }, fa: { name: 'براونیز با آرد بادام' }, en: { name: 'Almond Flour Brownies' } }
   },
 
   // Ice Cream
   {
-    id: 5, categoryId: 'ice_cream', price: 4000, image: 'https://images.unsplash.com/photo-1501443762994-82bd5dace89a?auto=format&fit=crop&q=80&w=800',
+    id: 5, categoryId: 'ice_cream', price: 4000, image: '',
     translations: { ku: { name: 'ئایسکرێمی ڤانیلای کیتۆ' }, ar: { name: 'آيس كريم فانيليا كيتو' }, fa: { name: 'بستنی وانیلی کیتو' }, en: { name: 'Keto Vanilla Ice Cream' } }
   },
   {
-    id: 6, categoryId: 'ice_cream', price: 4500, image: 'https://images.unsplash.com/photo-1472555950005-7da41ece7fbe?auto=format&fit=crop&q=80&w=800',
+    id: 6, categoryId: 'ice_cream', price: 4500, image: '',
     translations: { ku: { name: 'ئایسکرێمی شوکولاتەی تۆخ' }, ar: { name: 'آيس كريم شوكولاتة داكنة' }, fa: { name: 'بستنی شکلات تلخ' }, en: { name: 'Dark Chocolate Ice Cream' } }
   },
 
   // Main Dishes
   {
-    id: 7, categoryId: 'main_dishes', price: 15000, image: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&q=80&w=800',
+    id: 7, categoryId: 'main_dishes', price: 15000, image: '',
     translations: { ku: { name: 'سەلەمۆنی برژاو لەگەڵ سەوزە' }, ar: { name: 'سلمون مشوي مع خضار' }, fa: { name: 'سلمون کبابی با سبزیجات' }, en: { name: 'Grilled Salmon with Veggies' } }
   },
   {
-    id: 8, categoryId: 'burger', price: 9500, image: 'https://images.unsplash.com/photo-1550317144-b3adb1525e2e?auto=format&fit=crop&q=80&w=800',
+    id: 8, categoryId: 'burger', price: 9500, image: '',
     translations: { ku: { name: 'بەرگری کیتۆ (بە کاهوو)' }, ar: { name: 'برجر كيتو بالخس' }, fa: { name: 'برگر کیتو با کاهو' }, en: { name: 'Keto Burger (Lettuce Wrap)' } }
   },
   {
-    id: 9, categoryId: 'pizza', price: 12000, image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&q=80&w=800',
+    id: 9, categoryId: 'pizza', price: 12000, image: '',
     translations: { ku: { name: 'پیزای بادەم و مارگاریتا' }, ar: { name: 'بيتزا اللوز مارغريتا' }, fa: { name: 'پیتزا بادام مارگاریتا' }, en: { name: 'Almond Crust Margherita' } }
   },
   {
-    id: 10, categoryId: 'grilled', price: 14000, image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&q=80&w=800',
+    id: 10, categoryId: 'grilled', price: 14000, image: '',
     translations: { ku: { name: 'شیش تاووقی کیتۆ' }, ar: { name: 'شيش طاووق كيتو' }, fa: { name: 'جوجه کباب کیتو' }, en: { name: 'Keto Shish Taouk' } }
   },
   {
-    id: 11, categoryId: 'salads', price: 6000, image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&q=80&w=800',
+    id: 11, categoryId: 'salads', price: 6000, image: '',
     translations: { ku: { name: 'زەڵاتەی ئەڤۆکادۆ و سپیناخ' }, ar: { name: 'سلطة أفوكادو وسبانخ' }, fa: { name: 'سالاد آووکادو و اسفناج' }, en: { name: 'Avocado Spinach Salad' } }
   }
 ];

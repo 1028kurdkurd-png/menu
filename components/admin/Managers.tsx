@@ -203,9 +203,10 @@ interface SettingsManagerProps {
     categories: Category[];
     sections: Section[];
     profiles: Profile[];
+    roles: import('../../types').Role[];
 }
 
-export const SettingsManager: React.FC<SettingsManagerProps> = ({ settings, onUpdate, t, items, categories, sections, profiles }) => {
+export const SettingsManager: React.FC<SettingsManagerProps> = ({ settings, onUpdate, t, items, categories, sections, profiles, roles }) => {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [isRestoring, setIsRestoring] = useState(false);
 
@@ -218,14 +219,16 @@ export const SettingsManager: React.FC<SettingsManagerProps> = ({ settings, onUp
                     items: items.length,
                     categories: categories.length,
                     sections: sections.length,
-                    profiles: profiles.length
+                    profiles: profiles.length,
+                    roles: roles.length
                 }
             },
             settings,
             sections,
             categories,
             items,
-            profiles
+            profiles,
+            roles
         };
 
         const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -264,7 +267,8 @@ export const SettingsManager: React.FC<SettingsManagerProps> = ({ settings, onUp
                     items: json.items,
                     categories: json.categories,
                     sections: json.sections,
-                    profiles: json.profiles || []
+                    profiles: json.profiles || [],
+                    roles: json.roles || []
                 });
 
                 // 2. Restore Settings (Local State/Storage)
@@ -370,6 +374,8 @@ export const SettingsManager: React.FC<SettingsManagerProps> = ({ settings, onUp
                             <span>{categories.length} Categories</span>
                             <span>•</span>
                             <span>{profiles.length} Profiles</span>
+                            <span>•</span>
+                            <span>{roles.length} Roles</span>
                         </div>
                     </button>
 

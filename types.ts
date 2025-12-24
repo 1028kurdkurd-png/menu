@@ -153,12 +153,16 @@ export interface CartItem {
   quantity: number;
 }
 
-export type ProfileRole = 'owner' | 'manager' | 'chef' | 'staff';
+export interface Role {
+  id: string;
+  name: string;
+  order: number;
+}
 
 export interface Profile {
   id: string;
   name: string; // Full name (Fallback or internal)
-  role: ProfileRole; // New Role field
+  role: string; // Role ID
   description?: string; // (Fallback)
   translations: Record<Language, { name: string; description: string; }>; // New multi-language support
   image: string;
