@@ -280,6 +280,12 @@ export const ProfileManager: React.FC<ProfileManagerProps> = ({ profiles, onAdd,
             </button>
 
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                {profiles.length === 0 && (
+                    <div className="col-span-full border-2 border-dashed border-gray-100 rounded-[24px] p-12 flex flex-col items-center justify-center text-gray-400 gap-4">
+                        <User size={48} className="text-gray-200" />
+                        <p className="font-bold">No profiles found. Add your first team member!</p>
+                    </div>
+                )}
                 {profiles.map(profile => (
                     <div key={profile.id} className={`bg-white p-6 rounded-[24px] border ${!profile.isActive ? 'border-red-100 bg-red-50/10' : 'border-gray-100'} shadow-sm flex flex-col items-center gap-4 group hover:shadow-lg transition-all`}>
                         <div className="w-24 h-24 rounded-full border-4 border-[#c68a53]/20 overflow-hidden">
