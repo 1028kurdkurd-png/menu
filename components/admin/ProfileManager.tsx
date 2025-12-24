@@ -18,7 +18,7 @@ interface ProfileManagerProps {
     onDeleteRole: (id: string) => void;
 }
 
-export const ProfileManager: React.FC<ProfileManagerProps> = ({ profiles, onAdd, onUpdate, onDelete, t, isTeamSectionVisible, onToggleTeamSection, roles, onAddRole, onDeleteRole }) => {
+export const ProfileManager: React.FC<ProfileManagerProps> = ({ profiles, onAdd, onUpdate, onDelete, t, isTeamSectionVisible, onToggleTeamSection, roles, onAddRole, onUpdateRole, onMoveRole, onDeleteRole }) => {
     const [view, setView] = useState<'list' | 'form'>('list');
     const [activeLang, setActiveLang] = useState<import('../../types').Language>('ku');
     const [editingProfile, setEditingProfile] = useState<Profile | null>(null);
