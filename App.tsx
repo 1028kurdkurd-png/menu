@@ -264,6 +264,7 @@ const App: React.FC = () => {
         {adminView === 'admin_upload' && (
           <ItemWizard
             categories={categories}
+            sections={sections}
             onSave={addItem}
             onAddCategory={(cat) => menuService.addCategory(cat)}
             onCancel={() => setAdminView('admin_home')}
