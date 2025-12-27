@@ -69,7 +69,7 @@ const MediaLibrary: React.FC<MediaLibraryProps> = ({ onSelect, onClose, classNam
             image.src = url;
         });
 
-    const getCroppedImg = async (imageSrc: string, pixelCrop: any): Promise<Blob | null> => {
+    const getCroppedImg = async (imageSrc: string, pixelCrop: any, quality = 1): Promise<Blob | null> => {
         const image = await createImage(imageSrc);
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d');
@@ -96,7 +96,7 @@ const MediaLibrary: React.FC<MediaLibraryProps> = ({ onSelect, onClose, classNam
         return new Promise((resolve) => {
             canvas.toBlob((blob) => {
                 resolve(blob);
-            }, 'image/jpeg');
+            }, 'image/jpeg', quality);
         });
     };
 
@@ -105,9 +105,24 @@ const MediaLibrary: React.FC<MediaLibraryProps> = ({ onSelect, onClose, classNam
 
         try {
             setUploading(true);
-            const croppedBlob = await getCroppedImg(cropImage, croppedAreaPixels);
+
+            // Try high quality first
+            let quality = 0.95;
+            let croppedBlob = await getCroppedImg(cropImage, croppedAreaPixels, quality);
+
+            // Compress if too large (> 900KB approx)
+            while (croppedBlob && croppedBlob.size > 900000 && quality > 0.5) {
+                quality -= 0.1;
+                console.log(`Image too large (${(croppedBlob.size / 1024).toFixed(0)}KB), compressing to q=${quality.toFixed(1)}...`);
+                croppedBlob = await getCroppedImg(cropImage, croppedAreaPixels, quality);
+            }
 
             if (croppedBlob) {
+                // If still too large, warn but try anyway (or fail gracefully)
+                if (croppedBlob.size > 950000) {
+                    console.warn("Image still large after compression:", croppedBlob.size);
+                }
+
                 // Convert Blob to File
                 const file = new File([croppedBlob], cropFileName, { type: 'image/jpeg' });
 

@@ -481,7 +481,7 @@ const App: React.FC = () => {
               {filteredCategories.map(category => (
                 <button key={category.id} onClick={() => { setSelectedCategoryId(category.id); setView('items'); }} className="relative h-48 md:h-60 w-full rounded-[30px] overflow-hidden group shadow-2xl active:scale-95 transition-all hover:translate-y-[-4px]">
                   <div className="w-full h-full">
-                    <img src={category.image} className="w-full h-full object-cover group-hover:scale-110 duration-1000" loading="lazy" />
+                    <img src={category.image || logoPath} className="w-full h-full object-cover group-hover:scale-110 duration-1000" loading="lazy" />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#231f20] via-[#231f20]/20 to-transparent"></div>
                   </div>
                   <div className="absolute inset-0 flex flex-col justify-end p-6">
@@ -639,10 +639,10 @@ const App: React.FC = () => {
                 const qty = cart.find(c => c.id === item.id)?.quantity || 0;
                 return (
                   <div key={item.id} className="flex flex-col gap-4 group">
-                    <div className="img-container rounded-[35px] shadow-[0_15px_30px_-10px_rgba(35,31,32,0.2)] border-[5px] border-white overflow-hidden relative cursor-pointer" onClick={() => setPreviewItem(item)}>
-                      <img src={item.image} className="w-full object-cover group-hover:scale-105 duration-700" loading="lazy" />
-                      <div className="absolute top-4 end-4 bg-[#231f20]/95 backdrop-blur-md px-4 py-2 rounded-[16px] font-black text-[#c68a53] shadow-2xl text-base border border-[#c68a53]/20">
-                        {item.price.toLocaleString()} <span className="text-[10px] opacity-70 ml-1">{t.currency}</span>
+                    <div className="img-container aspect-square w-full mx-auto rounded-[30px] shadow-[0_10px_25px_-5px_rgba(35,31,32,0.15)] border-[4px] border-white overflow-hidden relative cursor-pointer active:scale-95 transition-all duration-300" onClick={() => setPreviewItem(item)}>
+                      <img src={item.image || logoPath} className="w-full h-full object-cover group-hover:scale-110 duration-700" loading="lazy" />
+                      <div className="absolute bottom-3 end-3 bg-white/95 backdrop-blur-sm px-3 py-1.5 rounded-[12px] font-black text-[#231f20] shadow-lg text-sm border border-gray-100 flex items-center gap-1">
+                        {item.price.toLocaleString()} <span className="text-[10px] text-[#c68a53] font-bold">{t.currency}</span>
                       </div>
                     </div>
                     <div className="px-2 flex flex-col gap-2">
@@ -693,7 +693,7 @@ const App: React.FC = () => {
                   return (
                     <div key={item.id} className="flex justify-between items-center p-4 bg-white rounded-[28px] shadow-xl border border-gray-50">
                       <div className="flex items-center gap-4">
-                        <img src={item.image} className="w-16 h-16 rounded-[20px] object-cover shadow-lg border-2 border-white" />
+                        <img src={item.image || logoPath} className="w-16 h-16 rounded-[20px] object-cover shadow-lg border-2 border-white" />
                         <div className="flex flex-col">
                           <span className="font-black text-[#231f20] text-sm leading-tight">{item.emoji} {item.translations[lang].name}</span>
                           <span className="text-[#c68a53] font-black text-xs mt-1">{(item.price * cartItem.quantity).toLocaleString()} IQD</span>
@@ -748,7 +748,7 @@ const App: React.FC = () => {
             </button>
 
             <div className="w-full h-80 relative">
-              <img src={previewItem.image} className="w-full h-full object-cover" />
+              <img src={previewItem.image || logoPath} className="w-full h-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent pointer-events-none"></div>
               <div className="absolute bottom-6 left-6 right-6 text-white">
                 <h3 className="text-2xl font-black mb-1">{previewItem.emoji} {previewItem.translations[lang]?.name}</h3>

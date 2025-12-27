@@ -24,8 +24,8 @@ class DBService {
     async saveImage(file: File): Promise<StoredImage> {
         return new Promise((resolve, reject) => {
             // Validate size (approx 1MB limit for Firestore doc)
-            if (file.size > 900000) { // ~900KB safety limit
-                reject(new Error("Image too large. Please use images under 900KB."));
+            if (file.size > 1000000) { // ~1MB hard limit
+                reject(new Error("Image too large. Please use images under 1MB (or let the auto-compressor handle it)."));
                 return;
             }
 

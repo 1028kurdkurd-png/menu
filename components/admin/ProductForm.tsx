@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Camera, Save, X, Globe, AlignLeft, DollarSign } from 'lucide-react';
 import MediaLibrary from './MediaLibrary';
 import { MenuItem, Category, Language } from '../../types';
+import ImageCropper from './ImageCropper.tsx';
 
 interface ProductFormProps {
     initialData?: Partial<MenuItem>;
@@ -28,13 +29,15 @@ const ProductForm: React.FC<ProductFormProps> = ({ initialData, categories, onSu
 
     const [activeLang, setActiveLang] = useState<Language>('ku');
     const [showMediaLibrary, setShowMediaLibrary] = useState(false);
+    const [imageToCrop, setImageToCrop] = useState<string | null>(null);
 
     const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
             const reader = new FileReader();
             reader.onloadend = () => {
-                setFormData(prev => ({ ...prev, image: reader.result as string }));
+                // Instead of setting directly, set as imageToCrop
+                setImageToCrop(reader.result as string);
             };
             reader.readAsDataURL(file);
         }
@@ -108,12 +111,27 @@ const ProductForm: React.FC<ProductFormProps> = ({ initialData, categories, onSu
                                     isModal
                                     onClose={() => setShowMediaLibrary(false)}
                                     onSelect={(img) => {
-                                        setFormData(prev => ({ ...prev, image: img.data }));
+                                        // setShowMediaLibrary(false);
+                                        // setFormData(prev => ({ ...prev, image: img.data }));
+                                        // BETTER: Open cropper for library images too!
                                         setShowMediaLibrary(false);
+                                        setImageToCrop(img.data);
                                     }}
                                 />
                             </div>
                         </div>
+                    )}
+
+                    {imageToCrop && (
+                        <ImageCropper
+                            imageSrc={imageToCrop}
+                            aspect={1} // Force square crop
+                            onCancel={() => setImageToCrop(null)}
+                            onCropComplete={(croppedImg) => {
+                                setFormData(prev => ({ ...prev, image: croppedImg }));
+                                setImageToCrop(null);
+                            }}
+                        />
                     )}
 
                     <div className="space-y-2">

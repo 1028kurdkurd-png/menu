@@ -170,6 +170,10 @@ export const menuService = {
     // --- INITIALIZATION & SYNC ---
     initializeData: async () => {
         try {
+            // First, run deduplication to fix any "double buttons" issues
+            console.log("Checking for duplicates...");
+            await menuService.deduplicateData();
+
             const snapshot = await getDocs(collection(db, ITEMS_COL));
             if (snapshot.empty) {
                 console.log("Database empty. Seeding data...");
@@ -179,6 +183,100 @@ export const menuService = {
             }
         } catch (error) {
             console.error("Error initializing data:", error);
+        }
+    },
+
+    deduplicateData: async () => {
+        console.log("Starting Aggressive Deduplication...");
+        const batch = writeBatch(db);
+        let operationsCount = 0;
+
+        // Re-implementing with a Set to track deletions to avoid double-delete
+        const deletedDocIds = new Set<string>();
+
+        const performClean = async (colName: string) => {
+            const snapshot = await getDocs(collection(db, colName));
+            if (snapshot.empty) return;
+            const docs = snapshot.docs.map(d => ({ docId: d.id, ...d.data() }));
+
+            // 1. Group by internal ID
+            const byId: Record<string, any[]> = {};
+            docs.forEach((d: any) => {
+                if (d.id) {
+                    if (!byId[d.id]) byId[d.id] = [];
+                    byId[d.id].push(d);
+                }
+            });
+
+            for (const k in byId) {
+                const g = byId[k];
+                if (g.length > 1) {
+                    // Keep first, delete others
+                    for (let i = 1; i < g.length; i++) {
+                        if (!deletedDocIds.has(g[i].docId)) {
+                            batch.delete(doc(db, colName, g[i].docId));
+                            deletedDocIds.add(g[i].docId);
+                            operationsCount++;
+                        }
+                    }
+                }
+            }
+
+            // 2. Group by Content (Name + Parent) with Normalization
+            const byContent: Record<string, any[]> = {};
+            docs.forEach((d: any) => {
+                if (deletedDocIds.has(d.docId)) return; // Skip already deleted
+
+                // Helper to normalize strings
+                const clean = (s: any) => String(s || '').trim().toLowerCase();
+
+                const name = clean(d.translations?.en || d.name);
+                if (!name) return;
+
+                let key = '';
+                if (colName === 'categories') {
+                    key = `${d.sectionId}_${name}`;
+                } else if (colName === 'menuItems') {
+                    key = `${d.categoryId}_${name}`;
+                } else if (colName === 'sections') {
+                    key = `SECTION_${name}`;
+                } else {
+                    key = `${colName}_${name}`;
+                }
+
+                if (!byContent[key]) byContent[key] = [];
+                byContent[key].push(d);
+            });
+
+            for (const k in byContent) {
+                const g = byContent[k];
+                if (g.length > 1) {
+                    console.log(`[Content Match] Deleting ${g.length - 1} duplicates for ${k}`);
+                    // Sort by complexity/length to keep the best one
+                    g.sort((a, b) => Object.keys(b).length - Object.keys(a).length);
+
+                    for (let i = 1; i < g.length; i++) {
+                        if (!deletedDocIds.has(g[i].docId)) {
+                            batch.delete(doc(db, colName, g[i].docId));
+                            deletedDocIds.add(g[i].docId);
+                            operationsCount++;
+                        }
+                    }
+                }
+            }
+        };
+
+        await performClean(SECTS_COL);
+        await performClean(CATS_COL);
+        await performClean(ITEMS_COL);
+        await performClean('roles');
+        await performClean('profiles');
+
+        if (operationsCount > 0) {
+            await batch.commit();
+            console.log(`Deduplication committed. Removed ${operationsCount} items.`);
+        } else {
+            console.log("No duplicates found.");
         }
     },
 
