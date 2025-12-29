@@ -6,9 +6,7 @@ import {
     deleteDoc,
     doc,
     getDocs,
-    writeBatch,
-    query,
-    orderBy
+    writeBatch
 } from 'firebase/firestore';
 import { db } from '../firebase';
 import { MenuItem, Category, Section, Profile, Role } from '../types';
@@ -20,7 +18,7 @@ const SECTS_COL = 'sections';
 
 export const menuService = {
     // --- SUBSCRIPTIONS (Real-time) ---
-    subscribeToItems: (callback: (items: MenuItem[]) => void) => {
+    subscribeToItems: (callback: (_items: MenuItem[]) => void) => {
         return onSnapshot(collection(db, ITEMS_COL), (snapshot) => {
             const items = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as unknown as MenuItem));
             // Sort by order ascending, then by id if order is missing
@@ -29,7 +27,7 @@ export const menuService = {
         });
     },
 
-    subscribeToCategories: (callback: (cats: Category[]) => void) => {
+    subscribeToCategories: (callback: (_cats: Category[]) => void) => {
         return onSnapshot(collection(db, CATS_COL), (snapshot) => {
             const cats = snapshot.docs.map(doc => ({ ...doc.data() } as Category));
             // Sort by order
@@ -38,7 +36,7 @@ export const menuService = {
         });
     },
 
-    subscribeToSections: (callback: (secs: Section[]) => void) => {
+    subscribeToSections: (callback: (_secs: Section[]) => void) => {
         return onSnapshot(collection(db, SECTS_COL), (snapshot) => {
             const secs = snapshot.docs.map(doc => ({ ...doc.data() } as Section));
             // Sort by 'order' property ascending
@@ -47,7 +45,7 @@ export const menuService = {
         });
     },
 
-    subscribeToProfiles: (callback: (profiles: Profile[]) => void) => {
+    subscribeToProfiles: (callback: (_profiles: Profile[]) => void) => {
         return onSnapshot(collection(db, 'profiles'), (snapshot) => {
             const profiles = snapshot.docs.map(doc => ({ ...doc.data() } as Profile));
             profiles.sort((a, b) => (a.order || 0) - (b.order || 0));
@@ -55,12 +53,48 @@ export const menuService = {
         });
     },
 
-    subscribeToRoles: (callback: (roles: Role[]) => void) => {
+    subscribeToRoles: (callback: (_roles: Role[]) => void) => {
         return onSnapshot(collection(db, 'roles'), (snapshot) => {
             const roles = snapshot.docs.map(doc => ({ ...doc.data() } as Role));
             roles.sort((a, b) => (a.order || 0) - (b.order || 0));
             callback(roles);
         });
+    },
+
+    // --- ON-DEMAND FETCH HELPERS ---
+    fetchItems: async (): Promise<MenuItem[]> => {
+        const snapshot = await getDocs(collection(db, ITEMS_COL));
+        const items = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as unknown as MenuItem));
+        items.sort((a, b) => (a.order || 0) - (b.order || 0));
+        return items;
+    },
+
+    fetchCategories: async (): Promise<Category[]> => {
+        const snapshot = await getDocs(collection(db, CATS_COL));
+        const cats = snapshot.docs.map(doc => ({ ...doc.data() } as Category));
+        cats.sort((a, b) => (a.order || 0) - (b.order || 0));
+        return cats;
+    },
+
+    fetchSections: async (): Promise<Section[]> => {
+        const snapshot = await getDocs(collection(db, SECTS_COL));
+        const secs = snapshot.docs.map(doc => ({ ...doc.data() } as Section));
+        secs.sort((a, b) => (a.order || 0) - (b.order || 0));
+        return secs;
+    },
+
+    fetchProfiles: async (): Promise<Profile[]> => {
+        const snapshot = await getDocs(collection(db, 'profiles'));
+        const profiles = snapshot.docs.map(doc => ({ ...doc.data() } as Profile));
+        profiles.sort((a, b) => (a.order || 0) - (b.order || 0));
+        return profiles;
+    },
+
+    fetchRoles: async (): Promise<Role[]> => {
+        const snapshot = await getDocs(collection(db, 'roles'));
+        const roles = snapshot.docs.map(doc => ({ ...doc.data() } as Role));
+        roles.sort((a, b) => (a.order || 0) - (b.order || 0));
+        return roles;
     },
 
     // --- ACTIONS ---
@@ -69,24 +103,23 @@ export const menuService = {
     addItem: async (item: MenuItem) => {
         const snapshot = await getDocs(collection(db, ITEMS_COL));
         const order = snapshot.size; // Append to end
-        // We want to use our 'id' field as the identifier usually, or let Firebase gen one?
-        // Let's use `addDoc` to generate an ID, but we also save the `id` field inside.
-        await addDoc(collection(db, ITEMS_COL), { ...item, order });
+        const docRef = await addDoc(collection(db, ITEMS_COL), { ...item, order });
+        // Notify listeners about change
+        try { window.dispatchEvent(new CustomEvent('mazin:update', { detail: { collection: ITEMS_COL, id: docRef.id, action: 'add' } })); } catch (e) { console.warn('mazin:update dispatch failed', e); }
     },
 
     updateItem: async (id: number | string, data: Partial<MenuItem>) => {
         // We need to find the doc reference. Since we are using `id` inside the fields, not as the doc key:
-        const q = query(collection(db, ITEMS_COL));
         // This is inefficient. Ideally we use the doc ID. 
         // BUT we have numeric IDs currently.
         // Let's do a query to find the doc with this 'id'.
         // NOTE: For better performance, we should migrate to using docID = item.id (if unique).
-        // For now, let's query.
-        const snapshot = await getDocs(query(collection(db, ITEMS_COL))); // Inefficient fetch all? 
+        const snapshot = await getDocs(collection(db, ITEMS_COL));
         // Better:
         const docToUpdate = snapshot.docs.find(d => d.data().id === id);
         if (docToUpdate) {
             await updateDoc(doc(db, ITEMS_COL, docToUpdate.id), data);
+            try { window.dispatchEvent(new CustomEvent('mazin:update', { detail: { collection: ITEMS_COL, id: docToUpdate.id, action: 'update' } })); } catch (e) { console.warn('mazin:update dispatch failed', e); }
         }
     },
 
@@ -95,6 +128,7 @@ export const menuService = {
         const docToDelete = snapshot.docs.find(d => d.data().id === id);
         if (docToDelete) {
             await deleteDoc(doc(db, ITEMS_COL, docToDelete.id));
+            try { window.dispatchEvent(new CustomEvent('mazin:update', { detail: { collection: ITEMS_COL, id: docToDelete.id, action: 'delete' } })); } catch (e) { console.warn('mazin:update dispatch failed', e); }
         }
     },
 
@@ -107,12 +141,12 @@ export const menuService = {
     updateCategory: async (id: string, data: Partial<Category>) => {
         const snapshot = await getDocs(collection(db, CATS_COL));
         const d = snapshot.docs.find(doc => doc.data().id === id);
-        if (d) await updateDoc(doc(db, CATS_COL, d.id), data);
+        if (d) { await updateDoc(doc(db, CATS_COL, d.id), data); try { window.dispatchEvent(new CustomEvent('mazin:update', { detail: { collection: CATS_COL, id: d.id, action: 'update' } })); } catch (e) { console.warn('mazin:update dispatch failed', e); } }
     },
     deleteCategory: async (id: string) => {
         const snapshot = await getDocs(collection(db, CATS_COL));
         const d = snapshot.docs.find(doc => doc.data().id === id);
-        if (d) await deleteDoc(doc(db, CATS_COL, d.id));
+        if (d) { await deleteDoc(doc(db, CATS_COL, d.id)); try { window.dispatchEvent(new CustomEvent('mazin:update', { detail: { collection: CATS_COL, id: d.id, action: 'delete' } })); } catch (e) { console.warn('mazin:update dispatch failed', e); } }
     },
 
     // Sections
@@ -124,7 +158,7 @@ export const menuService = {
     updateSection: async (id: string, data: Partial<Section>) => {
         const snapshot = await getDocs(collection(db, SECTS_COL));
         const d = snapshot.docs.find(doc => doc.data().id === id);
-        if (d) await updateDoc(doc(db, SECTS_COL, d.id), data);
+        if (d) { await updateDoc(doc(db, SECTS_COL, d.id), data); try { window.dispatchEvent(new CustomEvent('mazin:update', { detail: { collection: SECTS_COL, id: d.id, action: 'update' } })); } catch (e) { console.warn('mazin:update dispatch failed', e); } }
     },
     deleteSection: async (id: string) => {
         const snapshot = await getDocs(collection(db, SECTS_COL));
@@ -410,3 +444,8 @@ export const menuService = {
         if (data.roles) await addCollection('roles', data.roles);
     }
 };
+// Backwards-compatible named exports for tests and direct imports
+export const subscribeToItems = menuService.subscribeToItems;
+export const fetchItems = menuService.fetchItems;
+export const subscribeToCategories = menuService.subscribeToCategories;
+export const fetchCategories = menuService.fetchCategories;

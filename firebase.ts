@@ -1,8 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
 
-import { getAnalytics } from "firebase/analytics";
-
 const firebaseConfig = {
     apiKey: "AIzaSyBz8nI_fxRsl1V-UVPtscUg-KYutb1yGZs",
     authDomain: "mazi-keto.firebaseapp.com",
@@ -15,7 +13,6 @@ const firebaseConfig = {
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
 export const db = getFirestore(app);
 
 import { enableIndexedDbPersistence } from 'firebase/firestore';

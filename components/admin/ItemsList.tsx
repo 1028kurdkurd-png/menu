@@ -1,14 +1,15 @@
 import React, { useState, useMemo } from 'react';
-import { Search, Edit2, Trash2, Plus } from 'lucide-react';
+import { Search, Edit2, Trash2, Plus, ChevronLeft, ChevronUp, ChevronDown } from 'lucide-react';
 import { MenuItem, Category, TranslationStrings } from '../../types';
 import ProductForm from './ProductForm';
+import Button from '../ui/Button';
 
 interface ItemsListProps {
     items: MenuItem[];
     categories: Category[];
-    onUpdate: (id: number, item: Partial<MenuItem>) => void;
-    onDelete: (id: number) => void;
-    onAdd?: (item: MenuItem) => void;
+    onUpdate: (_id: number, _item: Partial<MenuItem>) => void;
+    onDelete: (_id: number) => void;
+    onAdd?: (_item: MenuItem) => void;
     categoryId?: string | null;
     onBack?: () => void;
     t: TranslationStrings;
@@ -111,9 +112,9 @@ const ItemsList: React.FC<ItemsListProps> = ({ items, categories, onUpdate, onDe
             {/* Header / Context Bar */}
             <div className="flex flex-col md:flex-row justify-between items-center gap-4 bg-white p-4 rounded-[24px] shadow-sm border border-gray-100">
                 {onBack && (
-                    <button onClick={onBack} className="self-start md:self-auto text-gray-500 hover:text-[#c68a53] flex items-center gap-2 font-bold">
-                        <span className="text-xl">←</span> {t.back}
-                    </button>
+                    <Button variant="ghost" size="sm" onClick={onBack} className="self-start md:self-auto text-gray-500 hover:text-[#c68a53] flex items-center gap-2 font-bold">
+                        <ChevronLeft size={18} /> {t.back}
+                    </Button>
                 )}
 
                 <div className="relative w-full md:w-80">
@@ -139,9 +140,9 @@ const ItemsList: React.FC<ItemsListProps> = ({ items, categories, onUpdate, onDe
                 )}
 
                 {categoryId && onAdd && (
-                    <button onClick={() => setIsAdding(true)} className="w-full md:w-auto px-6 py-3 bg-[#231f20] text-[#c68a53] rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-[#c68a53] hover:text-white transition-colors shadow-lg">
+                    <Button variant="primary" size="md" onClick={() => setIsAdding(true)} className="w-full md:w-auto flex items-center justify-center gap-2">
                         <Plus size={18} /> {t.addItem}
-                    </button>
+                    </Button>
                 )}
             </div>
 
@@ -164,33 +165,41 @@ const ItemsList: React.FC<ItemsListProps> = ({ items, categories, onUpdate, onDe
 
                             <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                 <div className="flex flex-col gap-1 mr-2">
-                                    <button
+                                    <Button
+                                        variant="icon"
+                                        size="sm"
                                         onClick={(e) => { e.stopPropagation(); handleMoveItem(items.indexOf(item), 'up'); }}
                                         disabled={items.indexOf(item) === 0}
-                                        className="w-6 h-6 bg-gray-100 rounded-full text-gray-500 flex items-center justify-center hover:bg-[#c68a53] hover:text-white disabled:opacity-20"
+                                        className="w-6 h-6 rounded-full bg-gray-100 text-gray-500 hover:bg-[#c68a53] hover:text-white disabled:opacity-20"
                                     >
-                                        ↑
-                                    </button>
-                                    <button
+                                        <ChevronUp size={14} />
+                                    </Button>
+                                    <Button
+                                        variant="icon"
+                                        size="sm"
                                         onClick={(e) => { e.stopPropagation(); handleMoveItem(items.indexOf(item), 'down'); }}
                                         disabled={items.indexOf(item) === items.length - 1}
-                                        className="w-6 h-6 bg-gray-100 rounded-full text-gray-500 flex items-center justify-center hover:bg-[#c68a53] hover:text-white disabled:opacity-20"
+                                        className="w-6 h-6 rounded-full bg-gray-100 text-gray-500 hover:bg-[#c68a53] hover:text-white disabled:opacity-20"
                                     >
-                                        ↓
-                                    </button>
+                                        <ChevronDown size={14} />
+                                    </Button>
                                 </div>
-                                <button
+                                <Button
                                     onClick={() => setEditingId(item.id)}
+                                    variant="icon"
+                                    size="sm"
                                     className="p-3 bg-blue-50 text-blue-500 rounded-xl hover:bg-blue-100 transition-colors"
                                 >
                                     <Edit2 size={18} />
-                                </button>
-                                <button
+                                </Button>
+                                <Button
                                     onClick={() => { if (window.confirm(t.deleteConfirm)) onDelete(item.id); }}
+                                    variant="icon"
+                                    size="sm"
                                     className="p-3 bg-red-50 text-red-500 rounded-xl hover:bg-red-100 transition-colors"
                                 >
                                     <Trash2 size={18} />
-                                </button>
+                                </Button>
                             </div>
                         </div>
                     );

@@ -1,0 +1,11 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Button > matches snapshot 1`] = `
+<DocumentFragment>
+  <button
+    class="inline-flex items-center justify-center font-black transition-transform active:scale-95 focus:outline-none bg-transparent text-primary hover:bg-primary/5 px-2 py-1 text-sm rounded-md "
+  >
+    Snap
+  </button>
+</DocumentFragment>
+`;

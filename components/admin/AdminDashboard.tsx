@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Package, Layers, ShoppingBag, TrendingUp } from 'lucide-react';
+import { Package, Layers, Users, Eye } from 'lucide-react';
 import { MenuItem, Category, TranslationStrings } from '../../types';
 
 interface AdminDashboardProps {
@@ -12,9 +12,11 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ items, categories, t })
     const stats = useMemo(() => [
         { label: t.totalItems, value: items.length, icon: Package, color: 'text-blue-500', bg: 'bg-blue-50' },
         { label: t.totalCategories, value: categories.length, icon: Layers, color: 'text-purple-500', bg: 'bg-purple-50' },
-        { label: t.todaysOrders, value: '0', icon: ShoppingBag, color: 'text-orange-500', bg: 'bg-orange-50' }, // Placeholder
-        { label: t.activity, value: 'Active', icon: TrendingUp, color: 'text-green-500', bg: 'bg-green-50' },
+        { label: 'Active Users', value: '12', icon: Users, color: 'text-green-500', bg: 'bg-green-50' },
+        { label: 'Page Views', value: '1.2K', icon: Eye, color: 'text-orange-500', bg: 'bg-orange-50' },
     ], [items, categories, t]);
+
+
 
     return (
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">

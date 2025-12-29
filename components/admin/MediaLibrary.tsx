@@ -3,10 +3,12 @@ import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { Upload, X, Trash2, Check, Image as ImageIcon, Loader, Crop as CropIcon } from 'lucide-react';
 import Cropper from 'react-easy-crop';
 import { dbService, StoredImage } from '../../services/db';
+import Button from '../ui/Button';
+
 import { TranslationStrings } from '../../types';
 
 interface MediaLibraryProps {
-    onSelect?: (image: StoredImage) => void;
+    onSelect?: (_image: StoredImage) => void;
     onClose?: () => void;
     className?: string;
     isModal?: boolean;
@@ -17,10 +19,12 @@ const MediaLibrary: React.FC<MediaLibraryProps> = ({ onSelect, onClose, classNam
     const [images, setImages] = useState<StoredImage[]>([]);
     const [loading, setLoading] = useState(true);
     const [uploading, setUploading] = useState(false);
+    const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     // Cropper State
     const [cropImage, setCropImage] = useState<string | null>(null);
+    const [editingImageId, setEditingImageId] = useState<string | null>(null);
     const [crop, setCrop] = useState({ x: 0, y: 0 });
     const [zoom, setZoom] = useState(1);
     const [croppedAreaPixels, setCroppedAreaPixels] = useState<any>(null);
@@ -42,17 +46,32 @@ const MediaLibrary: React.FC<MediaLibraryProps> = ({ onSelect, onClose, classNam
         }
     };
 
-    const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-        if (e.target.files && e.target.files[0]) {
-            const file = e.target.files[0];
-            setCropFileName(file.name);
-            const reader = new FileReader();
-            reader.addEventListener('load', () => {
-                setCropImage(reader.result?.toString() || null);
-            });
-            reader.readAsDataURL(file);
-            // Clear input so same file can be selected again
+    const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const files = e.target.files ? Array.from(e.target.files) : [];
+        if (files.length === 0) return;
+        if (files.length > 10) {
+            alert(t?.uploadFailed ? `${t.uploadFailed} - Max 10 files allowed` : 'Please select up to 10 images at once');
             e.target.value = '';
+            return;
+        }
+
+        setUploading(true);
+        try {
+            for (const file of files) {
+                // Validate size (keep under 1MB) - simple check, if larger we'll still try
+                if (file.size > 2000000) {
+                    console.warn('Large file detected, consider compressing before upload', file.name);
+                }
+
+                const newImage = await dbService.saveImage(file);
+                setImages(prev => [newImage, ...prev]);
+            }
+        } catch (err) {
+            console.error('Batch upload failed', err);
+            alert(t?.uploadFailed || 'Failed to upload images');
+        } finally {
+            setUploading(false);
+            if (e.target) e.target.value = '';
         }
     };
 
@@ -126,12 +145,28 @@ const MediaLibrary: React.FC<MediaLibraryProps> = ({ onSelect, onClose, classNam
                 // Convert Blob to File
                 const file = new File([croppedBlob], cropFileName, { type: 'image/jpeg' });
 
-                // Save to DB
-                const newImage = await dbService.saveImage(file);
-                setImages(prev => [newImage, ...prev]);
+                const blobToBase64 = (b: Blob) => new Promise<string>((resolve, reject) => {
+                    const r = new FileReader();
+                    r.onload = () => resolve(r.result as string);
+                    r.onerror = () => reject(r.error);
+                    r.readAsDataURL(b);
+                });
+
+                if (editingImageId) {
+                    // Update existing image
+                    await dbService.updateImage(editingImageId, file);
+                    const base64 = await blobToBase64(croppedBlob as Blob);
+                    // Refresh the images list entry with the new base64 data
+                    setImages(prev => prev.map(img => img.id === editingImageId ? { ...img, data: base64, name: file.name } as StoredImage : img));
+                } else {
+                    // Save as new
+                    const newImage = await dbService.saveImage(file);
+                    setImages(prev => [newImage, ...prev]);
+                }
 
                 // Close Cropper
                 setCropImage(null);
+                setEditingImageId(null);
                 setZoom(1);
             }
         } catch (e) {
@@ -163,9 +198,9 @@ const MediaLibrary: React.FC<MediaLibraryProps> = ({ onSelect, onClose, classNam
                     <h3 className="text-xl font-black text-[#231f20] flex items-center gap-2">
                         <CropIcon className="text-[#c68a53]" /> Crop Image
                     </h3>
-                    <button onClick={() => setCropImage(null)} className="p-2 bg-gray-100 rounded-full hover:bg-gray-200">
+                    <Button variant="ghost" size="sm" onClick={() => setCropImage(null)} className="p-2 bg-gray-100 rounded-full hover:bg-gray-200">
                         <X size={20} />
-                    </button>
+                    </Button>
                 </div>
 
                 <div className="relative flex-1 bg-black rounded-2xl overflow-hidden min-h-[300px]">
@@ -195,20 +230,23 @@ const MediaLibrary: React.FC<MediaLibraryProps> = ({ onSelect, onClose, classNam
                         />
                     </div>
                     <div className="flex gap-3">
-                        <button
+                        <Button
                             onClick={() => setCropImage(null)}
+                            variant="ghost"
+                            size="md"
                             className="flex-1 py-3 rounded-xl font-bold bg-gray-100 text-gray-500 hover:bg-gray-200"
                         >
                             Cancel
-                        </button>
-                        <button
+                        </Button>
+                        <Button
                             onClick={handleSaveCrop}
                             disabled={uploading}
-                            className="flex-1 py-3 rounded-xl font-bold bg-[#231f20] text-[#c68a53] hover:bg-black flex items-center justify-center gap-2"
+                            size="md"
+                            className="flex-1 flex items-center justify-center gap-2"
                         >
                             {uploading ? <Loader className="animate-spin" /> : <Check />}
                             Save & Use
-                        </button>
+                        </Button>
                     </div>
                 </div>
             </div>
@@ -216,32 +254,49 @@ const MediaLibrary: React.FC<MediaLibraryProps> = ({ onSelect, onClose, classNam
     }
 
     return (
-        <div className={`flex flex-col h-full bg-white ${className} ${isModal ? 'p-6' : ''}`}>
+        <div className={`flex flex-col h-full ${className} ${isModal ? 'p-6' : ''} card`}>
             <div className="flex justify-between items-center mb-6">
                 <h3 className="text-2xl font-black text-[#231f20] flex items-center gap-3">
                     <ImageIcon className="text-[#c68a53]" /> {t?.mediaLibrary || "Media Library"}
                 </h3>
                 <div className="flex gap-3">
-                    <button
-                        onClick={() => fileInputRef.current?.click()}
-                        className="flex items-center gap-2 bg-[#231f20] text-[#c68a53] px-4 py-2 rounded-xl font-bold hover:bg-black transition-colors"
-                        disabled={uploading}
-                    >
-                        {uploading ? <Loader className="animate-spin" size={18} /> : <Upload size={18} />}
-                        {t?.uploadNew || "Upload New"}
-                    </button>
-                    <input
-                        type="file"
-                        ref={fileInputRef}
-                        className="hidden"
-                        accept="image/*"
-                        onChange={handleFileSelect}
-                    />
-                    {isModal && onClose && (
-                        <button onClick={onClose} className="p-2 bg-gray-100 rounded-full hover:bg-gray-200 text-gray-500">
-                            <X size={20} />
-                        </button>
-                    )}
+                    <div className="flex items-center gap-3">
+                        <Button onClick={() => fileInputRef.current?.click()} variant="primary" size="md" className="flex items-center gap-2 px-4 py-2 font-bold" disabled={uploading}>
+                            {uploading ? <Loader className="animate-spin" size={18} /> : <Upload size={18} />}
+                            {t?.uploadNew || "Upload New"}
+                        </Button>
+                        <input
+                            type="file"
+                            ref={fileInputRef}
+                            className="hidden"
+                            accept="image/*"
+                            onChange={handleFileSelect}
+                            multiple
+                        />
+
+                        <Button
+                            onClick={async () => {
+                                if (selectedIds.size === 0) return alert(t?.noImages || "No images selected");
+                                if (!confirm(t?.deleteConfirm || "Delete selected images?")) return;
+                                // Bulk delete
+                                for (const id of Array.from(selectedIds)) {
+                                    await dbService.deleteImage(id);
+                                }
+                                setImages(prev => prev.filter(img => !selectedIds.has(img.id)));
+                                setSelectedIds(new Set());
+                            }}
+                            size="md"
+                            className="flex items-center gap-2 bg-red-500 text-white px-4 py-2 rounded-xl font-bold"
+                        >
+                            <Trash2 size={18} /> {t?.deleteConfirm || "Delete Selected"}
+                        </Button>
+
+                        {isModal && onClose && (
+                            <Button variant="ghost" size="sm" onClick={onClose} className="p-2 rounded-full">
+                                <X size={20} />
+                            </Button>
+                        )}
+                    </div>
                 </div>
             </div>
 
@@ -263,15 +318,28 @@ const MediaLibrary: React.FC<MediaLibraryProps> = ({ onSelect, onClose, classNam
                             >
                                 <img src={img.data} alt="Stored" className="w-full h-full object-cover" />
                                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                                    <label className="flex items-center gap-2">
+                                        <input type="checkbox" checked={selectedIds.has(img.id)} onChange={(e) => { e.stopPropagation(); const next = new Set(selectedIds); if (e.target.checked) next.add(img.id); else next.delete(img.id); setSelectedIds(next); }} className="w-4 h-4" />
+                                    </label>
                                     {onSelect && (
                                         <span className="bg-[#c68a53] text-white p-2 rounded-full"><Check size={16} /></span>
                                     )}
-                                    <button
-                                        onClick={(e) => handleDelete(e, img.id)}
+                                    <Button
+                                        onClick={(e: any) => handleDelete(e, img.id)}
+                                        variant="icon"
+                                        size="sm"
                                         className="bg-red-500 text-white p-2 rounded-full hover:bg-red-600"
                                     >
                                         <Trash2 size={16} />
-                                    </button>
+                                    </Button>
+                                    <Button
+                                        onClick={async (e: any) => { e.stopPropagation(); setCropImage(img.data); setCropFileName(img.name); setEditingImageId(img.id); /* mark for update on save */ }}
+                                        variant="icon"
+                                        size="sm"
+                                        className="bg-white text-gray-700 p-2 rounded-full hover:bg-gray-200"
+                                    >
+                                        <CropIcon size={16} />
+                                    </Button>
                                 </div>
                                 <div className="absolute bottom-0 left-0 right-0 bg-white/90 p-1 text-[10px] font-mono truncate text-center">
                                     {new Date(img.createdAt).toLocaleDateString()}

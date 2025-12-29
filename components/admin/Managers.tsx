@@ -1,23 +1,24 @@
 import React, { useState, useRef } from 'react';
-import { Plus, Trash2, Edit2, Save, Download, Upload, Database, RefreshCw } from 'lucide-react';
+import { Plus, Trash2, Download, Upload, Database, RefreshCw, ChevronUp, ChevronDown } from 'lucide-react';
 import MediaLibrary from './MediaLibrary';
 import { MenuItem, Category, Section, TranslationStrings, Profile } from '../../types';
+import Button from '../ui/Button';
+
 import { menuService } from '../../services/menuService';
 
 interface CategoryManagerProps {
     categories: Category[];
     sections?: Section[];
-    onUpdate: (id: string, cat: Partial<Category>) => void;
-    onAdd: (cat: Category) => void;
-    onDelete: (id: string) => void;
+    onUpdate: (_id: string, _cat: Partial<Category>) => void;
+    onAdd: (_cat: Category) => void;
+    onDelete: (_id: string) => void;
     onBack?: () => void;
-    onManageItems?: (id: string) => void;
+    onManageItems?: (_id: string) => void;
     items?: MenuItem[]; // For calculating counts
     t: TranslationStrings;
 }
 
 export const CategoryManager: React.FC<CategoryManagerProps> = ({ categories, sections, onUpdate, onAdd, onDelete, onBack, onManageItems, items = [], t }) => {
-    const [editingId, setEditingId] = useState<string | null>(null);
     const [mediaModalId, setMediaModalId] = useState<string | null>(null);
 
     const handleAddNew = () => {
@@ -29,7 +30,6 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ categories, se
             isActive: true, // Default active
             translations: { ku: 'هاوپۆلی نوێ', ar: 'New', en: 'New', fa: 'New' }
         });
-        setEditingId(newId);
     };
 
     const handleMoveCategory = (index: number, direction: 'up' | 'down') => {
@@ -63,42 +63,48 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ categories, se
     return (
         <div className="space-y-6 animate-in slide-in-from-right duration-500">
             {onBack && (
-                <button onClick={onBack} className="text-gray-500 hover:text-[#c68a53] flex items-center gap-2 font-bold mb-4">
+                <Button variant="ghost" size="sm" onClick={onBack} className="text-gray-500 hover:text-[#c68a53] flex items-center gap-2 font-bold mb-4">
                     <span className="text-2xl">←</span> {t.back}
-                </button>
+                </Button>
             )}
-            <button onClick={handleAddNew} className="w-full py-4 bg-[#231f20] text-[#c68a53] rounded-[22px] font-black flex items-center justify-center gap-2 shadow-lg hover:translate-y-[-2px] transition-all">
+            <Button variant="primary" size="lg" onClick={handleAddNew} className="w-full flex items-center justify-center gap-2 shadow-lg">
                 <Plus /> {t.addItem}
-            </button>
+            </Button>
 
             <div className="grid grid-cols-1 gap-4">
                 {categories.map((cat, idx) => {
                     const itemCount = items.filter(i => i.categoryId === cat.id).length;
                     return (
-                        <div key={cat.id} className={`bg-white p-6 rounded-[24px] border ${cat.isActive === false ? 'border-red-100 bg-red-50/10' : 'border-gray-100'} shadow-sm transition-all`}>
+                        <div key={cat.id} className={`card p-6 ${cat.isActive === false ? 'border-red-100 bg-red-50/10' : ''} shadow-sm transition-all`}>
                             <div className="flex flex-col md:flex-row gap-6 items-start">
                                 <div className="relative w-full md:w-32 h-32 bg-gray-50 rounded-2xl overflow-hidden group shrink-0">
                                     {cat.image ? <img src={cat.image} className={`w-full h-full object-cover ${!cat.isActive && 'grayscale'}`} /> : <div className="w-full h-full flex items-center justify-center text-xs text-gray-400">{t.noImages}</div>}
-                                    <button
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
                                         onClick={() => setMediaModalId(cat.id)}
-                                        className="absolute inset-0 bg-black/0 hover:bg-black/20 w-full h-full transition-colors cursor-pointer"
+                                        className="absolute inset-0 bg-black/0 hover:bg-black/20 w-full h-full transition-colors cursor-pointer p-0"
                                     />
                                     {/* Sort Buttons Overlay */}
                                     <div className="absolute top-2 left-2 flex flex-col gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                        <button
+                                        <Button
                                             onClick={(e) => { e.stopPropagation(); handleMoveCategory(idx, 'up'); }}
                                             disabled={idx === 0}
+                                            variant="icon"
+                                            size="sm"
                                             className="w-6 h-6 bg-white/30 backdrop-blur-md rounded-full text-white flex items-center justify-center hover:bg-[#c68a53] disabled:opacity-20"
                                         >
-                                            ↑
-                                        </button>
-                                        <button
+                                            <ChevronUp size={12} />
+                                        </Button>
+                                        <Button
                                             onClick={(e) => { e.stopPropagation(); handleMoveCategory(idx, 'down'); }}
                                             disabled={idx === categories.length - 1}
+                                            variant="icon"
+                                            size="sm"
                                             className="w-6 h-6 bg-white/30 backdrop-blur-md rounded-full text-white flex items-center justify-center hover:bg-[#c68a53] disabled:opacity-20"
                                         >
-                                            ↓
-                                        </button>
+                                            <ChevronDown size={12} />
+                                        </Button>
                                     </div>
                                     <div className="absolute bottom-0 left-0 right-0 bg-black/50 text-white text-[10px] py-1 text-center font-bold pointer-events-none">{t.changeImage}</div>
                                 </div>
@@ -157,17 +163,18 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ categories, se
                                         </select>
 
                                         {onManageItems && (
-                                            <button
+                                            <Button
                                                 onClick={() => onManageItems(cat.id)}
-                                                className="flex-1 bg-[#231f20] text-white px-4 py-2.5 rounded-xl text-sm font-bold hover:bg-[#c68a53] transition-colors shadow-md flex items-center justify-center gap-2"
+                                                size="md"
+                                                className="flex-1 px-4 py-2.5 text-sm font-bold flex items-center justify-center gap-2 shadow-md"
                                             >
                                                 {t.manageFoods} ({itemCount})
-                                            </button>
+                                            </Button>
                                         )}
 
-                                        <button onClick={() => { if (confirm(t.deleteConfirm)) onDelete(cat.id) }} className="w-10 h-10 flex items-center justify-center bg-red-50 text-red-500 rounded-xl hover:bg-red-500 hover:text-white transition-colors">
+                                        <Button onClick={() => { if (confirm(t.deleteConfirm)) onDelete(cat.id) }} variant="icon" size="md" className="w-10 h-10 flex items-center justify-center bg-red-50 text-red-500 rounded-xl hover:bg-red-500 hover:text-white transition-colors">
                                             <Trash2 size={16} />
-                                        </button>
+                                        </Button>
                                     </div>
                                 </div>
                             </div>
@@ -197,7 +204,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ categories, se
 
 interface SettingsManagerProps {
     settings: Record<string, any>;
-    onUpdate: (lang: string, params: any) => void;
+    onUpdate: (_lang: string, _params: any) => void;
     t: TranslationStrings;
     items: MenuItem[];
     categories: Category[];
@@ -304,7 +311,7 @@ export const SettingsManager: React.FC<SettingsManagerProps> = ({ settings, onUp
             </div>
 
             {/* Restaurant Info Section */}
-            <div className="bg-white p-8 rounded-[30px] shadow-lg border border-gray-100">
+            <div className="card p-8">
                 <h3 className="text-xl font-bold text-[#231f20] mb-6 flex items-center gap-2">
                     <span className="w-1.5 h-6 bg-[#231f20] rounded-full"></span>
                     {t?.restaurantInfo || "Restaurant Information"}
@@ -357,8 +364,10 @@ export const SettingsManager: React.FC<SettingsManagerProps> = ({ settings, onUp
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
                     {/* Export Card */}
-                    <button
+                    <Button
                         onClick={handleExport}
+                        variant="ghost"
+                        size="md"
                         className="bg-white/5 hover:bg-white/10 border border-white/10 p-6 rounded-2xl flex flex-col items-start gap-4 transition-all group text-left"
                     >
                         <div className="w-12 h-12 rounded-xl bg-green-500/20 text-green-400 flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -377,7 +386,7 @@ export const SettingsManager: React.FC<SettingsManagerProps> = ({ settings, onUp
                             <span>•</span>
                             <span>{roles.length} Roles</span>
                         </div>
-                    </button>
+                    </Button>
 
                     {/* Import Card */}
                     <div className="bg-white/5 hover:bg-white/10 border border-white/10 p-6 rounded-2xl flex flex-col items-start gap-4 transition-all group relative">

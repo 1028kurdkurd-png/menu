@@ -19,6 +19,12 @@ jobs:
           node-version: 18
           cache: 'npm'
 
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('**/package-lock.json') }}
+
       - name: Install dependencies
         run: npm ci
 
@@ -28,6 +34,16 @@ jobs:
       - name: Run unit tests (Vitest)
         run: npx vitest run --reporter=dot --run
 
+      - name: Export Vitest JUnit report
+        run: npx vitest run --reporter=junit --run || true
+
+      - name: Upload Vitest JUnit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vitest-junit
+          path: test-results/junit.xml
+
       - name: Install Playwright browsers
         run: npx playwright install --with-deps
 
@@ -35,6 +51,18 @@ jobs:
         run: npx playwright test --reporter=github
         env:
           CI: true
+
+      - name: Print diagnostic info on failure
+        if: failure()
+        run: |
+          echo '--- Environment ---'
+          node -v
+          npm -v
+          uname -a || true
+          echo '--- Playwright version ---'
+          npx playwright --version || true
+          echo '--- Disk usage ---'
+          df -h || true
 
       - name: Upload Playwright Test Report (if any)
         if: failure()

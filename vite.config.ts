@@ -7,6 +7,24 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');
   return {
     base: '/',
+    build: {
+      minify: 'terser',
+      terserOptions: {
+        compress: { drop_console: true, drop_debugger: true },
+        format: { comments: false }
+      },
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            'vendor-firebase': ['firebase/firestore', 'firebase/app'],
+            'vendor-ui': ['lucide-react', 'react-easy-crop'],
+            'vendor-react': ['react', 'react-dom', 'react-router-dom']
+          }
+        }
+      },
+      cssCodeSplit: true,
+      chunkSizeWarningLimit: 600
+    },
     server: {
       port: 3000,
       host: '0.0.0.0',
@@ -15,14 +33,14 @@ export default defineConfig(({ mode }) => {
       react(),
       VitePWA({
         registerType: 'autoUpdate',
-        manifestFilename: 'manifest.json', // Ensure we use the standard name
+        manifestFilename: 'manifest.json',
         includeAssets: ['mazinlogo.jpeg', 'assets/*.png', 'assets/*.svg'],
         manifest: {
           name: 'Mazin For Keto Menu',
           short_name: 'MazinMenu',
           description: 'Mazin Restaurant Menu - Keto & Healthy Food',
-          theme_color: '#231f20',
-          background_color: '#fdfaf7',
+          theme_color: '#2c2416',
+          background_color: '#faf8f5',
           display: 'standalone',
           orientation: 'portrait',
           start_url: '/',
@@ -43,7 +61,7 @@ export default defineConfig(({ mode }) => {
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpeg,jpg}'],
-          cleanupOutdatedCaches: true, // Crucial for "old version" issues
+          cleanupOutdatedCaches: true,
           skipWaiting: true,
           clientsClaim: true,
           runtimeCaching: [

@@ -111,6 +111,7 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     role_manager: "بەڕێوەبەر",
     role_chef: "شێف",
     role_staff: "کارمەندانی ڕێستورانت",
+    team: "مازن بۆ کیتۆ تیم",
   },
   ar: {
     restaurantName: "مازن للكيتو",
@@ -220,6 +221,7 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     role_manager: "المدير",
     role_chef: "شيف",
     role_staff: "طاقم العمل",
+    team: "مازن للكيتو فريق",
   },
   fa: {
     restaurantName: "مازن برای کیتو",
@@ -329,6 +331,7 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     role_manager: "مدیر",
     role_chef: "سرآشپز",
     role_staff: "کارکنان",
+    team: "تیم مازن برای کیتو",
   },
   en: {
     restaurantName: "Mazin For Keto",
@@ -438,6 +441,7 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     role_manager: "Manager",
     role_chef: "Chef",
     role_staff: "Restaurant Staff",
+    team: "Mazin For Keto Team",
   }
 };
 
@@ -521,3 +525,20 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     translations: { ku: { name: 'زەڵاتەی ئەڤۆکادۆ و سپیناخ' }, ar: { name: 'سلطة أفوكادو وسبانخ' }, fa: { name: 'سالاد آووکادو و اسفناج' }, en: { name: 'Avocado Spinach Salad' } }
   }
 ];
+
+export const THEME = {
+  name: 'classic',
+  colors: {
+    primary: '#231f20',
+    accent: '#c68a53',
+    light: '#f6f4f2',
+    muted: '#f3efe9',
+    success: '#76a35a'
+  },
+  fonts: {
+    ui: ['Inter', 'Vazirmatn', 'system-ui'],
+    arabic: ['Noto Sans Arabic']
+  },
+  radii: { sm: 8, md: 16, lg: 24 },
+  shadows: { card: '0 8px 20px rgba(35,31,32,0.12)' }
+};

@@ -1,21 +1,22 @@
 import React, { useState } from 'react';
-import { Plus, Trash2, Edit2, User, Phone, Mail, Facebook, Instagram, Video, MessageCircle, ArrowUp, ArrowDown, X, Check } from 'lucide-react';
+import { Plus, Trash2, Edit2, User, Facebook, Instagram, Video, MessageCircle, ArrowUp, ArrowDown, X, Check } from 'lucide-react';
 import { Profile, TranslationStrings } from '../../types';
 import MediaLibrary from './MediaLibrary';
+import Button from '../ui/Button';
 
 interface ProfileManagerProps {
     profiles: Profile[];
-    onAdd: (p: Profile) => void;
-    onUpdate: (id: string, p: Partial<Profile>) => void;
-    onDelete: (id: string) => void;
+    onAdd: (_p: Profile) => void;
+    onUpdate: (_id: string, _p: Partial<Profile>) => void;
+    onDelete: (_id: string) => void;
     t: TranslationStrings;
     isTeamSectionVisible: boolean;
-    onToggleTeamSection: (isActive: boolean) => void;
+    onToggleTeamSection: (_isActive: boolean) => void;
     roles: import('../../types').Role[];
-    onAddRole: (names: { ku: string, ar: string, fa: string, en: string }) => void;
-    onUpdateRole: (id: string, updates: Partial<import('../../types').Role>) => void;
-    onMoveRole: (id: string, direction: 'up' | 'down') => void;
-    onDeleteRole: (id: string) => void;
+    onAddRole: (_names: { ku: string, ar: string, fa: string, en: string }) => void;
+    onUpdateRole: (_id: string, _updates: Partial<import('../../types').Role>) => void;
+    onMoveRole: (_id: string, _direction: 'up' | 'down') => void;
+    onDeleteRole: (_id: string) => void;
 }
 
 export const ProfileManager: React.FC<ProfileManagerProps> = ({ profiles, onAdd, onUpdate, onDelete, t, isTeamSectionVisible, onToggleTeamSection, roles, onAddRole, onUpdateRole, onMoveRole, onDeleteRole }) => {
@@ -73,9 +74,9 @@ export const ProfileManager: React.FC<ProfileManagerProps> = ({ profiles, onAdd,
         return (
             <div className="space-y-6 animate-in slide-in-from-right duration-300">
                 <div className="flex items-center justify-between mb-4">
-                    <button onClick={() => setView('list')} className="text-gray-500 hover:text-[#c68a53] font-bold flex items-center gap-2">
+                    <Button variant="ghost" size="sm" onClick={() => setView('list')} className="text-gray-500 hover:text-[#c68a53] font-bold flex items-center gap-2">
                         ← {t.back}
-                    </button>
+                    </Button>
                     <h2 className="text-2xl font-black">{editingProfile ? 'Edit Profile' : 'Add New Profile'}</h2>
                 </div>
 
@@ -113,23 +114,25 @@ export const ProfileManager: React.FC<ProfileManagerProps> = ({ profiles, onAdd,
                                         <option key={r.id} value={r.id}>{r.name}</option>
                                     ))}
                                 </select>
-                                <button onClick={() => setRoleModalOpen(true)} className="px-4 bg-[#231f20] text-white rounded-xl font-bold text-sm hover:opacity-80 transition-opacity whitespace-nowrap">
+                                <Button variant="primary" size="sm" onClick={() => setRoleModalOpen(true)} className="px-4">
                                     Manage Roles
-                                </button>
+                                </Button>
                             </div>
                         </div>
 
                         {/* Language Tabs */}
                         <div className="md:col-span-2 flex gap-2 bg-gray-50 p-1 rounded-xl mb-4">
                             {(['ku', 'ar', 'fa', 'en'] as const).map(lang => (
-                                <button
+                                <Button
                                     key={lang}
                                     onClick={() => setActiveLang(lang)}
-                                    className={`flex-1 py-2 rounded-lg font-black text-sm uppercase transition-all ${activeLang === lang ? 'bg-[#231f20] text-[#c68a53] shadow-md' : 'text-gray-400 hover:text-gray-600'}`}
+                                    variant={activeLang === lang ? 'primary' : 'ghost'}
+                                    size="sm"
+                                    className="flex-1 py-2 uppercase"
                                 >
                                     {lang}
-                                </button>
-                            ))}
+                                </Button>
+                            ))} 
                         </div>
 
                         <div className="md:col-span-2 space-y-2">
@@ -254,9 +257,9 @@ export const ProfileManager: React.FC<ProfileManagerProps> = ({ profiles, onAdd,
                         </div>
 
                         <div className="md:col-span-2 pt-6">
-                            <button onClick={handleSave} className="w-full py-4 bg-[#231f20] text-[#c68a53] rounded-[20px] font-black text-xl shadow-xl hover:translate-y-[-2px] transition-all">
+                            <Button variant="primary" size="lg" onClick={handleSave} className="w-full">
                                 {t.save} Profile
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 </div>
@@ -298,7 +301,7 @@ export const ProfileManager: React.FC<ProfileManagerProps> = ({ profiles, onAdd,
                                 ))}
 
                                 <div className="flex gap-2">
-                                    <button
+                                    <Button
                                         onClick={() => {
                                             if (editingRoleId) {
                                                 const defaultName = newRoleNames.en || newRoleNames.ku || 'Role';
@@ -314,13 +317,16 @@ export const ProfileManager: React.FC<ProfileManagerProps> = ({ profiles, onAdd,
                                                 }
                                             }
                                         }}
-                                        className={`p-3 flex-1 text-white rounded-xl hover:opacity-80 font-bold flex items-center justify-center gap-2 mt-2 ${editingRoleId ? 'bg-blue-600' : 'bg-[#c68a53]'}`}
+                                        size="md"
+                                        className={`flex-1 mt-2 ${editingRoleId ? 'bg-blue-600 text-white' : 'bg-[#c68a53] text-white'}`}
                                     >
                                         {editingRoleId ? <><Check size={18} /> Update Role</> : <><Plus size={18} /> Add New Role</>}
-                                    </button>
+                                    </Button>
 
                                     {editingRoleId && (
-                                        <button
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
                                             onClick={() => {
                                                 setNewRoleNames({ ku: '', ar: '', fa: '', en: '' });
                                                 setEditingRoleId(null);
@@ -328,7 +334,7 @@ export const ProfileManager: React.FC<ProfileManagerProps> = ({ profiles, onAdd,
                                             className="p-3 bg-gray-200 text-gray-600 rounded-xl hover:bg-gray-300 font-bold mt-2"
                                         >
                                             <X size={18} />
-                                        </button>
+                                        </Button>
                                     )}
                                 </div>
                             </div>
@@ -338,26 +344,32 @@ export const ProfileManager: React.FC<ProfileManagerProps> = ({ profiles, onAdd,
                                     <div key={role.id} className={`flex items-center justify-between bg-gray-50 p-3 rounded-xl border ${editingRoleId === role.id ? 'border-blue-500 bg-blue-50' : 'border-gray-100'}`}>
                                         <div className="flex items-center gap-2">
                                             <div className="flex flex-col">
-                                                <button
-                                                    disabled={idx === 0}
+                                                <Button
+                                                    variant="icon"
+                                                    size="sm"
                                                     onClick={() => onMoveRole(role.id, 'up')}
+                                                    disabled={idx === 0}
                                                     className="p-1 text-gray-400 hover:text-[#c68a53] disabled:opacity-30 disabled:hover:text-gray-400"
                                                 >
                                                     <ArrowUp size={14} />
-                                                </button>
-                                                <button
-                                                    disabled={idx === roles.length - 1}
+                                                </Button>
+                                                <Button
+                                                    variant="icon"
+                                                    size="sm"
                                                     onClick={() => onMoveRole(role.id, 'down')}
+                                                    disabled={idx === roles.length - 1}
                                                     className="p-1 text-gray-400 hover:text-[#c68a53] disabled:opacity-30 disabled:hover:text-gray-400"
                                                 >
                                                     <ArrowDown size={14} />
-                                                </button>
+                                                </Button>
                                             </div>
                                             <span className="font-bold text-[#231f20]">{role.name}</span>
                                         </div>
 
                                         <div className="flex items-center gap-1">
-                                            <button
+                                            <Button
+                                                variant="icon"
+                                                size="sm"
                                                 onClick={() => {
                                                     setEditingRoleId(role.id);
                                                     setNewRoleNames({
@@ -370,21 +382,23 @@ export const ProfileManager: React.FC<ProfileManagerProps> = ({ profiles, onAdd,
                                                 className="text-blue-400 hover:text-blue-600 p-2"
                                             >
                                                 <Edit2 size={16} />
-                                            </button>
-                                            <button
+                                            </Button>
+                                            <Button
+                                                variant="icon"
+                                                size="sm"
                                                 onClick={() => { if (confirm("Are you sure? Delete role?")) onDeleteRole(role.id) }}
                                                 className="text-red-400 hover:text-red-600 p-2"
                                             >
                                                 <Trash2 size={16} />
-                                            </button>
+                                            </Button>
                                         </div>
                                     </div>
                                 ))}
                             </div>
 
-                            <button onClick={() => setRoleModalOpen(false)} className="w-full mt-6 py-3 bg-gray-100 text-gray-500 rounded-xl font-bold hover:bg-gray-200">
+                            <Button variant="ghost" size="md" onClick={() => setRoleModalOpen(false)} className="w-full mt-6">
                                 Close
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 )}
@@ -413,9 +427,9 @@ export const ProfileManager: React.FC<ProfileManagerProps> = ({ profiles, onAdd,
                 </div>
             </div>
 
-            <button onClick={handleCreate} className="w-full py-4 bg-[#231f20] text-[#c68a53] rounded-[22px] font-black flex items-center justify-center gap-2 shadow-lg hover:translate-y-[-2px] transition-all">
+            <Button variant="primary" size="lg" onClick={handleCreate} className="w-full flex items-center justify-center gap-2">
                 <Plus /> Add New Profile
-            </button>
+            </Button>
 
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                 {profiles.length === 0 && (
@@ -436,18 +450,20 @@ export const ProfileManager: React.FC<ProfileManagerProps> = ({ profiles, onAdd,
                         </div>
 
                         <div className="flex gap-2 w-full mt-2">
-                            <button
+                            <Button
                                 onClick={() => onUpdate(profile.id, { isActive: !profile.isActive })}
+                                variant="ghost"
+                                size="md"
                                 className={`flex-1 py-2 rounded-xl text-xs font-bold ${profile.isActive ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-500'}`}
                             >
                                 {profile.isActive ? 'Active' : 'Inactive'}
-                            </button>
-                            <button onClick={() => handleEdit(profile)} className="p-2 bg-gray-100 hover:bg-[#c68a53] hover:text-white rounded-xl transition-colors">
+                            </Button>
+                            <Button onClick={() => handleEdit(profile)} variant="icon" size="sm" className="p-2 bg-gray-100 hover:bg-[#c68a53] hover:text-white rounded-xl transition-colors">
                                 <Edit2 size={18} />
-                            </button>
-                            <button onClick={() => { if (confirm(t.deleteConfirm)) onDelete(profile.id) }} className="p-2 bg-red-50 text-red-500 hover:bg-red-500 hover:text-white rounded-xl transition-colors">
+                            </Button>
+                            <Button onClick={() => { if (confirm(t.deleteConfirm)) onDelete(profile.id) }} variant="icon" size="sm" className="p-2 bg-red-50 text-red-500 hover:bg-red-500 hover:text-white rounded-xl transition-colors">
                                 <Trash2 size={18} />
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 ))}

@@ -1,5 +1,6 @@
 import React from 'react';
 import { LayoutDashboard, PlusCircle, List, Layers, Settings, LogOut, Menu, Image, User } from 'lucide-react';
+import Button from '../ui/Button';
 
 export type AdminView =
     | 'admin_home'
@@ -16,7 +17,7 @@ import { TranslationStrings } from '../../types';
 
 interface AdminLayoutProps {
     currentView: AdminView;
-    onChangeView: (view: AdminView) => void;
+    onChangeView: (_view: AdminView) => void;
     onLogout: () => void;
     children: React.ReactNode;
     t: TranslationStrings;
@@ -28,7 +29,9 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ currentView, onChangeView, on
     const NavItem = ({ view, icon: Icon, label }: { view: AdminView; icon: any; label: string }) => {
         const isActive = currentView === view;
         return (
-            <button
+            <Button
+                variant="ghost"
+                size="md"
                 onClick={() => {
                     onChangeView(view);
                     setIsMobileMenuOpen(false);
@@ -40,7 +43,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ currentView, onChangeView, on
             >
                 <Icon size={20} />
                 <span className="text-base">{label}</span>
-            </button>
+            </Button>
         );
     };
 
@@ -83,13 +86,15 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ currentView, onChangeView, on
 
                     {/* Logout */}
                     <div className="pt-6 border-t border-gray-100">
-                        <button
+                        <Button
                             onClick={onLogout}
+                            variant="ghost"
+                            size="md"
                             className="w-full flex items-center gap-3 px-4 py-3 text-red-500 hover:bg-red-50 rounded-xl transition-all font-bold"
                         >
                             <LogOut size={20} />
                             <span>{t?.logoutButton || "Logout"}</span>
-                        </button>
+                        </Button> 
                     </div>
                 </div>
             </aside>
@@ -98,9 +103,9 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ currentView, onChangeView, on
             <div className="flex-1 flex flex-col min-h-screen overflow-hidden">
                 {/* Mobile Header */}
                 <header className="lg:hidden bg-white border-b p-4 flex justify-between items-center sticky top-0 z-30">
-                    <button onClick={() => setIsMobileMenuOpen(true)} className="p-2 text-gray-600">
+                    <Button variant="icon" size="sm" onClick={() => setIsMobileMenuOpen(true)} className="p-2 text-gray-600">
                         <Menu size={24} />
-                    </button>
+                    </Button>
                     <span className="font-bold text-gray-800">Admin Panel</span>
                 </header>
 

@@ -1,8 +1,8 @@
-
 export type Language = 'ku' | 'ar' | 'fa' | 'en';
 export type SectType = 'sweets' | 'main';
 
 export interface TranslationStrings {
+  [x: string]: string | { [key: string]: string };
   restaurantName: string;
   address: string;
   phone: string;

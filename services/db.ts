@@ -8,7 +8,7 @@ export interface StoredImage {
 }
 
 import { db } from '../firebase';
-import { collection, addDoc, getDocs, deleteDoc, doc, query, orderBy } from 'firebase/firestore';
+import { collection, addDoc, getDocs, deleteDoc, doc, query, orderBy, updateDoc, getDoc } from 'firebase/firestore';
 
 export interface StoredImage {
     id: string;
@@ -60,6 +60,40 @@ class DBService {
     async deleteImage(id: string): Promise<void> {
         await deleteDoc(doc(db, this.collectionName, id));
     }
+
+    async updateImage(id: string, file: File): Promise<StoredImage> {
+        // Read file to base64 and update existing doc
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = async () => {
+                const base64 = reader.result as string;
+                const update = {
+                    data: base64,
+                    name: file.name,
+                    type: file.type,
+                    updatedAt: Date.now()
+                };
+
+                try {
+                    await updateDoc(doc(db, this.collectionName, id), update);
+                    // Fetch the updated document to return a complete StoredImage (including createdAt)
+                    const snap = await getDoc(doc(db, this.collectionName, id));
+                    if (!snap.exists()) return reject(new Error('Updated image not found'));
+                    const data = snap.data() as any;
+                    resolve({ id, ...data } as StoredImage);
+                } catch (error) {
+                    reject(error);
+                }
+            };
+            reader.onerror = () => reject(reader.error);
+            reader.readAsDataURL(file);
+        });
+    }
 }
 
 export const dbService = new DBService();
+
+// Backwards-compatible named exports for tests and direct imports
+export const getAllImages = dbService.getAllImages.bind(dbService);
+export const saveImage = dbService.saveImage.bind(dbService);
+export const updateImage = dbService.updateImage.bind(dbService);
