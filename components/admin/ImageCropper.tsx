@@ -2,8 +2,6 @@ import React, { useState, useCallback } from 'react';
 import Cropper from 'react-easy-crop';
 import { X, Check, ZoomIn, ZoomOut, RotateCw } from 'lucide-react';
 import getCroppedImg from '../../utils/canvasUtils';
-import Button from '../ui/Button';
-
 
 interface ImageCropperProps {
     imageSrc: string;
@@ -49,9 +47,9 @@ const ImageCropper: React.FC<ImageCropperProps> = ({ imageSrc, onCropComplete, o
                 {/* Header */}
                 <div className="bg-gray-50 border-b border-gray-100 p-4 flex justify-between items-center z-10">
                     <h3 className="font-black text-[#231f20] text-lg">Edit Image</h3>
-                    <Button variant="ghost" size="sm" onClick={onCancel} className="p-2 rounded-full">
+                    <button onClick={onCancel} className="p-2 hover:bg-gray-200 rounded-full transition-colors">
                         <X size={20} />
-                    </Button>
+                    </button>
                 </div>
 
                 {/* Cropper Container */}
@@ -92,24 +90,28 @@ const ImageCropper: React.FC<ImageCropperProps> = ({ imageSrc, onCropComplete, o
                     </div>
 
                     <div className="flex justify-between items-center">
-                        <Button
+                        <button
                             onClick={() => setRotation(r => r + 90)}
-                            variant="ghost"
-                            size="md"
                             className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-100 font-bold hover:bg-gray-200 text-gray-600 transition-colors"
                         >
                             <RotateCw size={18} />
                             Rotate
-                        </Button>
+                        </button>
 
                         <div className="flex gap-3">
-                            <Button variant="ghost" size="md" onClick={onCancel} className="px-6 py-3">
+                            <button
+                                onClick={onCancel}
+                                className="px-6 py-3 rounded-xl font-bold text-gray-500 hover:bg-gray-50 transition-colors"
+                            >
                                 Cancel
-                            </Button>
-                            <Button variant="primary" size="md" onClick={showCroppedImage} className="px-8 py-3 flex items-center gap-2">
+                            </button>
+                            <button
+                                onClick={showCroppedImage}
+                                className="px-8 py-3 rounded-xl bg-[#231f20] text-[#c68a53] font-black shadow-lg hover:shadow-xl active:scale-95 transition-all flex items-center gap-2"
+                            >
                                 <Check size={20} />
                                 Save Crop
-                            </Button>
+                            </button>
                         </div>
                     </div>
                 </div>

@@ -9,7 +9,7 @@ Quick setup & troubleshooting
 
 3) Run dev server
    - `npm run dev`
-   - Open http://localhost:5173 in Chrome or run `start chrome http://localhost:5173`
+   - Open http://localhost:3000 in Chrome or run `start chrome http://localhost:3000`
 
 Notes
 

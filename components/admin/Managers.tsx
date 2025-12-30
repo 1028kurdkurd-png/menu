@@ -1,9 +1,7 @@
 import React, { useState, useRef } from 'react';
-import { Plus, Trash2, Download, Upload, Database, RefreshCw, ChevronUp, ChevronDown } from 'lucide-react';
+import { Plus, Trash2, Download, Upload, Database, RefreshCw } from 'lucide-react';
 import MediaLibrary from './MediaLibrary';
 import { MenuItem, Category, Section, TranslationStrings, Profile } from '../../types';
-import Button from '../ui/Button';
-
 import { menuService } from '../../services/menuService';
 
 interface CategoryManagerProps {
@@ -63,13 +61,13 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ categories, se
     return (
         <div className="space-y-6 animate-in slide-in-from-right duration-500">
             {onBack && (
-                <Button variant="ghost" size="sm" onClick={onBack} className="text-gray-500 hover:text-[#c68a53] flex items-center gap-2 font-bold mb-4">
+                <button onClick={onBack} className="text-gray-500 hover:text-[#c68a53] flex items-center gap-2 font-bold mb-4">
                     <span className="text-2xl">←</span> {t.back}
-                </Button>
+                </button>
             )}
-            <Button variant="primary" size="lg" onClick={handleAddNew} className="w-full flex items-center justify-center gap-2 shadow-lg">
+            <button onClick={handleAddNew} className="w-full py-4 btn-primary font-black flex items-center justify-center gap-2 shadow-lg hover:translate-y-[-2px] transition-all">
                 <Plus /> {t.addItem}
-            </Button>
+            </button>
 
             <div className="grid grid-cols-1 gap-4">
                 {categories.map((cat, idx) => {
@@ -79,32 +77,26 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ categories, se
                             <div className="flex flex-col md:flex-row gap-6 items-start">
                                 <div className="relative w-full md:w-32 h-32 bg-gray-50 rounded-2xl overflow-hidden group shrink-0">
                                     {cat.image ? <img src={cat.image} className={`w-full h-full object-cover ${!cat.isActive && 'grayscale'}`} /> : <div className="w-full h-full flex items-center justify-center text-xs text-gray-400">{t.noImages}</div>}
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
+                                    <button
                                         onClick={() => setMediaModalId(cat.id)}
-                                        className="absolute inset-0 bg-black/0 hover:bg-black/20 w-full h-full transition-colors cursor-pointer p-0"
+                                        className="absolute inset-0 bg-black/0 hover:bg-black/20 w-full h-full transition-colors cursor-pointer"
                                     />
                                     {/* Sort Buttons Overlay */}
                                     <div className="absolute top-2 left-2 flex flex-col gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                        <Button
+                                        <button
                                             onClick={(e) => { e.stopPropagation(); handleMoveCategory(idx, 'up'); }}
                                             disabled={idx === 0}
-                                            variant="icon"
-                                            size="sm"
                                             className="w-6 h-6 bg-white/30 backdrop-blur-md rounded-full text-white flex items-center justify-center hover:bg-[#c68a53] disabled:opacity-20"
                                         >
-                                            <ChevronUp size={12} />
-                                        </Button>
-                                        <Button
+                                            ↑
+                                        </button>
+                                        <button
                                             onClick={(e) => { e.stopPropagation(); handleMoveCategory(idx, 'down'); }}
                                             disabled={idx === categories.length - 1}
-                                            variant="icon"
-                                            size="sm"
                                             className="w-6 h-6 bg-white/30 backdrop-blur-md rounded-full text-white flex items-center justify-center hover:bg-[#c68a53] disabled:opacity-20"
                                         >
-                                            <ChevronDown size={12} />
-                                        </Button>
+                                            ↓
+                                        </button>
                                     </div>
                                     <div className="absolute bottom-0 left-0 right-0 bg-black/50 text-white text-[10px] py-1 text-center font-bold pointer-events-none">{t.changeImage}</div>
                                 </div>
@@ -163,18 +155,17 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ categories, se
                                         </select>
 
                                         {onManageItems && (
-                                            <Button
+                                            <button
                                                 onClick={() => onManageItems(cat.id)}
-                                                size="md"
-                                                className="flex-1 px-4 py-2.5 text-sm font-bold flex items-center justify-center gap-2 shadow-md"
+                                                className="flex-1 btn-primary px-4 py-2.5 text-sm font-bold flex items-center justify-center gap-2 shadow-md"
                                             >
                                                 {t.manageFoods} ({itemCount})
-                                            </Button>
+                                            </button>
                                         )}
 
-                                        <Button onClick={() => { if (confirm(t.deleteConfirm)) onDelete(cat.id) }} variant="icon" size="md" className="w-10 h-10 flex items-center justify-center bg-red-50 text-red-500 rounded-xl hover:bg-red-500 hover:text-white transition-colors">
+                                        <button onClick={() => { if (confirm(t.deleteConfirm)) onDelete(cat.id) }} className="w-10 h-10 flex items-center justify-center bg-red-50 text-red-500 rounded-xl hover:bg-red-500 hover:text-white transition-colors">
                                             <Trash2 size={16} />
-                                        </Button>
+                                        </button>
                                     </div>
                                 </div>
                             </div>
@@ -364,10 +355,8 @@ export const SettingsManager: React.FC<SettingsManagerProps> = ({ settings, onUp
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
                     {/* Export Card */}
-                    <Button
+                    <button
                         onClick={handleExport}
-                        variant="ghost"
-                        size="md"
                         className="bg-white/5 hover:bg-white/10 border border-white/10 p-6 rounded-2xl flex flex-col items-start gap-4 transition-all group text-left"
                     >
                         <div className="w-12 h-12 rounded-xl bg-green-500/20 text-green-400 flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -386,7 +375,7 @@ export const SettingsManager: React.FC<SettingsManagerProps> = ({ settings, onUp
                             <span>•</span>
                             <span>{roles.length} Roles</span>
                         </div>
-                    </Button>
+                    </button>
 
                     {/* Import Card */}
                     <div className="bg-white/5 hover:bg-white/10 border border-white/10 p-6 rounded-2xl flex flex-col items-start gap-4 transition-all group relative">

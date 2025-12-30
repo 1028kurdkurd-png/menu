@@ -1,6 +1,5 @@
 import React from 'react';
-import { LayoutDashboard, PlusCircle, List, Layers, Settings, LogOut, Menu, Image, User } from 'lucide-react';
-import Button from '../ui/Button';
+import { LayoutDashboard, PlusCircle, List, Layers, Settings, LogOut, Menu, Image, User, ShoppingBag } from 'lucide-react';
 
 export type AdminView =
     | 'admin_home'
@@ -11,7 +10,8 @@ export type AdminView =
     | 'admin_upload'        // Add Item Wizard
     | 'admin_settings'
     | 'admin_media'         // Media Library
-    | 'admin_profiles';     // Manage Profiles
+    | 'admin_profiles'      // Manage Profiles
+    | 'admin_orders';       // Orders management (admin only)
 
 import { TranslationStrings } from '../../types';
 
@@ -29,9 +29,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ currentView, onChangeView, on
     const NavItem = ({ view, icon: Icon, label }: { view: AdminView; icon: any; label: string }) => {
         const isActive = currentView === view;
         return (
-            <Button
-                variant="ghost"
-                size="md"
+            <button
                 onClick={() => {
                     onChangeView(view);
                     setIsMobileMenuOpen(false);
@@ -43,7 +41,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ currentView, onChangeView, on
             >
                 <Icon size={20} />
                 <span className="text-base">{label}</span>
-            </Button>
+            </button>
         );
     };
 
@@ -80,21 +78,20 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ currentView, onChangeView, on
                         <NavItem view="admin_upload" icon={PlusCircle} label={t?.addProduct || "Add Product"} />
                         <NavItem view="admin_settings" icon={Settings} label={t?.settingsNavbar || "Settings"} />
                         <NavItem view="admin_profiles" icon={User} label="Profiles" />
+                        <NavItem view="admin_orders" icon={ShoppingBag} label={t?.orders || 'Orders'} />
                         <div className="border-t border-gray-100 my-2"></div>
                         <NavItem view="admin_media" icon={Image} label={t?.mediaLibrary || "Media Library"} />
                     </nav>
 
                     {/* Logout */}
                     <div className="pt-6 border-t border-gray-100">
-                        <Button
+                        <button
                             onClick={onLogout}
-                            variant="ghost"
-                            size="md"
                             className="w-full flex items-center gap-3 px-4 py-3 text-red-500 hover:bg-red-50 rounded-xl transition-all font-bold"
                         >
                             <LogOut size={20} />
                             <span>{t?.logoutButton || "Logout"}</span>
-                        </Button> 
+                        </button>
                     </div>
                 </div>
             </aside>
@@ -103,9 +100,9 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ currentView, onChangeView, on
             <div className="flex-1 flex flex-col min-h-screen overflow-hidden">
                 {/* Mobile Header */}
                 <header className="lg:hidden bg-white border-b p-4 flex justify-between items-center sticky top-0 z-30">
-                    <Button variant="icon" size="sm" onClick={() => setIsMobileMenuOpen(true)} className="p-2 text-gray-600">
+                    <button onClick={() => setIsMobileMenuOpen(true)} className="p-2 text-gray-600">
                         <Menu size={24} />
-                    </Button>
+                    </button>
                     <span className="font-bold text-gray-800">Admin Panel</span>
                 </header>
 

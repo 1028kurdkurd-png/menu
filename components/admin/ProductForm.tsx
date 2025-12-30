@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
 import { Camera, Save, X, Globe, AlignLeft, DollarSign } from 'lucide-react';
 import MediaLibrary from './MediaLibrary';
-import Button from '../ui/Button';
 import { MenuItem, Category, Language } from '../../types';
 import ImageCropper from './ImageCropper.tsx';
-
 
 interface ProductFormProps {
     initialData?: Partial<MenuItem>;
@@ -69,10 +67,11 @@ const ProductForm: React.FC<ProductFormProps> = ({ initialData, categories, onSu
             {/* Header */}
             <div className="bg-gray-50 border-b border-gray-100 p-6 flex justify-between items-center">
                 <h2 className="text-xl font-black text-[#231f20]">زیادکردن / دەستکاریکردنی خواردن</h2>
-                    <Button variant="ghost" size="sm" onClick={onCancel} className="p-2 rounded-full">
-                        <X size={24} />
-                    </Button>
+                <button type="button" onClick={onCancel} className="p-2 hover:bg-red-50 text-gray-400 hover:text-red-500 rounded-xl transition-colors">
+                    <X size={24} />
+                </button>
             </div>
+
             <div className="p-5 md:p-8 grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
                 {/* Left Column: Image & Price */}
                 <div className="space-y-6">
@@ -87,12 +86,10 @@ const ProductForm: React.FC<ProductFormProps> = ({ initialData, categories, onSu
                                     <span className="text-xs font-bold">هەڵبژاردن لە فۆڵدەر</span>
                                 </div>
                             )}
-                            <Button
+                            <button
                                 type="button"
                                 onClick={() => setShowMediaLibrary(true)}
-                                variant="ghost"
-                                size="sm"
-                                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer p-0"
+                                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                             />
                         </div>
                     </div>
@@ -161,11 +158,9 @@ const ProductForm: React.FC<ProductFormProps> = ({ initialData, categories, onSu
                     {/* Language Tabs */}
                     <div className="flex bg-gray-50 p-1.5 rounded-xl">
                         {languages.map(lang => (
-                            <Button
+                            <button
                                 key={lang.code}
                                 type="button"
-                                variant="ghost"
-                                size="sm"
                                 onClick={() => setActiveLang(lang.code)}
                                 className={`flex-1 py-2.5 rounded-lg text-sm font-bold transition-all ${activeLang === lang.code
                                     ? 'bg-white text-[#c68a53] shadow-sm'
@@ -173,7 +168,7 @@ const ProductForm: React.FC<ProductFormProps> = ({ initialData, categories, onSu
                                     }`}
                             >
                                 {lang.label}
-                            </Button>
+                            </button>
                         ))}
                     </div>
 
@@ -236,10 +231,10 @@ const ProductForm: React.FC<ProductFormProps> = ({ initialData, categories, onSu
 
             {/* Footer Actions */}
             <div className="bg-gray-50 border-t border-gray-100 p-6 flex gap-4">
-                <Button type="submit" variant="primary" size="lg" className="flex-1 flex items-center justify-center gap-3">
+                <button type="submit" className="flex-1 btn-primary py-4 rounded-2xl font-black text-lg shadow-lg hover:shadow-xl hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-3">
                     <Save size={20} />
                     پاشکەوتکردن
-                </Button>
+                </button>
             </div>
         </form>
     );

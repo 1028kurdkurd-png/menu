@@ -1,8 +1,8 @@
+
 export type Language = 'ku' | 'ar' | 'fa' | 'en';
 export type SectType = 'sweets' | 'main';
 
 export interface TranslationStrings {
-  [x: string]: string | { [key: string]: string };
   restaurantName: string;
   address: string;
   phone: string;
@@ -93,6 +93,7 @@ export interface TranslationStrings {
   offline: string;
   emptyBasket: string;
   slogan: string;
+  orderPlaced: string; // 'Order placed' message
 
   // Missing Keys from Constants
   manageMenu: string;
@@ -103,6 +104,16 @@ export interface TranslationStrings {
   active: string;
   hidden: string;
   manageFoods: string;
+
+  // New/optional UI Labels
+  team: string;
+  teamIntro: string;
+  totalPriceLabel: string;
+  placeOrder: string;
+  myOrders: string;
+  orderHistory: string;
+  orders?: string; // Admin label for Orders
+
 
   // Specific Labels
   premiumKeto: string;
@@ -152,6 +163,47 @@ export interface CartItem {
   id: number;
   quantity: number;
 }
+
+export interface Order {
+  id?: string;
+  items: CartItem[];
+  total: number;
+  deviceId: string;
+  status?: 'new' | 'processing' | 'completed' | 'cancelled';
+  createdAt?: number;
+  customerNote?: string;
+}
+
+// Export / Backup package
+export interface ExportPackage {
+  meta: {
+    version: string;
+    createdAt: number;
+    checksum?: string;
+    fileName?: string;
+  };
+  items: MenuItem[];
+  categories: Category[];
+  sections: Section[];
+  profiles: Profile[];
+  roles: Role[];
+}
+
+export interface BackupRecord {
+  id?: string;
+  meta: {
+    version: string;
+    createdAt: number;
+    checksum?: string;
+    fileName?: string;
+  };
+  performedBy?: string; // admin identifier
+  notes?: string;
+  fileUrl?: string; // Storage download URL for the payload
+  storagePath?: string; // Storage path inside the bucket
+  payload?: ExportPackage; // Optional embedded payload for quick preview
+  sizeBytes?: number;
+} 
 
 export interface Role {
   id: string;

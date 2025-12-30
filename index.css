@@ -4,12 +4,9 @@
 
 /* Minimal site stylesheet to avoid build warning and provide basic defaults */
 :root {
-    --primary: #231f20; /* charcoal (brand) */
-    --accent: #c68a53;  /* warm gold */
-    --light: #f6f4f2; /* surface */
-    --muted: #f3efe9;
-    --success: #76a35a;
-    --text-on-primary: #ffffff;
+    --primary: #1f2730; /* softer dark */
+    --accent: #b07a4a;  /* warm gold */
+    --light: #faf8f5
 }
 
 html,

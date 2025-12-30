@@ -1,11 +1,12 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
-import { Search, MapPin, Phone, ArrowLeft, Plus, Minus, ShoppingBag, ChevronDown, WifiOff, Leaf, User, Mail, Facebook, Instagram, Video, MessageCircle, X } from 'lucide-react';
-import { Language, CartItem, MenuItem, Category, Section, Profile, Role } from './types';
+import { Search, MapPin, Phone, ArrowLeft, Plus, Minus, ShoppingBag, ChevronDown, WifiOff, Leaf, User, Mail, Facebook, Instagram, Video, MessageCircle } from 'lucide-react';
+import { Language, CartItem, MenuItem, Category, Section, Profile, Role, Order } from './types';
 import { TRANSLATIONS } from './constants';
 
 // Admin Components
 import AdminLayout from './components/admin/AdminLayout';
 import AdminDashboard from './components/admin/AdminDashboard';
+import AdminOrders from './components/admin/AdminOrders';
 import ItemWizard from './components/admin/ItemWizard';
 import ItemsList from './components/admin/ItemsList';
 import AdminSections from './components/admin/AdminSections';
@@ -13,13 +14,12 @@ import { CategoryManager, SettingsManager } from './components/admin/Managers';
 import { ProfileManager } from './components/admin/ProfileManager';
 import MediaLibrary from './components/admin/MediaLibrary';
 import { AdminView } from './components/admin/AdminLayout';
-import Button from './components/ui/Button';
 
 import { menuService } from './services/menuService';
 
 const App: React.FC = () => {
   // --- CORE STATE ---
-  const [lang, setLang] = useState<Language>('ku');
+  const [lang, setLang] = useState<Language>(() => (localStorage.getItem('mazin_lang') as Language) || 'ku');
   const [activeSectionId, setActiveSectionId] = useState<string | null>(null);
   const [view, setView] = useState<'home' | 'items' | 'cart' | 'admin_login' | 'admin_dashboard' | 'profiles' | 'profile_details'>('home');
   const [selectedProfile, setSelectedProfile] = useState<Profile | null>(null);
@@ -30,16 +30,79 @@ const App: React.FC = () => {
   const [adminSelectedCategoryId, setAdminSelectedCategoryId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [isLogoZoomed, setIsLogoZoomed] = useState(false);
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const [cart, setCart] = useState<CartItem[]>(() => {
+    try {
+      const raw = localStorage.getItem('mazin_cart');
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  });
+
+  const [deviceId] = useState<string>(() => {
+    try {
+      let id = localStorage.getItem('mazin_device_id');
+      if (!id) {
+        id = (crypto as any).randomUUID ? (crypto as any).randomUUID() : `dev-${Date.now()}-${Math.random().toString(36).slice(2,9)}`;
+        localStorage.setItem('mazin_device_id', id);
+      }
+      return id;
+    } catch (e) {
+      return `dev-${Date.now()}`;
+    }
+  });
+
+  const [showOrders, setShowOrders] = useState(false);
+  const [userOrders, setUserOrders] = useState<Order[]>([]);
   const [password, setPassword] = useState('');
   const [, setIsAdmin] = useState(false);
+
+  // Recovery / Auto-fix state
+  const [recoveryState, setRecoveryState] = useState<{ status: 'idle' | 'trying' | 'success' | 'failed'; attempts: number; message?: string }>({ status: 'idle', attempts: 0 });
   const [isOffline, setIsOffline] = useState(!navigator.onLine);
+  const [pendingOutbox, setPendingOutbox] = useState<number>(0);
 
   useEffect(() => {
-    const handleOnline = () => setIsOffline(false);
+    const handleOnline = async () => {
+      setIsOffline(false);
+      // Try to flush outbox when we come online
+      try {
+        const { processOutbox, outboxCount } = await import('./src/utils/offlineOutbox' as any);
+        const handlers: Record<string, any> = {
+          backupFile: async ({ payload, meta }: any) => {
+            try {
+              const res: any = await menuService.saveBackupFile(payload);
+              if (res && (res as any).queued) return false; // still queued
+              await menuService.saveBackupRecord({ meta, performedBy: 'auto-sync', fileUrl: res.url, storagePath: res.path, sizeBytes: res.sizeBytes });
+              return true;
+            } catch (err) {
+              console.warn('Outbox backup sync failed', err);
+              return false;
+            }
+          }
+        };
+
+        await processOutbox(handlers);
+        const count = await outboxCount();
+        setPendingOutbox(count);
+      } catch (e) {
+        console.warn('Failed to process outbox', e);
+      }
+    };
     const handleOffline = () => setIsOffline(true);
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
+
+    // Also check pending outbox on mount
+    (async () => {
+      try {
+        const { outboxCount } = await import('./src/utils/offlineOutbox' as any);
+        setPendingOutbox(await outboxCount());
+      } catch (e) {
+        console.warn('Failed to read outbox count on startup', e);
+      }
+    })();
+
     return () => {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
@@ -84,6 +147,7 @@ const App: React.FC = () => {
       unsubItems();
       unsubCats();
       unsubSecs();
+      unsubSecs();
       unsubProfiles();
       unsubRoles();
     };
@@ -95,11 +159,8 @@ const App: React.FC = () => {
   // Better approach: Use a separate effect.
 
   useEffect(() => {
-    if (sections.length > 0) {
-      const exists = sections.find(s => s.id === activeSectionId);
-      if (!exists) {
-        setActiveSectionId(sections[0].id);
-      }
+    if (!activeSectionId && sections.length > 0) {
+      setActiveSectionId(sections[0].id);
     }
   }, [sections, activeSectionId]);
 
@@ -108,6 +169,102 @@ const App: React.FC = () => {
 
   // --- EFFECT: PERSISTENCE (SETTINGS ONLY) ---
   useEffect(() => { localStorage.setItem('mazin_app_settings', JSON.stringify(appSettings)); }, [appSettings]);
+
+  // Persist cart locally so user changes survive refresh
+  useEffect(() => {
+    try { localStorage.setItem('mazin_cart', JSON.stringify(cart)); } catch (e) { /* ignore */ }
+  }, [cart]);
+
+  // Persist language selection
+  useEffect(() => {
+    try { localStorage.setItem('mazin_lang', lang); } catch (e) { /* ignore */ }
+  }, [lang]);
+
+  // Auto-load user's orders when opening the cart
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      try {
+        if (view === 'cart') {
+          const my = await menuService.fetchOrdersByDevice(deviceId);
+          if (!cancelled) {
+            setUserOrders(my as any);
+            setShowOrders(true);
+          }
+        }
+      } catch (e) {
+        console.error('Failed to fetch orders by device', e);
+      }
+    };
+    load();
+    return () => { cancelled = true; };
+  }, [view, deviceId]);
+
+  // Global runtime error handler + auto-recovery attempts
+  const recoverFromError = useCallback(async (err: any) => {
+    console.warn('Attempting automatic recovery from error:', err);
+    setRecoveryState({ status: 'trying', attempts: 0, message: String(err?.message || err) });
+    let attempts = 0;
+    const maxAttempts = 3;
+
+    while (attempts < maxAttempts) {
+      attempts += 1;
+      setRecoveryState({ status: 'trying', attempts, message: `Attempt ${attempts}` });
+      try {
+        // Try to re-fetch core collections and re-populate state
+        const [items, cats, secs, profs, roles] = await Promise.all([
+          menuService.fetchItems(),
+          menuService.fetchCategories(),
+          menuService.fetchSections(),
+          menuService.fetchProfiles(),
+          menuService.fetchRoles()
+        ]);
+        setMenuItems(items);
+        setCategories(cats);
+        setSections(secs);
+        setProfiles(profs);
+        setRoles(roles);
+
+        setRecoveryState({ status: 'success', attempts, message: 'Recovered' });
+        console.info('Recovery successful');
+        // brief visibility of success, then reset
+        setTimeout(() => setRecoveryState({ status: 'idle', attempts: 0 }), 1500);
+        return;
+      } catch (e) {
+        console.warn('Recovery attempt failed', attempts, e);
+        // Exponential backoff before retrying
+        await new Promise(r => setTimeout(r, 1000 * attempts));
+      }
+    }
+
+    // final fallback: reload page to get fresh state
+    setRecoveryState({ status: 'failed', attempts, message: 'Reloading' });
+    setTimeout(() => window.location.reload(), 2000);
+  }, []);
+
+  useEffect(() => {
+    const onError = (ev: ErrorEvent) => {
+      try {
+        recoverFromError(ev.error || ev.message || 'Unknown error');
+      } catch (e) {
+        console.error('Recovery handler failed', e);
+      }
+    };
+    const onRejection = (ev: PromiseRejectionEvent) => {
+      try {
+        recoverFromError(ev.reason || 'Unhandled rejection');
+      } catch (e) {
+        console.error('Recovery handler failed', e);
+      }
+    };
+
+    window.addEventListener('error', onError);
+    window.addEventListener('unhandledrejection', onRejection as any);
+    return () => {
+      window.removeEventListener('error', onError);
+      window.removeEventListener('unhandledrejection', onRejection as any);
+    };
+  }, [recoverFromError]);
 
   // --- EFFECT: URL CHECK (ADMIN) ---
   useEffect(() => {
@@ -294,7 +451,48 @@ const App: React.FC = () => {
     });
   }, []);
 
-  const cartTotal = useMemo(() => cart.reduce((acc, curr) => acc + (menuItems.find(i => i.id === curr.id)?.price || 0) * curr.quantity, 0), [cart, menuItems]);
+  const placeOrder = useCallback(async (note?: string) => {
+    if (cart.length === 0) {
+      alert(t.emptyBasket);
+      return;
+    }
+    const total = cart.reduce((acc, curr) => acc + (menuItems.find(i => i.id === curr.id)?.price || 0) * curr.quantity, 0);
+    try {
+      await menuService.placeOrder({ items: cart, total, deviceId, status: 'new', createdAt: Date.now(), customerNote: note || '' });
+      setCart([]);
+      alert(t.orderPlaced || 'Order placed successfully');
+      setView('home');
+    } catch (e) {
+      console.error(e);
+      alert('Order failed.');
+    }
+  }, [cart, deviceId, menuItems, t]);
+
+  // Manual sync trigger
+  const manualSync = async () => {
+    try {
+      const { processOutbox, outboxCount } = await import('./src/utils/offlineOutbox' as any);
+      const handlers: Record<string, any> = {
+        backupFile: async ({ payload, meta }: any) => {
+          try {
+            const res: any = await menuService.saveBackupFile(payload);
+            if (res && (res as any).queued) return false;
+            await menuService.saveBackupRecord({ meta, performedBy: 'manual-sync', fileUrl: res.url, storagePath: res.path, sizeBytes: res.sizeBytes });
+            return true;
+          } catch (err) {
+            console.warn('Outbox backup sync failed', err);
+            return false;
+          }
+        }
+      };
+      await processOutbox(handlers);
+      setPendingOutbox(await outboxCount());
+      alert('Sync attempt complete');
+    } catch (e) {
+      console.error('Manual sync failed', e);
+      alert('Manual sync failed: ' + String(e));
+    }
+  };
 
   // --- RENDER: ADMIN DASHBOARD ---
   if (view === 'admin_dashboard') {
@@ -385,6 +583,10 @@ const App: React.FC = () => {
           <MediaLibrary className="h-full" />
         )}
 
+        {adminView === 'admin_orders' && (
+          <AdminOrders menuItems={menuItems} />
+        )}
+
         {adminView === 'admin_profiles' && (
           <ProfileManager
             profiles={profiles}
@@ -415,16 +617,22 @@ const App: React.FC = () => {
         <h2 className="text-3xl font-black text-[#231f20] mb-8">{t.adminLogin}</h2>
         <div className="bg-white p-8 rounded-[40px] shadow-2xl border border-gray-50 flex flex-col gap-6 w-full max-w-md">
           <input type="password" placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} className="w-full bg-gray-50 p-5 rounded-2xl text-center font-bold text-xl outline-none focus:ring-2 ring-[#c68a53]/20" />
-          <Button onClick={handleAdminLogin} size="lg" className="w-full bg-[#2c2416] text-[#b8956a] py-5 rounded-2xl font-black text-lg shadow-xl">{t.loginButton}</Button>
+          <button onClick={handleAdminLogin} className="w-full bg-[#2c2416] text-[#b8956a] py-5 rounded-2xl font-black text-lg shadow-xl active:scale-95 transition-transform">{t.loginButton}</button>
         </div>
-        <Button variant="ghost" size="sm" onClick={() => setView('home')} className="mt-8 text-gray-400 font-bold hover:text-[#c68a53]">{t.backToHome}</Button>
+        <button onClick={() => setView('home')} className="mt-8 text-gray-400 font-bold hover:text-[#c68a53]">{t.backToHome}</button>
       </div>
     );
   }
 
   // --- RENDER: CUSTOMER APP ---
   return (
-    <div className={`min-h-screen flex flex-col w-full max-w-[360px] sm:max-w-[480px] md:max-w-[640px] lg:max-w-[800px] xl:max-w-[900px] mx-auto bg-[#faf8f5] shadow-[0_0_28px_-8px_rgba(0,0,0,0.08)] md:my-6 md:rounded-[18px] overflow-hidden relative ${isRtl ? 'rtl text-right' : 'ltr text-left'}`} dir={isRtl ? 'rtl' : 'ltr'}>
+    <div className={`min-h-screen flex flex-col w-full md:max-w-[580px] lg:max-w-[680px] mx-auto bg-[#faf8f5] shadow-[0_0_28px_-8px_rgba(0,0,0,0.08)] md:my-5 md:rounded-[16px] overflow-hidden relative ${isRtl ? 'rtl text-right' : 'ltr text-left'}`} dir={isRtl ? 'rtl' : 'ltr'}>
+      {pendingOutbox > 0 && (
+        <div className="fixed bottom-4 right-4 bg-yellow-50 border border-yellow-300 p-3 rounded-lg shadow-md z-50 flex items-center gap-3">
+          <div className="text-sm text-yellow-800 font-bold">Pending syncs: {pendingOutbox}</div>
+          <button onClick={manualSync} className="px-3 py-1 bg-white border rounded-md text-sm">Sync now</button>
+        </div>
+      )}
       {isOffline && (
         <div className="bg-orange-600 text-white text-[10px] font-bold py-1.5 px-4 text-center sticky top-0 z-[100] flex items-center justify-center gap-2">
           <WifiOff size={12} /> {t.offline}
@@ -441,9 +649,7 @@ const App: React.FC = () => {
           </div>
 
           {view !== 'home' && (
-            <Button
-              variant="ghost"
-              size="sm"
+            <button
               onClick={() => {
                 if (view === 'cart') {
                   setView(selectedCategoryId ? 'items' : 'home');
@@ -455,20 +661,18 @@ const App: React.FC = () => {
               className="absolute top-8 start-6 bg-white/10 backdrop-blur-md rounded-2xl p-2.5 text-[#c68a53] border border-[#c68a53]/30 active:scale-90 transition-transform"
             >
               <ArrowLeft size={22} className={isRtl ? 'rotate-180' : ''} />
-            </Button>
+            </button>
           )}
 
-          <Button
+          <button
             onClick={handleLogoClick}
-            variant="ghost"
-            size="lg"
-            className={`w-20 h-20 sm:w-24 sm:h-24 md:w-32 md:h-32 lg:w-40 lg:h-40 xl:w-48 xl:h-48 bg-[#231f20] rounded-full shadow-[0_0_70px_rgba(198,138,83,0.55)] flex items-center justify-center overflow-hidden mb-8 translate-y-[-15px] border-[5px] border-[#c68a53] relative z-20 transition-all duration-1000 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${isLogoZoomed ? 'scale-[2.5] rotate-y-180 shadow-[0_0_120px_rgba(198,138,83,0.9)]' : ''}`}
+            className={`w-24 h-24 sm:w-28 sm:h-28 md:w-48 md:h-48 bg-[#231f20] rounded-full shadow-[0_0_60px_rgba(198,138,83,0.55)] flex items-center justify-center overflow-hidden mb-8 translate-y-[-15px] border-[5px] border-[#c68a53] relative z-20 transition-all duration-1000 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${isLogoZoomed ? 'scale-[2.5] rotate-y-180 shadow-[0_0_120px_rgba(198,138,83,0.9)]' : ''}`}
             style={{ perspective: '1000px', transformStyle: 'preserve-3d' }}
           >
             <img src={logoPath} className="w-full h-full object-cover" alt={t.logoAlt} onError={(e) => { e.currentTarget.src = 'data:image/svg+xml;base64,...'; }} />
-          </Button>
+          </button>
 
-          <div className="absolute top-8 end-6 flex items-center gap-3">
+          <div className="absolute top-8 end-6">
             <div className="relative">
               <select value={lang} onChange={(e) => setLang(e.target.value as Language)} className="appearance-none bg-white/10 backdrop-blur-lg border border-[#c68a53]/40 text-[#c68a53] text-[10px] font-black px-5 py-2 rounded-xl outline-none pr-8 rtl:pr-4 rtl:pl-8 cursor-pointer shadow-lg">
                 <option value="en" className="text-black">ENGLISH</option>
@@ -478,13 +682,6 @@ const App: React.FC = () => {
               </select>
               <ChevronDown size={12} className="absolute top-1/2 -translate-y-1/2 end-3 text-[#c68a53] pointer-events-none" />
             </div>
-
-            {cart.length > 0 && (
-              <Button variant="primary" size="sm" onClick={() => setView('cart')} aria-label={t.showOrder} className="flex items-center gap-2 px-2 py-1">
-                <ShoppingBag size={16} />
-                <span className="hidden xs:hidden sm:inline">{cartTotal.toLocaleString()} {t.currency}</span>
-              </Button>
-            )} 
           </div>
         </div>
 
@@ -498,23 +695,21 @@ const App: React.FC = () => {
 
           <div className="flex gap-3 mt-8 bg-gray-50 p-1.5 rounded-[22px] border border-gray-100 overflow-x-auto">
             {sections.map(section => (
-              <Button
+              <button
                 key={section.id}
-                variant="ghost"
-                size="md"
                 onClick={() => { setActiveSectionId(section.id); setView('home'); setSelectedCategoryId(null); }}
-                className={`flex-1 min-w-[90px] py-3 rounded-2xl text-sm font-black transition-all duration-300 flex items-center justify-center gap-2 ${activeSectionId === section.id ? 'bg-[#231f20] text-[#c68a53] shadow-2xl scale-[1.02]' : 'text-gray-400'}`}
+                className={`flex-1 min-w-[90px] py-3 rounded-2xl text-base font-black transition-all duration-300 flex items-center justify-center gap-2 ${activeSectionId === section.id ? 'bg-[#231f20] text-[#c68a53] shadow-2xl scale-[1.02]' : 'text-gray-400'}`}
               >
                 {/* Icons could be mapped if needed, or just text */}
                 {section.translations[lang]}
-              </Button>
+              </button>
             ))}
           </div>
         </div>
       </header>
 
       {/* MAIN CONTENT */}
-      <main className="flex-1 px-4 sm:px-6 md:px-12 pt-6 view-transition">
+      <main className="flex-1 px-4 sm:px-6 md:px-12 pb-40 md:pb-56 pt-6 view-transition">
         {view === 'home' && (
           <>
             <div className="relative mb-6">
@@ -523,17 +718,20 @@ const App: React.FC = () => {
             </div>
 
             {appSettings.showTeamSection !== false && (
-              <Button variant="primary" size="lg" onClick={() => setView('profiles')} className="w-full mb-8 flex items-center justify-center gap-3">
+              <button
+                onClick={() => setView('profiles')}
+                className="w-full mb-8 bg-[#231f20] text-[#c68a53] py-4 rounded-[22px] font-black text-lg shadow-xl flex items-center justify-center gap-3 active:scale-95 transition-transform"
+              >
                 <User size={24} />
-                <span>{t.team}</span>
-              </Button>
+                <span>{t.restaurantName} {t.team}</span>
+              </button>
             )}
 
             <div className="grid grid-cols-1 gap-4 md:gap-6">
               {filteredCategories.map(category => (
-                <Button key={category.id} onClick={() => { setSelectedCategoryId(category.id); setView('items'); }} variant="ghost" size="lg" className="relative h-28 sm:h-36 md:h-44 w-full rounded-[20px] overflow-hidden group shadow-2xl active:scale-95 transition-all hover:translate-y-[-4px] p-0">
-                  <div className="w-full h-full flex items-center justify-center bg-transparent">
-                    <img src={category.image || logoPath} className="max-w-full max-h-full object-contain group-hover:scale-105 duration-1000" loading="lazy" />
+                <button key={category.id} onClick={() => { setSelectedCategoryId(category.id); setView('items'); }} className="relative h-40 sm:h-48 md:h-60 w-full rounded-[30px] overflow-hidden group shadow-2xl active:scale-95 transition-all hover:translate-y-[-4px]">
+                  <div className="w-full h-full">
+                    <img src={category.image || logoPath} className="w-full h-full object-cover group-hover:scale-110 duration-1000" loading="lazy" />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#231f20] via-[#231f20]/20 to-transparent"></div>
                   </div>
                   <div className="absolute inset-0 flex flex-col justify-end p-6">
@@ -542,7 +740,7 @@ const App: React.FC = () => {
                       <h2 className="text-white text-xl sm:text-2xl font-black uppercase tracking-tight">{category.translations[lang]}</h2>
                     </div>
                   </div>
-                </Button>
+                </button>
               ))}
             </div>
           </>
@@ -552,8 +750,9 @@ const App: React.FC = () => {
           <div className="flex flex-col gap-8 animate-in slide-in-from-right duration-500">
             <h2 className="text-3xl font-black text-[#231f20] flex items-center gap-3 mb-2">
               <span className="w-2.5 h-10 bg-[#c68a53] rounded-full"></span>
-              {t.restaurantName} Team
+              {t.restaurantName} {t.team}
             </h2>
+            <p className="text-gray-500 text-sm">{t.teamIntro}</p>
 
             {(roles.length > 0 ? roles : ['staff']).map(roleItem => {
               const roleId = typeof roleItem === 'string' ? roleItem : roleItem.id;
@@ -686,37 +885,34 @@ const App: React.FC = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-6 md:gap-10">
+            <div className="flex flex-col gap-6">
               {filteredItems.map(item => {
                 const qty = cart.find(c => c.id === item.id)?.quantity || 0;
                 return (
-                  <div key={item.id} className="flex flex-col gap-4 group">
-                    <div className="img-container h-24 sm:h-28 md:h-36 w-full mx-auto rounded-[16px] shadow-[0_8px_20px_-3px_rgba(35,31,32,0.12)] border-[3px] border-white overflow-hidden relative cursor-pointer active:scale-95 transition-all duration-300 hover:shadow-[0_12px_30px_-5px_rgba(35,31,32,0.2)]" onClick={() => setPreviewItem(item)}>
-                      <div className="w-full h-full flex items-center justify-center bg-transparent">
-                        <img src={item.image || logoPath} className="max-w-full max-h-full object-contain group-hover:scale-105 duration-500 filter brightness-105 contrast-105" loading="lazy" />
+                  <div key={item.id} className="flex flex-col gap-6 group max-w-[460px] w-full">
+                    <div className="img-container aspect-[4/3] w-full mx-auto rounded-[22px] shadow-[0_14px_30px_-10px_rgba(35,31,32,0.25)] border-[4px] border-white overflow-hidden relative cursor-pointer active:scale-95 transition-all duration-300" onClick={() => setPreviewItem(item)}>
+                      <img src={item.image || logoPath} className="w-full h-full object-cover group-hover:scale-105 duration-700" loading="lazy" />
+                      <div className="absolute bottom-4 end-4 bg-white/95 backdrop-blur-sm px-4 py-3 rounded-[14px] font-black text-[#231f20] shadow-lg text-sm border border-gray-100 flex items-center gap-2">
+                        {item.price.toLocaleString()} <span className="text-[10px] text-[#c68a53] font-bold">{t.currency}</span>
                       </div>
-                      <div className="absolute bottom-2 end-2 bg-white/95 backdrop-blur-sm px-2.5 py-1 rounded-[10px] font-black text-[#231f20] shadow-lg text-xs border border-gray-100 flex items-center gap-1">
-                        {item.price.toLocaleString()} <span className="text-[9px] text-[#c68a53] font-bold">{t.currency}</span>
-                      </div>
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                     </div>
-                    <div className="px-2 flex flex-col gap-2">
-                      <div className="flex justify-between items-start">
+                    <div className="px-3 flex flex-col gap-3">
+                      <div className="flex justify-between items-start mt-2">
                         <div className="flex-1">
-                          <h3 className="text-2xl font-black text-[#231f20] leading-tight mb-1 group-hover:text-[#c68a53] transition-colors">{item.emoji ? <span className="mr-2">{item.emoji}</span> : null}{item.translations[lang]?.name}</h3>
+                          <h3 className="text-2xl sm:text-3xl font-black text-[#231f20] leading-tight mb-3 group-hover:text-[#c68a53] transition-colors">{item.emoji ? <span className="mr-3 text-xl">{item.emoji}</span> : null}{item.translations[lang]?.name}</h3>
                         </div>
-                        <div className="flex items-center gap-2">
+<div className="flex items-center gap-1">
                           {qty > 0 ? (
-                            <div className="flex items-center gap-3 bg-white rounded-3xl p-1 shadow-2xl border border-gray-100">
-                              <Button variant="ghost" size="sm" onClick={() => removeFromCart(item.id)} className="w-8 h-8 rounded-full text-red-500 bg-gray-50 flex items-center justify-center"><Minus size={16} /></Button>
+                            <div className="flex items-center gap-3 bg-white rounded-xl p-1.5 shadow-lg border border-gray-100">
+                              <button onClick={() => removeFromCart(item.id)} className="w-9 h-9 rounded-full bg-gray-50 text-red-500 shadow-sm flex items-center justify-center active:scale-90"><Minus size={16} /></button>
                               <span className="font-black text-base w-5 text-center text-[#231f20]">{qty}</span>
-                              <Button variant="primary" size="sm" onClick={() => addToCart(item.id)} className="w-8 h-8 rounded-full flex items-center justify-center"><Plus size={16} /></Button>
+                              <button onClick={() => addToCart(item.id)} className="w-9 h-9 rounded-full bg-[#231f20] text-[#c68a53] shadow flex items-center justify-center active:scale-90"><Plus size={16} /></button>
                             </div>
                           ) : (
-                            <Button variant="primary" size="md" onClick={() => addToCart(item.id)} className="w-12 h-12 flex items-center justify-center rounded-[20px] shadow-[0_10px_20px_rgba(35,31,32,0.2)]">
-                              <Plus size={24} />
-                            </Button>
-                          )} 
+                            <button onClick={() => addToCart(item.id)} className="w-18 h-18 flex items-center justify-center rounded-[28px] bg-[#231f20] text-[#c68a53] shadow-[0_14px_30px_rgba(35,31,32,0.3)] active:scale-95 transition-all hover:bg-[#c68a53] hover:text-white border-b-4 border-black/30">
+                              <Plus size={45} />
+                            </button>
+                          )}
                         </div>
                       </div>
                       {item.translations[lang]?.description && (
@@ -746,74 +942,114 @@ const App: React.FC = () => {
                   const item = menuItems.find(i => i.id === cartItem.id);
                   if (!item) return null;
                   return (
-                    <div key={item.id} className="flex justify-between items-center p-4 bg-white rounded-[28px] shadow-xl border border-gray-50">
+                    <div key={item.id} className="flex justify-between items-center p-5 bg-white rounded-[28px] shadow-xl border border-gray-50">
                       <div className="flex items-center gap-4">
-                        <img src={item.image || logoPath} className="w-16 h-16 rounded-[20px] object-cover shadow-lg border-2 border-white" />
+                        <img src={item.image || logoPath} className="w-20 h-20 rounded-[20px] object-cover shadow-lg border-2 border-white" />
                         <div className="flex flex-col">
-                          <span className="font-black text-[#231f20] text-sm leading-tight">{item.emoji} {item.translations[lang].name}</span>
-                          <span className="text-[#c68a53] font-black text-xs mt-1">{(item.price * cartItem.quantity).toLocaleString()} IQD</span>
+                          <span className="font-black text-[#231f20] text-lg leading-tight">{item.emoji} {item.translations[lang].name}</span>
+                          <span className="text-[#c68a53] font-black text-sm mt-1">{(item.price * cartItem.quantity).toLocaleString()} IQD</span>
                         </div>
                       </div>
                       <div className="flex items-center gap-3 bg-gray-50 rounded-2xl p-1 border border-gray-100">
-                        <Button variant="icon" size="sm" onClick={() => removeFromCart(item.id)} className="text-red-500 p-1 active:scale-95"><Minus size={16} /></Button>
-                        <span className="font-black text-base w-5 text-center text-[#231f20]">{cartItem.quantity}</span>
-                        <Button variant="icon" size="sm" onClick={() => addToCart(item.id)} className="text-[#c68a53] p-1 active:scale-95"><Plus size={16} /></Button>
+                        <button onClick={() => removeFromCart(item.id)} className="text-red-500 p-1 active:scale-95"><Minus size={18} /></button>
+                        <span className="font-black text-lg w-6 text-center text-[#231f20]">{cartItem.quantity}</span>
+                        <button onClick={() => addToCart(item.id)} className="text-[#c68a53] p-1 active:scale-95"><Plus size={18} /></button>
                       </div>
                     </div>
                   );
                 })}
-              </div>
-            )}
 
-            {cart.length > 0 && (
-              <div className="bg-[#231f20] text-[#c68a53] p-6 rounded-[30px] shadow-2xl border border-[#c68a53]/20">
-                <div className="flex justify-between items-center">
-                  <span className="text-xl font-black uppercase">{t.total || 'Total'}</span>
-                  <span className="text-2xl font-black">{cartTotal.toLocaleString()} {t.currency || 'IQD'}</span>
+                {/* Total summary */}
+                <div className="mt-4 p-4 bg-white rounded-[20px] shadow-lg border border-gray-50 flex items-center justify-between">
+                  <div className="text-sm text-gray-500 font-bold">{t.totalPriceLabel}</div>
+                  <div className="font-black text-xl text-[#231f20]">{(cart.reduce((acc, curr) => acc + (menuItems.find(i => i.id === curr.id)?.price || 0) * curr.quantity, 0)).toLocaleString()} IQD</div>
                 </div>
+
+                <button onClick={() => placeOrder()} className="w-full mt-4 bg-[#231f20] text-[#c68a53] py-4 rounded-2xl font-black text-lg shadow-xl flex items-center justify-center active:scale-95 transition-transform">{t.placeOrder}</button>
+
+                <button onClick={async () => {
+                  setShowOrders(s => !s);
+                  if (!showOrders) {
+                    const my = await menuService.fetchOrdersByDevice(deviceId);
+                    setUserOrders(my as any);
+                  }
+                }} className="w-full mt-3 bg-white border border-gray-100 text-[#231f20] py-3 rounded-2xl font-bold shadow-sm flex items-center justify-center gap-2">{t.myOrders}</button>
+
+                {showOrders && (
+                  <div className="mt-4 space-y-3">
+                    <h3 className="font-bold text-lg">{t.orderHistory}</h3>
+                    {userOrders.length === 0 ? (
+                      <div className="text-gray-400">No past orders.</div>
+                    ) : (
+                      <div className="space-y-2">
+                        {userOrders.map(o => (
+                          <div key={o.id} className="bg-white p-3 rounded-lg border shadow-sm flex items-center justify-between">
+                            <div>
+                              <div className="text-sm text-gray-500">{o.createdAt ? new Date(o.createdAt).toLocaleString() : ''}</div>
+                              <div className="font-black">{o.items.map(it => `${it.quantity}×${menuItems.find(i=>i.id===it.id)?.translations?.[lang]?.name || it.id}`).join(', ')}</div>
+                            </div>
+                            <div className="text-right">
+                              <div className="font-black">{o.total.toLocaleString()} IQD</div>
+                              <div className="text-xs text-gray-400">{o.status}</div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </div>
         )}
-
-        {/* BRANDING FOOTER */}
-        <div className="bg-[#231f20] mt-10 sm:mt-12 md:mt-16 pt-6 sm:pt-6 pb-4 md:pb-6 px-4 sm:px-6 flex items-center justify-center gap-4 w-full rounded-t-[28px] border-t border-[#c68a53]/20" style={{ paddingBottom: 'env(safe-area-inset-bottom, 20px)' }}>
-          <span className="font-bold text-sm sm:text-base md:text-lg text-center text-white/90">{t.slogan}</span>
-          <div className="relative group perspective">
-            <img src={logoPath} alt={t.logoAlt} className="w-8 h-8 sm:w-10 sm:h-10 md:w-14 md:h-14 rounded-full border-2 border-[#c68a53] group-hover:scale-[4.5] group-hover:-translate-y-4 transition-all duration-500 ease-out origin-bottom shadow-lg z-50 bg-[#231f20] object-cover" />
-          </div>
-        </div>
       </main>
 
       {/* FOOTER NAV (Customer) */}
       {view !== 'home' && view !== 'cart' && (
-        <div className="fixed bottom-4 sm:bottom-6 md:bottom-20 left-0 right-0 px-4 sm:px-6 md:px-8 z-50 pointer-events-none w-full md:max-w-[600px] mx-auto" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+        <div className="fixed bottom-20 md:bottom-24 left-0 right-0 px-4 md:px-8 z-50 pointer-events-none w-full md:max-w-[600px] mx-auto">
           {cart.length > 0 && (
-            <Button variant="primary" size="lg" onClick={() => setView('cart')} aria-label={t.showOrder} className="w-full flex items-center justify-between px-4 sm:px-8">
-              <span className="flex items-center gap-2">
-                <ShoppingBag size={18} />
-                <span className="hidden sm:inline">{t.showOrder}</span>
-              </span>
-              <span className="bg-[#c68a53] text-[#231f20] px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm md:text-sm">{cartTotal.toLocaleString()} {t.currency}</span>
-            </Button>
+            <button onClick={() => setView('cart')} className="w-full bg-[#231f20] text-[#c68a53] py-4 rounded-[30px] shadow-2xl font-black text-lg pointer-events-auto flex items-center justify-between px-8 border-b-4 border-black/30 active:scale-95 transition-transform">
+              <span>{t.showOrder}</span>
+              <div className="flex items-center gap-4">
+                <span className="text-white text-base opacity-50 font-normal">|</span>
+                <span>{(cart.reduce((acc, curr) => acc + (menuItems.find(i => i.id === curr.id)?.price || 0) * curr.quantity, 0)).toLocaleString()} IQD</span>
+              </div>
+            </button>
           )}
         </div>
       )}
 
+      {/* BRANDING FOOTER */}
+      <div className="fixed bottom-0 left-0 right-0 z-[60]">
+        {/* Recovery status banner */}
+      {recoveryState.status !== 'idle' && (
+        <div className="fixed top-6 end-6 z-[110]">
+          <div className={`px-4 py-2 rounded-lg shadow-lg ${recoveryState.status === 'trying' ? 'bg-yellow-100 text-yellow-900' : recoveryState.status === 'success' ? 'bg-green-100 text-green-900' : 'bg-red-100 text-red-900'}`}>
+            {recoveryState.status === 'trying' && `Trying to recover (${recoveryState.attempts}/3)...`}
+            {recoveryState.status === 'success' && 'Recovered — UI refreshed'}
+            {recoveryState.status === 'failed' && 'Recovery failed — reloading...'}
+          </div>
+        </div>
+      )}
 
+      <div className="mx-auto max-w-[560px] w-full px-3 sm:px-4 pt-3 pb-2 bg-[#231f20] shadow-[0_-14px_38px_rgba(0,0,0,0.45)] flex items-center justify-center gap-2 rounded-t-[30px] border-t border-[#c68a53]/20">
+          <span className="font-bold text-sm sm:text-base md:text-base text-center text-white/90 max-w-[240px] sm:max-w-[320px] md:max-w-[420px]">{t.slogan}</span>
+          <div className="relative group perspective">
+            <img src={logoPath} alt={t.logoAlt} className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-full border-2 border-[#c68a53] group-hover:scale-[2.5] group-hover:-translate-y-3 transition-all duration-500 ease-out origin-bottom shadow-sm z-50 bg-[#231f20] object-cover" />
+          </div>
+        </div>
+      </div>
 
       {/* ITEM PREVIEW MODAL */}
       {previewItem && (
         <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200" onClick={() => setPreviewItem(null)}>
           <div className="bg-white rounded-[35px] w-full max-w-sm overflow-hidden shadow-2xl relative animate-in zoom-in-95 duration-300" onClick={e => e.stopPropagation()}>
-            <Button
-              variant="ghost"
-              size="sm"
+            <button
               onClick={() => setPreviewItem(null)}
               className="absolute top-4 right-4 z-10 w-10 h-10 bg-black/50 text-white rounded-full flex items-center justify-center backdrop-blur-md hover:bg-black/70 transition-colors"
             >
-              <X size={18} />
-            </Button>
+              x
+            </button>
 
             <div className="w-full h-80 relative">
               <img src={previewItem.image || logoPath} className="w-full h-full object-cover" />
@@ -832,14 +1068,12 @@ const App: React.FC = () => {
                 {previewItem.translations[lang]?.description || "No description available."}
               </p>
 
-              <Button
-                variant="primary"
-                size="lg"
+              <button
                 onClick={() => { addToCart(previewItem.id); setPreviewItem(null); }}
-                className="w-full mt-6 flex items-center justify-center gap-2"
+                className="w-full mt-6 bg-[#231f20] text-[#c68a53] py-4 rounded-2xl font-black text-lg shadow-xl flex items-center justify-center gap-2 active:scale-95 transition-transform"
               >
                 <Plus size={20} /> {t.addToCart || "Add to Cart"}
-              </Button> 
+              </button>
             </div>
           </div>
         </div>

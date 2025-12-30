@@ -32,8 +32,18 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       VitePWA({
-        registerType: 'autoUpdate',
+        strategies: 'injectManifest',
+        srcDir: 'src',
+        filename: 'sw.js',
+        injectManifest: {
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpeg,jpg}']
+        },
+        // Register type: use 'prompt' by default to avoid unexpected SW registration in non-prod environments.
+        // To enable automatic SW registration in production, set VITE_ENABLE_SW=true in your environment.
+        registerType: env.VITE_ENABLE_SW === 'true' ? 'autoUpdate' : 'prompt',
         manifestFilename: 'manifest.json',
+        // Disable service worker in dev by default to avoid precache issues; set PWA_DEV=true to enable in dev
+        devOptions: { enabled: env.PWA_DEV === 'true' },
         includeAssets: ['mazinlogo.jpeg', 'assets/*.png', 'assets/*.svg'],
         manifest: {
           name: 'Mazin For Keto Menu',
@@ -64,6 +74,8 @@ export default defineConfig(({ mode }) => {
           cleanupOutdatedCaches: true,
           skipWaiting: true,
           clientsClaim: true,
+          navigateFallback: '/index.html',
+          // Add network-first caching for Firestore endpoints and navigation fallback
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/images\.unsplash\.com\/.*/i,
@@ -122,8 +134,18 @@ export default defineConfig(({ mode }) => {
                 cacheableResponse: {
                   statuses: [0, 200]
                 }
-              }
-            }
+              }            },
+            {
+              // Network-first for Firestore REST/gRPC endpoints to prefer fresh data but allow fallback
+              urlPattern: /^https:\/\/firestore\.googleapis\.com\/.*$/i,
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'firestore-api',
+                networkTimeoutSeconds: 10,
+                cacheableResponse: {
+                  statuses: [0, 200]
+                }
+              }            }
           ]
         }
       })

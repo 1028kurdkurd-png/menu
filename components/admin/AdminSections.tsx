@@ -1,9 +1,8 @@
 
 import React, { useState } from 'react';
 import { Section, Language } from '../../types';
-import { Plus, Edit2, Trash2, Image, ChevronUp, ChevronDown } from 'lucide-react';
+import { Plus, Edit2, Trash2, Image } from 'lucide-react';
 import MediaLibrary from './MediaLibrary';
-import Button from '../ui/Button';
 import { TranslationStrings } from '../../types';
 
 interface AdminSectionsProps {
@@ -69,10 +68,10 @@ const AdminSections: React.FC<AdminSectionsProps> = ({ sections, onAdd, onUpdate
                     <h2 className="text-3xl font-black text-[#231f20]">{t.sects.main} ({t.manageMenu})</h2>
                     <p className="text-gray-500 mt-1">{t.manageMenu}</p>
                 </div>
-                <Button variant="primary" size="md" onClick={() => setIsAdding(true)} className="flex items-center gap-2 px-6 py-3 font-bold">
+                <button onClick={() => setIsAdding(true)} className="btn-primary flex items-center gap-2 px-6 py-3 font-bold">
                     <Plus size={20} />
                     {t.addItem}
-                </Button>
+                </button>
             </div>
 
             {isAdding && (
@@ -91,7 +90,7 @@ const AdminSections: React.FC<AdminSectionsProps> = ({ sections, onAdd, onUpdate
                             ) : (
                                 <span className="text-gray-400 text-sm font-bold flex items-center gap-2"><Image size={16} /> {t.chooseImage}</span>
                             )}
-                            <Button variant="ghost" size="sm" onClick={() => setOpenMedia(true)} className="absolute inset-0 w-full h-full cursor-pointer bg-transparent p-0" />
+                            <button onClick={() => setOpenMedia(true)} className="absolute inset-0 w-full h-full cursor-pointer bg-transparent" />
                         </div>
                     </div>
                     {openMedia && (
@@ -125,8 +124,8 @@ const AdminSections: React.FC<AdminSectionsProps> = ({ sections, onAdd, onUpdate
                         ))}
                     </div>
                     <div className="flex justify-end gap-3 pt-4">
-                        <Button variant="ghost" size="md" onClick={() => setIsAdding(false)} className="px-6 py-3 rounded-xl font-bold text-gray-400">{t.cancel}</Button>
-                        <Button variant="primary" size="md" onClick={handleAdd} className="px-8 py-3 rounded-xl font-bold">{t.saveSection}</Button>
+                        <button onClick={() => setIsAdding(false)} className="px-6 py-3 rounded-xl font-bold text-gray-400 hover:bg-gray-100">{t.cancel}</button>
+                        <button onClick={handleAdd} className="bg-[#231f20] text-[#c68a53] px-8 py-3 rounded-xl font-bold shadow-lg">{t.saveSection}</button>
                     </div>
                 </div>
             )}
@@ -140,24 +139,20 @@ const AdminSections: React.FC<AdminSectionsProps> = ({ sections, onAdd, onUpdate
 
                             {/* Order Buttons */}
                             <div className="absolute top-4 left-4 flex flex-col gap-1 z-20 opacity-0 group-hover:opacity-100 transition-opacity">
-                                <Button
+                                <button
                                     onClick={(e) => { e.stopPropagation(); handleMove(idx, 'up'); }}
                                     disabled={idx === 0}
-                                    variant="icon"
-                                    size="sm"
                                     className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-md text-white flex items-center justify-center hover:bg-[#c68a53] disabled:opacity-30 disabled:hover:bg-white/20"
                                 >
-                                    <ChevronUp size={14} />
-                                </Button>
-                                <Button
+                                    ↑
+                                </button>
+                                <button
                                     onClick={(e) => { e.stopPropagation(); handleMove(idx, 'down'); }}
                                     disabled={idx === sections.length - 1}
-                                    variant="icon"
-                                    size="sm"
                                     className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-md text-white flex items-center justify-center hover:bg-[#c68a53] disabled:opacity-30 disabled:hover:bg-white/20"
                                 >
-                                    <ChevronDown size={14} />
-                                </Button>
+                                    ↓
+                                </button>
                             </div>
 
                             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -166,18 +161,16 @@ const AdminSections: React.FC<AdminSectionsProps> = ({ sections, onAdd, onUpdate
                             {editingId === section.id && (
                                 <div className="absolute inset-0 bg-black/60 flex items-center justify-center z-10 p-4 pointer-events-auto">
                                     <div className="bg-white rounded-xl p-4 w-full flex flex-col gap-2">
-                                        <Button
-                                            variant="primary"
-                                            size="sm"
+                                        <button
                                             onClick={() => {
                                                 setNewSection(section);
                                                 setOpenMedia(true);
                                                 alert("To change image, delete and re-create or use the advanced edit below.");
                                             }}
-                                            className="px-4 py-2 rounded-lg text-xs"
+                                            className="bg-[#231f20] text-white px-4 py-2 rounded-lg font-bold text-xs"
                                         >
                                             {t.changeImage}
-                                        </Button>
+                                        </button>
                                         <p className="text-[10px] text-gray-500 text-center">{t.deleteConfirm}</p>
                                     </div>
                                 </div>
@@ -207,30 +200,24 @@ const AdminSections: React.FC<AdminSectionsProps> = ({ sections, onAdd, onUpdate
                             </div>
 
                             <div className="flex gap-2 mt-2">
-                                <Button
-                                    variant="primary"
-                                    size="md"
+                                <button
                                     onClick={() => onSelect(section.id)}
-                                    className="flex-1"
+                                    className="flex-1 bg-[#231f20] text-white py-3 rounded-xl font-bold text-sm hover:bg-[#c68a53] transition-colors shadow-lg"
                                 >
                                     {t.categories}
-                                </Button>
-                                <Button
+                                </button>
+                                <button
                                     onClick={() => setEditingId(editingId === section.id ? null : section.id)}
-                                    variant="icon"
-                                    size="md"
                                     className={`w-12 h-12 flex items-center justify-center rounded-xl transition-colors ${editingId === section.id ? 'bg-green-50 text-green-600' : 'bg-gray-50 text-gray-600'}`}
                                 >
                                     {editingId === section.id ? <Plus className="rotate-45" size={18} /> : <Edit2 size={18} />}
-                                </Button>
-                                <Button
+                                </button>
+                                <button
                                     onClick={() => onDelete(section.id)}
-                                    variant="icon"
-                                    size="md"
                                     className="w-12 h-12 flex items-center justify-center rounded-xl bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition-colors"
                                 >
                                     <Trash2 size={18} />
-                                </Button>
+                                </button>
                             </div>
                         </div>
                     </div>
