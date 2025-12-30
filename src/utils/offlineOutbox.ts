@@ -45,7 +45,7 @@ export async function clearOutbox() {
 }
 
 // processOutbox expects a handlers map: { [kind]: async (payload) => boolean }
-export async function processOutbox(handlers: Record<string, (payload: any) => Promise<boolean>>) {
+export async function processOutbox(handlers: Record<string, (_payload: any) => Promise<boolean>>) {
   const items = await getOutboxItems();
   for (const item of items) {
     const handler = handlers[item.kind];

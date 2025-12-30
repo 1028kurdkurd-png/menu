@@ -756,15 +756,15 @@ const App: React.FC = () => {
 
             {(roles.length > 0 ? roles : ['staff']).map(roleItem => {
               const roleId = typeof roleItem === 'string' ? roleItem : roleItem.id;
-              const roleName = typeof roleItem === 'string' ? 'Staff' : roleItem.name;
+              // Prefer role translations for current language, fallback to name or translation keys
+              const displayLabel = typeof roleItem === 'string'
+                ? ((t as any)[`role_${roleId}`] || roleId)
+                : (roleItem.translations?.[lang] || roleItem.name);
 
-              // If no roles defined yet, fallback to logic? No, we load INITIAL_ROLES.
               // Logic: show profiles for this role.
               const groupProfiles = profiles.filter(p => p.isActive && (p.role === roleId || (!p.role && roleId === 'staff')));
 
               if (groupProfiles.length === 0) return null;
-
-              const displayLabel = (t as any)[`role_${roleId}`] || roleName;
 
               return (
                 <div key={roleId} className="flex flex-col gap-4">
@@ -959,45 +959,7 @@ const App: React.FC = () => {
                   );
                 })}
 
-                {/* Total summary */}
-                <div className="mt-4 p-4 bg-white rounded-[20px] shadow-lg border border-gray-50 flex items-center justify-between">
-                  <div className="text-sm text-gray-500 font-bold">{t.totalPriceLabel}</div>
-                  <div className="font-black text-xl text-[#231f20]">{(cart.reduce((acc, curr) => acc + (menuItems.find(i => i.id === curr.id)?.price || 0) * curr.quantity, 0)).toLocaleString()} IQD</div>
-                </div>
 
-                <button onClick={() => placeOrder()} className="w-full mt-4 bg-[#231f20] text-[#c68a53] py-4 rounded-2xl font-black text-lg shadow-xl flex items-center justify-center active:scale-95 transition-transform">{t.placeOrder}</button>
-
-                <button onClick={async () => {
-                  setShowOrders(s => !s);
-                  if (!showOrders) {
-                    const my = await menuService.fetchOrdersByDevice(deviceId);
-                    setUserOrders(my as any);
-                  }
-                }} className="w-full mt-3 bg-white border border-gray-100 text-[#231f20] py-3 rounded-2xl font-bold shadow-sm flex items-center justify-center gap-2">{t.myOrders}</button>
-
-                {showOrders && (
-                  <div className="mt-4 space-y-3">
-                    <h3 className="font-bold text-lg">{t.orderHistory}</h3>
-                    {userOrders.length === 0 ? (
-                      <div className="text-gray-400">No past orders.</div>
-                    ) : (
-                      <div className="space-y-2">
-                        {userOrders.map(o => (
-                          <div key={o.id} className="bg-white p-3 rounded-lg border shadow-sm flex items-center justify-between">
-                            <div>
-                              <div className="text-sm text-gray-500">{o.createdAt ? new Date(o.createdAt).toLocaleString() : ''}</div>
-                              <div className="font-black">{o.items.map(it => `${it.quantity}×${menuItems.find(i=>i.id===it.id)?.translations?.[lang]?.name || it.id}`).join(', ')}</div>
-                            </div>
-                            <div className="text-right">
-                              <div className="font-black">{o.total.toLocaleString()} IQD</div>
-                              <div className="text-xs text-gray-400">{o.status}</div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
               </div>
             )}
           </div>
@@ -1063,9 +1025,9 @@ const App: React.FC = () => {
             </div>
 
             <div className="p-6 pt-4">
-              <h4 className="font-bold text-gray-400 text-xs uppercase tracking-widest mb-3">Description</h4>
+              <h4 className="font-bold text-gray-400 text-xs uppercase tracking-widest mb-3">پێکهاتەکان</h4>
               <p className="text-[#231f20] font-medium leading-relaxed text-sm">
-                {previewItem.translations[lang]?.description || "No description available."}
+                {previewItem.translations[lang]?.ingredients || "No ingredients listed."}
               </p>
 
               <button

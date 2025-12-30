@@ -6,7 +6,7 @@ import schema from '../../schema/backup.schema.json';
 const ajv = new Ajv();
 const validate = ajv.compile(schema as any);
 
-const ImportPreview: React.FC<{ onImported?: (report: any) => void }> = ({ onImported }) => {
+const ImportPreview: React.FC<{ onImported?: (_report: any) => void }> = ({ onImported }) => {
   const [fileName, setFileName] = useState<string | null>(null);
   const [payload, setPayload] = useState<any | null>(null);
   const [errors, setErrors] = useState<string[] | null>(null);

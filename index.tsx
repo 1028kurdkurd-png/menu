@@ -18,13 +18,29 @@ void performAutoFixIfNeeded(rootElement).then(didFix => {
   }
 });
 
+// DEV SAFETY: if a previous auto-fix was recorded but the root is still empty during dev, clear the flag and attempt a forced remediation once.
+// This helps when an existing stale SW/IDB/caches state blocks the app during active development only.
+if (typeof window !== 'undefined' && !(import.meta as any).env.PROD) {
+  setTimeout(() => {
+    try {
+      const txt = (rootElement && rootElement.textContent) ? rootElement.textContent.trim().length : 0;
+      const alreadyFixed = !!localStorage.getItem('sw_auto_fix_done');
+      if (txt < 50 && alreadyFixed) {
+        console.info('Dev safety auto-fix: clearing auto-fix flag and attempting forced remediation');
+        try { localStorage.removeItem('sw_auto_fix_done'); } catch (e) { /* ignore */ }
+        void performAutoFixIfNeeded(rootElement, { force: true, logging: true });
+      }
+    } catch (e) { /* ignore */ }
+  }, 1500);
+}
+
 // Conditionally register the service worker in production only when Vite env opts in
-if (typeof window !== 'undefined' && import.meta.env.PROD && (import.meta.env.VITE_ENABLE_SW === 'true')) {
+if (typeof window !== 'undefined' && (import.meta as any).env.PROD && ((import.meta as any).env.VITE_ENABLE_SW === 'true')) {
   // dynamic import so dev builds don't include registration logic unless enabled
   import('./src/registerServiceWorker').then(m => m.registerServiceWorker()).catch(e => console.warn('SW registration failed', e));
 } else {
   // Helpful log for debugging
-  if (typeof window !== 'undefined' && !import.meta.env.PROD) {
+  if (typeof window !== 'undefined' && !(import.meta as any).env.PROD) {
     console.info('Service worker registration skipped in non-production builds. Enable with VITE_ENABLE_SW=true');
   }
 } 

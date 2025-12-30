@@ -92,6 +92,33 @@ describe('performAutoFixIfNeeded', () => {
     expect(document.getElementById('auto-fix-banner')).not.toBeNull();
   });
 
+  it('shows Retry button and clicking it triggers auto-fix and telemetry', async () => {
+    const root = document.getElementById('root')!;
+    root.innerHTML = '<p>content</p>';
+
+    // Ensure no auto-run
+    localStorage.removeItem('sw_auto_fix_done');
+    localStorage.removeItem('sw_auto_fix_attempts');
+
+    // spy on __runAutoFix
+    (window as any).__runAutoFix = vi.fn().mockResolvedValue(true);
+
+    // show banner directly
+    const { showAutoFixBanner } = await import('../../src/autoFixBlankPage');
+    const banner = showAutoFixBanner();
+
+    expect(banner).not.toBeNull();
+
+    const retry = document.getElementById('auto-fix-retry') as HTMLButtonElement;
+    expect(retry).not.toBeNull();
+
+    retry.click();
+
+    // click should cause telemetry increment and call __runAutoFix
+    expect((window as any).__runAutoFix).toHaveBeenCalledWith(true);
+    expect(localStorage.getItem('sw_auto_fix_attempts')).toBe('1');
+  });
+
   it('does nothing when root has content', async () => {
     const root = document.getElementById('root')!;
     root.innerHTML = '<p>Hello</p>';

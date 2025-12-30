@@ -3,13 +3,14 @@ import { test, expect } from '@playwright/test';
 // Verifies that attempting an export while offline queues the backup payload into IndexedDB outbox
 
 test('offline backup export is queued in outbox', async ({ page }) => {
-  const hosts = ['http://localhost:3000', 'http://127.0.0.1:3000'];
+  const hosts = ['http://localhost:3000', 'http://127.0.0.1:3000', 'http://127.0.0.1:4173', 'http://localhost:4173'];
   let opened = false;
-  for (const h of hosts) {
-    try {
-      await page.goto(h + '/admin2001', { timeout: 5000 });
-      opened = true; break;
-    } catch (e) { /* try next */ }
+  const start = Date.now();
+  while (!opened && Date.now() - start < 30000) {
+    for (const h of hosts) {
+      try { await page.goto(h + '/admin2001', { timeout: 5000 }); opened = true; break; } catch (e) { }
+    }
+    if (!opened) await new Promise(r => setTimeout(r, 500));
   }
   if (!opened) throw new Error('Could not reach dev server');
 
@@ -17,6 +18,8 @@ test('offline backup export is queued in outbox', async ({ page }) => {
   const password = process.env.VITE_ADMIN_PASSWORD || 'SAFINketo55@';
   await page.fill('input[type="password"]', password);
   await page.press('input[type="password"]', 'Enter');
+  // ensure login button pressed (localized text may vary)
+  await page.click('input[type="password"] + button');
   await expect(page.locator('text=Export / Import')).toBeVisible({ timeout: 10000 });
 
   // Go offline

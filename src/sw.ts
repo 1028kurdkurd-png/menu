@@ -6,12 +6,12 @@ import { NetworkFirst, CacheFirst } from 'workbox-strategies';
 import { BackgroundSyncPlugin } from 'workbox-background-sync';
 
 // self.__WB_MANIFEST will be populated by workbox injectManifest
-precacheAndRoute(self.__WB_MANIFEST || []);
+precacheAndRoute((self as any).__WB_MANIFEST || []);
 
 // Basic lifecycle
 self.addEventListener('message', (event: any) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
-    self.skipWaiting();
+    (self as any).skipWaiting();
   }
 });
 

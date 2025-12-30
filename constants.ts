@@ -228,7 +228,7 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     logoAlt: "شعار مازن",
     descriptionLabel: "عن الشخص (السيرة الذاتية)",
     team: "الفريق",
-    teamIntro: "نحن ملتزمون بالصحة والغذاء الصحي، هنا فريق مازن للكيتو",
+    teamIntro: "",
     orders: "الطلبات",
     // Roles
     role_owner: "صاحب المطعم",
@@ -346,7 +346,7 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     logoAlt: "لوگوی مازن",
     descriptionLabel: "درباره (بیوگرافی)",
     team: "تیم",
-    teamIntro: "ما متعهد به سلامت و تغذیه سالم هستیم — این تیم مازن برای کیتو است",
+    teamIntro: "",
     orders: "سفارشات",
     // Roles
     role_owner: "صاحب رستوران",
@@ -464,7 +464,7 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     logoAlt: "Mazin Logo",
     descriptionLabel: "About (Bio)",
     team: "Team",
-    teamIntro: "We are committed to health and healthy eating — meet the Mazin For Keto team",
+    teamIntro: "",
     orders: "Orders",
     // Roles
     role_owner: "Restaurant Owner",

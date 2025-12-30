@@ -43,6 +43,9 @@ Notes:
 - Service worker (PWA) registration is disabled by default during development to avoid precache-related blank page issues. To test background sync locally, build and preview the production bundle and enable `PWA_DEV=true` if you want the SW in dev mode.
 
 - Auto-remediation: the app now detects an empty `#root` on load (common when a stale service worker serves bad cached HTML) and will attempt to unregister service workers, clear `caches` and `indexedDB`, then reload the page. This can fix "nothing shows in Chrome" incidents automatically.
+
+  - Quick manual remedies: visit the site with `?force_sw_fix=1` (forces remediation) or open DevTools Console and run `__runAutoFix(true)` to force a cleanup and reload.
+  - If you use `run-chrome.bat` to open Chrome, it previously had a hard-coded path that could start the server in the wrong location; the script has been fixed to use the script directory so it reliably runs from the project root.
 - The app now includes an offline Outbox (IndexedDB) to queue failed backup uploads and retry them when the browser is back online. You can see pending syncs in the app UI and trigger a manual sync.
 - A new custom service worker `src/sw.ts` (injectManifest) implements a `/sync/backup` route with Workbox Background Sync; to complete background uploads when the page is closed you should implement a server-side `/sync/backup` endpoint or implement upload logic in the SW that can talk to Firebase Storage securely.
 - If automatic fixes fail and `AUTO_FIX=true`, it will attempt to open Chrome with a temporary profile (incognito + no extensions) to bypass local caches; if network isolation prevents LAN access it will fall back to `ngrok` and print a public URL

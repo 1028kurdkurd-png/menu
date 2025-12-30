@@ -153,13 +153,28 @@ export const menuService = {
 
     // Save a backup record (metadata) to Firestore
     saveBackupRecord: async (record: Partial<import('../types').BackupRecord>) => {
+        try {
             await menuService.ensureAdmin();
             const docRef = await addDoc(collection(db, 'backups'), { ...record, createdAt: Date.now() });
             return docRef.id;
+        } catch (e) {
+            console.warn('saveBackupRecord: falling back to local storage because:', e);
+            try {
+                const existing = JSON.parse(localStorage.getItem('local_backups') || '[]');
+                const id = 'local_' + Date.now();
+                const rec = { id, createdAt: Date.now(), ...record };
+                existing.push(rec);
+                localStorage.setItem('local_backups', JSON.stringify(existing));
+                return id;
+            } catch (le) {
+                console.warn('Local backup save failed', le);
+                throw e;
+            }
+        }
     },
 
     // Upload full payload JSON to Firebase Storage and return url/path. Accepts optional progress callback.
-    saveBackupFile: async (payload: import('../types').ExportPackage, onProgress?: (percent: number) => void) => {
+    saveBackupFile: async (payload: import('../types').ExportPackage, onProgress?: (_percent: number) => void) => {
         try {
             await menuService.ensureAdmin();
             const storage = getStorage();
@@ -367,13 +382,18 @@ export const menuService = {
 
     // List available backup records
     listBackups: async () => {
-        await menuService.ensureAdmin();
-        const snapshot = await getDocs(collection(db, 'backups'));
-        return snapshot.docs.map(d => ({ id: d.id, ...(d.data() as any) }));
+        try {
+            await menuService.ensureAdmin();
+            const snapshot = await getDocs(collection(db, 'backups'));
+            return snapshot.docs.map(d => ({ id: d.id, ...(d.data() as any) }));
+        } catch (e) {
+            console.warn('listBackups: falling back to local storage', e);
+            try { return JSON.parse(localStorage.getItem('local_backups') || '[]'); } catch (le) { console.warn('Failed to read local backups', le); return []; }
+        }
     },
 
     // Helper: fetch JSON from a URL and report progress if possible
-    fetchJsonWithProgress: async (url: string, onProgress?: (percent: number) => void) => {
+    fetchJsonWithProgress: async (url: string, onProgress?: (_percent: number) => void) => {
         const res = await fetch(url);
         if (!res.ok) throw new Error('Failed to fetch file');
         const contentLength = res.headers.get('content-length');
@@ -405,7 +425,7 @@ export const menuService = {
     },
 
     // Fetch the full payload for a specific backup record
-    getBackupPayload: async (backupId: string, onProgress?: (percent: number) => void) => {
+    getBackupPayload: async (backupId: string, onProgress?: (_percent: number) => void) => {
         const d = await getDoc(doc(db, 'backups', backupId));
         if (!d.exists()) return null;
         const data = d.data() as any;

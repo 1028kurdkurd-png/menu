@@ -20,6 +20,13 @@ export async function registerServiceWorker() {
     }
     const update = registerSW({ immediate: true, onOffline() { console.info('PWA: offline'); } });
     update.then(() => console.info('Service worker registration requested')).catch(e => console.warn('SW register error', e));
+    // Expose helper for tests to force registration when needed
+    try {
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-ignore
+      (window as any).__registerServiceWorker = registerServiceWorker;
+    } catch (e) { void e; }
+
   } catch (e) {
     console.warn('Service worker registration failed (caught)', e);
   }

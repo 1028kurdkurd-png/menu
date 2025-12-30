@@ -9,7 +9,7 @@ function isRootVisible(rootElement: HTMLElement | null) {
     const cs = window.getComputedStyle(rootElement as Element);
     if (cs && (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0')) return false;
   } catch (e) {
-    // ignore
+    void e;
   }
   if (htmlLen >= 10 || textLen >= 10) return true;
   // Fallback to bounding box check (may be zero in jsdom)
@@ -30,24 +30,18 @@ export async function performAutoFixIfNeeded(rootElement: HTMLElement | null, op
     if ((force || urlForce) || (!visible && !alreadyFixed)) {
       try {
         localStorage.setItem('sw_auto_fix_done', '1');
-      } catch (e) {}
+      } catch (e) { void e; }
 
       if (logging) console.warn('Auto-fix: detected problem, attempting remediation (unregister SW, clear caches, delete indexedDB)');
 
       // Insert a visible banner so users know remediation is in progress
       try {
-        const banner = document.createElement('div');
-        banner.id = 'auto-fix-banner';
-        banner.innerText = 'Recovering from a stale cache… clearing data and reloading.';
-        Object.assign(banner.style, { position: 'fixed', left: '0', right: '0', top: '0', padding: '10px', background: '#fffae6', color: '#111', textAlign: 'center', zIndex: '9999', fontFamily: 'sans-serif', boxShadow: '0 2px 6px rgba(0,0,0,0.1)' });
-        document.body.appendChild(banner);
-      } catch (e) {
-        // ignore DOM problems
-      }
+        showAutoFixBanner();
+      } catch (e) { void e; }
 
       if ('serviceWorker' in navigator) {
         const regs = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(regs.map((r: any) => r.unregister().catch(() => {})));
+        await Promise.all(regs.map((r: any) => r.unregister().catch(() => void 0)));
       }
       if ('caches' in window) {
         const keys = await caches.keys();
@@ -69,10 +63,91 @@ export async function performAutoFixIfNeeded(rootElement: HTMLElement | null, op
   } catch (e) {
     console.warn('Auto-fix: remediation failed', e);
   }
+
+  // Delayed sanity check: if the root appears empty shortly after load, attempt remediation once more.
+  try {
+    if (typeof window !== 'undefined' && rootElement) {
+      setTimeout(async () => {
+        try {
+          const textLen = (rootElement.textContent || '').trim().length;
+          const hasHeader = !!rootElement.querySelector('.poly-bg, h1, [data-app-root]');
+          const alreadyFixed = !!localStorage.getItem('sw_auto_fix_done');
+          if (!alreadyFixed && (textLen < 20 && !hasHeader)) {
+            console.warn('Auto-fix: delayed sanity check triggered remediation (empty root).');
+            await performAutoFixIfNeeded(rootElement, { force: true, logging });
+          }
+        } catch (e) { /* ignore */ }
+      }, 800);
+    }
+  } catch (e) { /* ignore */ }
+
   return false;
+}
+
+export function showAutoFixBanner() {
+  try {
+    if (document.getElementById('auto-fix-banner')) return document.getElementById('auto-fix-banner')!;
+    const banner = document.createElement('div');
+    banner.id = 'auto-fix-banner';
+    banner.style.position = 'fixed';
+    banner.style.left = '0';
+    banner.style.right = '0';
+    banner.style.top = '0';
+    banner.style.padding = '10px';
+    banner.style.background = '#fffae6';
+    banner.style.color = '#111';
+    banner.style.textAlign = 'center';
+    banner.style.zIndex = '9999';
+    banner.style.fontFamily = 'sans-serif';
+    banner.style.boxShadow = '0 2px 6px rgba(0,0,0,0.1)';
+
+    const msg = document.createElement('span');
+    msg.innerText = 'Recovering from a stale cache… clearing data and reloading.';
+    banner.appendChild(msg);
+
+    const spacer = document.createElement('span');
+    spacer.style.display = 'inline-block';
+    spacer.style.width = '12px';
+    banner.appendChild(spacer);
+
+    const retry = document.createElement('button');
+    retry.id = 'auto-fix-retry';
+    retry.innerText = 'Retry';
+    retry.style.marginLeft = '8px';
+    retry.onclick = function () {
+      try {
+        const prev = Number(localStorage.getItem('sw_auto_fix_attempts') || '0');
+        const next = prev + 1;
+        localStorage.setItem('sw_auto_fix_attempts', String(next));
+        console.info('Auto-fix telemetry: attempt', next);
+        if (typeof (window as any).__runAutoFix === 'function') {
+          (window as any).__runAutoFix(true);
+        }
+      } catch (e) { void e; }
+    };
+    banner.appendChild(retry);
+
+    const dismiss = document.createElement('button');
+    dismiss.id = 'auto-fix-dismiss';
+    dismiss.innerText = 'Dismiss';
+    dismiss.style.marginLeft = '8px';
+    dismiss.onclick = function () {
+      try { banner.remove(); } catch (e) { void e; }
+    };
+    banner.appendChild(dismiss);
+
+    document.body.appendChild(banner);
+    return banner;
+  } catch (e) {
+    return null as any;
+  }
 }
 
 // Expose a helper the user (or tests) can call from console
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
-if (typeof window !== 'undefined') (window as any).__runAutoFix = async function(force?: boolean) { return performAutoFixIfNeeded(document.getElementById('root'), { force: !!force }); };
+if (typeof window !== 'undefined') {
+  (window as any).__runAutoFix = async function(force?: boolean) { return performAutoFixIfNeeded(document.getElementById('root'), { force: !!force }); };
+  // Expose banner helper for E2E tests to simulate the banner UI
+  (window as any).__showAutoFixBanner = showAutoFixBanner;
+}

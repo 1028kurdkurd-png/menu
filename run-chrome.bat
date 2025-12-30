@@ -1,5 +1,5 @@
 @echo off
-cd /d D:\menu
+cd /d "%~dp0"
 echo Starting Mazin Menu App...
 echo.
 echo Server starting on http://localhost:3000

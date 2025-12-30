@@ -58,8 +58,8 @@ const ProductForm: React.FC<ProductFormProps> = ({ initialData, categories, onSu
     const languages: { code: Language; label: string }[] = [
         { code: 'ku', label: 'کوردی' },
         { code: 'ar', label: 'عربي' },
-        { code: 'en', label: 'English' },
-        { code: 'fa', label: 'فارسی' }
+        { code: 'fa', label: 'فارسی' },
+        { code: 'en', label: 'English' }
     ];
 
     return (
@@ -187,19 +187,7 @@ const ProductForm: React.FC<ProductFormProps> = ({ initialData, categories, onSu
                             />
                         </div>
 
-                        <div className="space-y-2">
-                            <label className="flex items-center gap-2 text-sm font-bold text-gray-500">
-                                <AlignLeft size={16} />
-                                وەسف ({languages.find(l => l.code === activeLang)?.label})
-                            </label>
-                            <textarea
-                                rows={3}
-                                value={formData.translations[activeLang].description || ''}
-                                onChange={e => updateTranslation('description', e.target.value)}
-                                placeholder="وردەکاری..."
-                                className="w-full bg-gray-50 p-4 rounded-2xl font-medium focus:ring-2 ring-[#c68a53]/20 outline-none resize-none"
-                            />
-                        </div>
+
 
                         <div className="space-y-2">
                             <label className="flex items-center gap-2 text-sm font-bold text-gray-500">
