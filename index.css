@@ -1,143 +1,148 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;700;900&family=Vazirmatn:wght@300;400;500;700;900&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Minimal site stylesheet to avoid build warning and provide basic defaults */
 :root {
-    --primary: #1f2730; /* softer dark */
-    --accent: #b07a4a;  /* warm gold */
-    --light: #faf8f5
-}
-
-html,
-body,
-#root {
-    height: 100%;
+    /* Premium Color Palette (Light Luxury Default) */
+    --primary: #1a1a1a;          /* Deep Charcoal */
+    --primary-light: #2c2416;    
+    --accent: #c68a53;           /* Premium Bronze/Gold */
+    --accent-light: #e5bfa0;
+    --bg-main: #fcfbf9;          /* Warm Off-White */
+    --bg-card: #ffffff;
+    --text-main: #1a1a1a;
+    --text-muted: #858585;
+    
+    /* Glassmorphism */
+    --glass-bg: rgba(255, 255, 255, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.5);
+    --glass-blur: 20px;
 }
 
 body {
     margin: 0;
     padding: 0;
-    background: #ffffff;
-    color: var(--primary);
-    font-family: Vazirmatn, Inter, system-ui, -apple-system, Segoe UI, Roboto, 'Helvetica Neue', Arial
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family: 'Inter', 'Vazirmatn', sans-serif; /* Default Body Font */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
 }
 
-img {
-    max-width: 100%;
-    height: auto;
-    display: block
+/* Headings use Outfit for a premium, modern feel */
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Outfit', 'Vazirmatn', sans-serif;
 }
 
-.rtl {
-    direction: rtl
-}
-
-.ltr {
-    direction: ltr
-}
-
-/* Small helpers used across the app */
+/* Common Layouts */
 .container {
-    max-width: 1100px; /* wider for larger screens */
+    max-width: 1200px;
     margin: 0 auto;
-    padding: 18px;
+    padding: 24px;
 }
 
-.card {
-    background: white;
-    border-radius: 14px;
-    box-shadow: 0 6px 18px rgba(31,39,48,0.04);
-    border: 1px solid rgba(0,0,0,0.03);
+/* Glassmorphism Classes */
+.glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    border: 1px solid var(--glass-border);
+}
+
+.glass-dark {
+    background: rgba(20, 20, 20, 0.6);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    color: white;
+}
+
+/* Premium Card */
+.card-premium {
+    background: var(--bg-card);
+    border-radius: 24px;
+    box-shadow: 0 10px 40px -10px rgba(0,0,0,0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid rgba(0,0,0,0.02);
+}
+
+.card-premium:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 50px -12px rgba(198, 138, 83, 0.15); /* Golden shadow on hover */
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(198, 138, 83, 0.3);
+    border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(198, 138, 83, 0.6);
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+    100% { transform: translateY(0px); }
+}
+
+@keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
+.animate-fade-up { animation: fadeInUp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+.animate-scale-in { animation: scaleIn 0.4s ease-out forwards; }
+.animate-float { animation: float 6s ease-in-out infinite; }
+.animate-shimmer {
+    background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+}
+
+.delay-100 { animation-delay: 100ms; }
+.delay-200 { animation-delay: 200ms; }
+.delay-300 { animation-delay: 300ms; }
+
+/* Utilities */
+.text-gradient {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
 }
 
 .btn-primary {
     background: var(--primary);
     color: var(--accent);
-    padding: 10px 14px;
-    border-radius: 10px;
+    padding: 12px 24px;
+    border-radius: 16px;
+    font-family: 'Outfit', sans-serif;
     font-weight: 700;
-    font-size: 14px;
+    transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
 }
+.btn-primary:active { transform: scale(0.96); }
 
-.btn-ghost {
-    background: transparent;
-    color: var(--primary);
-    padding: 10px 14px;
-    border-radius: 12px;
-}
-
-.hidden {
-    display: none
-}
-
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
-}
-
-@keyframes slideInRight {
-    from {
-        transform: translateX(20px);
-        opacity: 0;
-    }
-
-    to {
-        transform: translateX(0);
-        opacity: 1;
-    }
-}
-
-@keyframes slideInUp {
-    from {
-        transform: translateY(20px);
-        opacity: 0;
-    }
-
-    to {
-        transform: translateY(0);
-        opacity: 1;
-    }
-}
-
-@keyframes scaleIn {
-    from {
-        transform: scale(0.95);
-        opacity: 0;
-    }
-
-    to {
-        transform: scale(1);
-        opacity: 1;
-    }
-}
-
-.animate-in {
-    animation-duration: 0.3s;
-    animation-fill-mode: both;
-}
-
-.fade-in {
-    animation-name: fadeIn;
-}
-
-.slide-in-from-right {
-    animation-name: slideInRight;
-}
-
-.slide-in-from-bottom-4 {
-    animation-name: slideInUp;
-}
-
-.zoom-in-95 {
-    animation-name: scaleIn;
-}
-
-.view-transition {
-    animation: fadeIn 0.4s ease-out;
-}
+/* RTL support */
+[dir="rtl"] .font-outfit { font-family: 'Vazirmatn', sans-serif !important; }
