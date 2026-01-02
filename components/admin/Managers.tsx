@@ -192,7 +192,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ categories, se
                         </div>
                     );
                 })}
-*** End Replace String(s) Successful.***
+                *** End Replace String(s) Successful.***
                 {mediaModalId && (
                     <div className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
                         <div className="bg-white rounded-[30px] w-full max-w-4xl h-[80vh] overflow-hidden relative shadow-2xl">
@@ -264,7 +264,16 @@ export const SettingsManager: React.FC<SettingsManagerProps> = ({ settings, onUp
         const file = e.target.files?.[0];
         if (!file) return;
 
-        if (!confirm(t.deleteConfirm || "This will overwrite all current data. Are you sure?")) {
+        // Safety: Require user to type "RESTORE" to prevent accidental data loss
+        const confirmation = prompt(
+            (t.deleteConfirm || "This will overwrite all current data. Are you sure?") +
+            "\n\nType 'RESTORE' to confirm:"
+        );
+
+        if (confirmation !== 'RESTORE') {
+            if (confirmation !== null) {
+                alert("Restore cancelled. You must type 'RESTORE' to confirm.");
+            }
             if (fileInputRef.current) fileInputRef.current.value = '';
             return;
         }

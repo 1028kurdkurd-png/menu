@@ -585,192 +585,22 @@ export const menuService = {
     // --- INITIALIZATION & SYNC ---
     initializeData: async () => {
         try {
-            // REMOVED: menuService.deduplicateData(); 
-            // We should NOT be aggressively deleting data on startup. This causes user data loss.
-
-            // MOVED CHECK: We do NOT want to auto-seed on "empty" check because it might just be latency.
-            // Only seed if strictly requested or verified. 
-            // For now, we log but DO NOT ACTION.
+            // Passive check only.
+            // We never auto-seed or auto-delete to protect user data.
             const snapshot = await getDocs(collection(db, ITEMS_COL));
             if (snapshot.empty) {
-                console.warn("Database appears empty, but skipping auto-seed to protect potential existing data.");
-                // await menuService.syncWithConstants(); // <--- DISABLED TO PREVENT RESET
+                console.log("Database appears empty or network is slow.");
             } else {
-                console.log("Database initialized.");
+                console.log("Database initialized and data found.");
             }
         } catch (error) {
             console.error("Error initializing data:", error);
         }
     },
 
-    deduplicateData: async () => {
-        console.log("Starting Aggressive Deduplication...");
-        const batch = writeBatch(db);
-        let operationsCount = 0;
-
-        // Re-implementing with a Set to track deletions to avoid double-delete
-        const deletedDocIds = new Set<string>();
-
-        const performClean = async (colName: string) => {
-            const snapshot = await getDocs(collection(db, colName));
-            if (snapshot.empty) return;
-            const docs = snapshot.docs.map(d => ({ docId: d.id, ...d.data() }));
-
-            // 1. Group by internal ID
-            const byId: Record<string, any[]> = {};
-            docs.forEach((d: any) => {
-                if (d.id) {
-                    if (!byId[d.id]) byId[d.id] = [];
-                    byId[d.id].push(d);
-                }
-            });
-
-            for (const k in byId) {
-                const g = byId[k];
-                if (g.length > 1) {
-                    // Keep first, delete others
-                    for (let i = 1; i < g.length; i++) {
-                        if (!deletedDocIds.has(g[i].docId)) {
-                            batch.delete(doc(db, colName, g[i].docId));
-                            deletedDocIds.add(g[i].docId);
-                            operationsCount++;
-                        }
-                    }
-                }
-            }
-
-            // 2. Group by Content (Name + Parent) with Normalization
-            const byContent: Record<string, any[]> = {};
-            docs.forEach((d: any) => {
-                if (deletedDocIds.has(d.docId)) return; // Skip already deleted
-
-                // Helper to normalize strings
-                const clean = (s: any) => String(s || '').trim().toLowerCase();
-
-                const name = clean(d.translations?.en || d.name);
-                if (!name) return;
-
-                let key = '';
-                if (colName === 'categories') {
-                    key = `${d.sectionId}_${name}`;
-                } else if (colName === 'menuItems') {
-                    key = `${d.categoryId}_${name}`;
-                } else if (colName === 'sections') {
-                    key = `SECTION_${name}`;
-                } else {
-                    key = `${colName}_${name}`;
-                }
-
-                if (!byContent[key]) byContent[key] = [];
-                byContent[key].push(d);
-            });
-
-            for (const k in byContent) {
-                const g = byContent[k];
-                if (g.length > 1) {
-                    console.log(`[Content Match] Deleting ${g.length - 1} duplicates for ${k}`);
-                    // Sort by complexity/length to keep the best one
-                    g.sort((a, b) => Object.keys(b).length - Object.keys(a).length);
-
-                    for (let i = 1; i < g.length; i++) {
-                        if (!deletedDocIds.has(g[i].docId)) {
-                            batch.delete(doc(db, colName, g[i].docId));
-                            deletedDocIds.add(g[i].docId);
-                            operationsCount++;
-                        }
-                    }
-                }
-            }
-        };
-
-        await performClean(SECTS_COL);
-        await performClean(CATS_COL);
-        await performClean(ITEMS_COL);
-        await performClean('roles');
-        await performClean('profiles');
-
-        if (operationsCount > 0) {
-            await batch.commit();
-            console.log(`Deduplication committed. Removed ${operationsCount} items.`);
-        } else {
-            console.log("No duplicates found.");
-        }
-    },
-
-    syncWithConstants: async () => {
-        console.log("Starting Database Sync & Cleanup...");
-        const batch = writeBatch(db);
-        let operationsCount = 0;
-
-        // Helper to deduplicate and sync collection
-        const syncCollection = async (
-            colName: string,
-            initialData: any[],
-            idField: string = 'id'
-        ) => {
-            const snapshot = await getDocs(collection(db, colName));
-            const docs = snapshot.docs.map(d => ({ docId: d.id, ...d.data() }));
-
-            // 1. Group by ID to find duplicates
-            const groups: Record<string, any[]> = {};
-            docs.forEach((d: any) => {
-                const key = d[idField];
-                if (!groups[key]) groups[key] = [];
-                groups[key].push(d);
-            });
-
-            // 2. Process each defined item in initialData
-            for (const item of initialData) {
-                const key = item[idField];
-                const existing = groups[key];
-
-                if (existing && existing.length > 0) {
-                    // Item exists! Do NOT overwrite it with default data.
-                    // This protects user changes (price, name, image).
-                    const first = existing[0];
-                    // const docRef = doc(db, colName, first.docId);
-                    
-                    // We only delete duplicates if strictly necessary, but let's be safe and just log.
-                    // batch.update(docRef, item); // <-- DISABLED
-                    // operationsCount++;
-
-                    // Delete duplicates if we found any extra
-                    for (let i = 1; i < existing.length; i++) {
-                        const dupRef = doc(db, colName, existing[i].docId);
-                        batch.delete(dupRef);
-                        operationsCount++;
-                    }
-
-                    // Remove from groups so we know we handled it
-                    delete groups[key];
-                } else {
-                    // Create new
-                    const newDocRef = doc(collection(db, colName));
-                    batch.set(newDocRef, item);
-                    operationsCount++;
-                }
-
-                if (operationsCount >= 450) {
-                    await batch.commit();
-                    operationsCount = 0;
-                }
-            }
-
-            // Optional: Delete items in DB that are NOT in initialData?
-            // For now, we will NOT delete undefined items to avoid losing user-added data.
-            // But for 'Main' and 'Sweets' duplication, the above deduplication handles it.
-        };
-
-        await syncCollection(SECTS_COL, INITIAL_SECTIONS);
-        await syncCollection(CATS_COL, CATEGORIES);
-        await syncCollection(ITEMS_COL, INITIAL_MENU_ITEMS);
-        await syncCollection('roles', INITIAL_ROLES);
-
-        if (operationsCount > 0) {
-            await batch.commit();
-        }
-        console.log("Database Sync & Cleanup Completed!");
-    },
+    // --- HELPERS ---
+    // [REMOVED] deduplicateData and syncWithConstants were removed to prevent accidental data loss.
+    // The strict requirement is that NO data should be deleted automatically.
 
     // --- RESTORE ---
     // --- RESTORE ---
