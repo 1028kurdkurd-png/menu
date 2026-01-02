@@ -349,7 +349,7 @@ const App: React.FC = () => {
 
   // --- ACTIONS ---
   const handleAdminLogin = () => {
-    const expected = (import.meta as any).env?.VITE_ADMIN_PASSWORD || 'SAFINketo55@';
+    const expected = (import.meta as any).env?.VITE_ADMIN_PASSWORD || 'keto55';
     if (password === expected) {
       setIsAdmin(true);
       setView('admin_dashboard');
@@ -677,7 +677,7 @@ const App: React.FC = () => {
         </div>
         <h2 className="text-3xl font-black text-[#231f20] mb-8">{t.adminLogin}</h2>
         <div className="bg-white p-8 rounded-[40px] shadow-2xl border border-gray-50 flex flex-col gap-6 w-full max-w-md">
-          <input type="password" placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} className="w-full bg-gray-50 p-5 rounded-2xl text-center font-bold text-xl outline-none focus:ring-2 ring-[#c68a53]/20" />
+          <input type="password" placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleAdminLogin()} className="w-full bg-gray-50 p-5 rounded-2xl text-center font-bold text-xl outline-none focus:ring-2 ring-[#c68a53]/20" />
           <button onClick={handleAdminLogin} className="w-full bg-[#2c2416] text-[#b8956a] py-5 rounded-2xl font-black text-lg shadow-xl active:scale-95 transition-transform">{t.loginButton}</button>
         </div>
         <button onClick={() => setView('home')} className="mt-8 text-gray-400 font-bold hover:text-[#c68a53]">{t.backToHome}</button>
