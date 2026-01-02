@@ -17,6 +17,38 @@ import { AdminView } from './components/admin/AdminLayout';
 
 import { menuService } from './services/menuService';
 import { autosave } from './services/autosave';
+// @ts-ignore
+import { useRegisterSW } from 'virtual:pwa-register/react';
+
+// Custom hook for Screen Wake Lock
+const useWakeLock = () => {
+  useEffect(() => {
+    let wakeLock: any = null;
+    const requestWakeLock = async () => {
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await (navigator as any).wakeLock.request('screen');
+          console.log('Wake Lock active');
+        }
+      } catch (err) {
+        console.error('Wake Lock failed:', err);
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        requestWakeLock();
+      }
+    };
+
+    requestWakeLock();
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      if (wakeLock) wakeLock.release();
+    };
+  }, []);
+};
 
 const App: React.FC = () => {
   // --- CORE STATE ---
@@ -57,6 +89,29 @@ const App: React.FC = () => {
   const [userOrders, setUserOrders] = useState<Order[]>([]);
   const [password, setPassword] = useState('');
   const [, setIsAdmin] = useState(false);
+  // Professional Features
+  useWakeLock();
+
+  // Auto-update logic
+  const {
+    needRefresh: [needRefresh, setNeedRefresh],
+    updateServiceWorker,
+  } = useRegisterSW({
+    onRegistered(r: any) {
+      console.log('SW Registered:', r);
+    },
+    onRegisterError(error: any) {
+      console.log('SW registration error', error);
+    },
+  });
+
+  // Automatically update when ready (Professional Kiosk Mode)
+  useEffect(() => {
+    if (needRefresh) {
+      console.log("New content available, auto-reloading...");
+      updateServiceWorker(true);
+    }
+  }, [needRefresh, updateServiceWorker]);
 
   // Recovery / Auto-fix state
   const [recoveryState, setRecoveryState] = useState<{ status: 'idle' | 'trying' | 'success' | 'failed'; attempts: number; message?: string }>({ status: 'idle', attempts: 0 });

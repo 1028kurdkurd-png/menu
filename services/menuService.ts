@@ -588,15 +588,15 @@ export const menuService = {
             // REMOVED: menuService.deduplicateData(); 
             // We should NOT be aggressively deleting data on startup. This causes user data loss.
 
+            // MOVED CHECK: We do NOT want to auto-seed on "empty" check because it might just be latency.
+            // Only seed if strictly requested or verified. 
+            // For now, we log but DO NOT ACTION.
             const snapshot = await getDocs(collection(db, ITEMS_COL));
             if (snapshot.empty) {
-                console.log("Database empty. Seeding initial data...");
-                await menuService.syncWithConstants();
+                console.warn("Database appears empty, but skipping auto-seed to protect potential existing data.");
+                // await menuService.syncWithConstants(); // <--- DISABLED TO PREVENT RESET
             } else {
-                console.log("Database already initialized. (User data preserved)");
-
-                // Optional: Check if we are missing essential roles or sections and only add those?
-                // For now, let's trust the existing data to avoid overwriting user edits.
+                console.log("Database initialized.");
             }
         } catch (error) {
             console.error("Error initializing data:", error);
@@ -725,16 +725,16 @@ export const menuService = {
                 const existing = groups[key];
 
                 if (existing && existing.length > 0) {
-                    // Update the first one
+                    // Item exists! Do NOT overwrite it with default data.
+                    // This protects user changes (price, name, image).
                     const first = existing[0];
-                    const docRef = doc(db, colName, first.docId);
+                    // const docRef = doc(db, colName, first.docId);
+                    
+                    // We only delete duplicates if strictly necessary, but let's be safe and just log.
+                    // batch.update(docRef, item); // <-- DISABLED
+                    // operationsCount++;
 
-                    // Only update if changed (naive check or just force update to ensure latest translations)
-                    // We force update to ensure translation fixes are applied
-                    batch.update(docRef, item);
-                    operationsCount++;
-
-                    // Delete duplicates
+                    // Delete duplicates if we found any extra
                     for (let i = 1; i < existing.length; i++) {
                         const dupRef = doc(db, colName, existing[i].docId);
                         batch.delete(dupRef);
