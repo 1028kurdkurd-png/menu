@@ -27,12 +27,12 @@ const ORDERS_COL = 'orders';
 export const menuService = {
     // --- AUTH HELPERS ---
     ensureAdmin: async () => {
-            const user = auth.currentUser;
-            if (!user) throw new Error('Not signed in');
-            const token = await getIdTokenResult(user, true);
-            const claims: any = token.claims || {};
-            if (claims.admin !== true) throw new Error('Insufficient permissions: admin claim required');
-            return true;
+        const user = auth.currentUser;
+        if (!user) throw new Error('Not signed in');
+        const token = await getIdTokenResult(user, true);
+        const claims: any = token.claims || {};
+        if (claims.admin !== true) throw new Error('Insufficient permissions: admin claim required');
+        return true;
     },
 
     // --- SUBSCRIPTIONS (Real-time) ---
@@ -178,7 +178,7 @@ export const menuService = {
         try {
             await menuService.ensureAdmin();
             const storage = getStorage();
-            const fileName = `backups/backup_${payload.meta.createdAt}_${payload.meta.checksum || Math.random().toString(36).slice(2,8)}.json`;
+            const fileName = `backups/backup_${payload.meta.createdAt}_${payload.meta.checksum || Math.random().toString(36).slice(2, 8)}.json`;
             const text = JSON.stringify(payload);
             const blob = new Blob([text], { type: 'application/json' });
             const ref = storageRef(storage, fileName);
@@ -418,7 +418,7 @@ export const menuService = {
                 if (onProgress) onProgress(Math.round((received / total) * 100));
             }
         }
-        const blob = new Blob(chunks);
+        const blob = new Blob(chunks as BlobPart[]);
         const text = await blob.text();
         if (onProgress) onProgress(100);
         return JSON.parse(text);
@@ -467,7 +467,6 @@ export const menuService = {
     // --- ORDERS ---
     placeOrder: async (order: any) => {
         const docRef = await addDoc(collection(db, ORDERS_COL), { ...order, createdAt: Date.now() });
-        try { window.dispatchEvent(new CustomEvent('mazin:update', { detail: { collection: ORDERS_COL, id: docRef.id, action: 'add' } })); } catch (e) { console.warn('mazin:update dispatch failed', e); }
         return docRef.id;
     },
 
@@ -481,7 +480,6 @@ export const menuService = {
 
     updateOrder: async (orderId: string, data: Partial<any>) => {
         await updateDoc(doc(db, ORDERS_COL, orderId), data);
-        try { window.dispatchEvent(new CustomEvent('mazin:update', { detail: { collection: ORDERS_COL, id: orderId, action: 'update' } })); } catch (e) { console.warn('mazin:update dispatch failed', e); }
     },
 
     // --- ACTIONS ---
@@ -491,8 +489,6 @@ export const menuService = {
         const snapshot = await getDocs(collection(db, ITEMS_COL));
         const order = snapshot.size; // Append to end
         const docRef = await addDoc(collection(db, ITEMS_COL), { ...item, order });
-        // Notify listeners about change
-        try { window.dispatchEvent(new CustomEvent('mazin:update', { detail: { collection: ITEMS_COL, id: docRef.id, action: 'add' } })); } catch (e) { console.warn('mazin:update dispatch failed', e); }
     },
 
     updateItem: async (id: number | string, data: Partial<MenuItem>) => {
@@ -506,7 +502,6 @@ export const menuService = {
         const docToUpdate = snapshot.docs.find(d => d.data().id === id);
         if (docToUpdate) {
             await updateDoc(doc(db, ITEMS_COL, docToUpdate.id), data);
-            try { window.dispatchEvent(new CustomEvent('mazin:update', { detail: { collection: ITEMS_COL, id: docToUpdate.id, action: 'update' } })); } catch (e) { console.warn('mazin:update dispatch failed', e); }
         }
     },
 
@@ -515,7 +510,6 @@ export const menuService = {
         const docToDelete = snapshot.docs.find(d => d.data().id === id);
         if (docToDelete) {
             await deleteDoc(doc(db, ITEMS_COL, docToDelete.id));
-            try { window.dispatchEvent(new CustomEvent('mazin:update', { detail: { collection: ITEMS_COL, id: docToDelete.id, action: 'delete' } })); } catch (e) { console.warn('mazin:update dispatch failed', e); }
         }
     },
 
@@ -528,12 +522,12 @@ export const menuService = {
     updateCategory: async (id: string, data: Partial<Category>) => {
         const snapshot = await getDocs(collection(db, CATS_COL));
         const d = snapshot.docs.find(doc => doc.data().id === id);
-        if (d) { await updateDoc(doc(db, CATS_COL, d.id), data); try { window.dispatchEvent(new CustomEvent('mazin:update', { detail: { collection: CATS_COL, id: d.id, action: 'update' } })); } catch (e) { console.warn('mazin:update dispatch failed', e); } }
+        if (d) { await updateDoc(doc(db, CATS_COL, d.id), data); }
     },
     deleteCategory: async (id: string) => {
         const snapshot = await getDocs(collection(db, CATS_COL));
         const d = snapshot.docs.find(doc => doc.data().id === id);
-        if (d) { await deleteDoc(doc(db, CATS_COL, d.id)); try { window.dispatchEvent(new CustomEvent('mazin:update', { detail: { collection: CATS_COL, id: d.id, action: 'delete' } })); } catch (e) { console.warn('mazin:update dispatch failed', e); } }
+        if (d) { await deleteDoc(doc(db, CATS_COL, d.id)); }
     },
 
     // Sections
@@ -545,7 +539,7 @@ export const menuService = {
     updateSection: async (id: string, data: Partial<Section>) => {
         const snapshot = await getDocs(collection(db, SECTS_COL));
         const d = snapshot.docs.find(doc => doc.data().id === id);
-        if (d) { await updateDoc(doc(db, SECTS_COL, d.id), data); try { window.dispatchEvent(new CustomEvent('mazin:update', { detail: { collection: SECTS_COL, id: d.id, action: 'update' } })); } catch (e) { console.warn('mazin:update dispatch failed', e); } }
+        if (d) { await updateDoc(doc(db, SECTS_COL, d.id), data); }
     },
     deleteSection: async (id: string) => {
         const snapshot = await getDocs(collection(db, SECTS_COL));
@@ -591,16 +585,18 @@ export const menuService = {
     // --- INITIALIZATION & SYNC ---
     initializeData: async () => {
         try {
-            // First, run deduplication to fix any "double buttons" issues
-            console.log("Checking for duplicates...");
-            await menuService.deduplicateData();
+            // REMOVED: menuService.deduplicateData(); 
+            // We should NOT be aggressively deleting data on startup. This causes user data loss.
 
             const snapshot = await getDocs(collection(db, ITEMS_COL));
             if (snapshot.empty) {
-                console.log("Database empty. Seeding data...");
+                console.log("Database empty. Seeding initial data...");
                 await menuService.syncWithConstants();
             } else {
-                console.log("Database already initialized.");
+                console.log("Database already initialized. (User data preserved)");
+
+                // Optional: Check if we are missing essential roles or sections and only add those?
+                // For now, let's trust the existing data to avoid overwriting user edits.
             }
         } catch (error) {
             console.error("Error initializing data:", error);
@@ -684,8 +680,8 @@ export const menuService = {
                         }
                     }
                 }
-}
-};
+            }
+        };
 
         await performClean(SECTS_COL);
         await performClean(CATS_COL);
@@ -777,58 +773,28 @@ export const menuService = {
     },
 
     // --- RESTORE ---
+    // --- RESTORE ---
     restoreData: async (data: { items: MenuItem[], categories: Category[], sections: Section[], profiles: Profile[], roles?: Role[] }) => {
-        // Simpler approach: Delete all first (in chunks), then Add all (in chunks).
+        console.log("restoreData called, delegating to replaceFromExport...");
 
-        const deleteCollection = async (colName: string) => {
-            const snapshot = await getDocs(collection(db, colName));
-            const chunks = [];
-            let currentBatch = writeBatch(db);
-            let counter = 0;
-
-            for (const d of snapshot.docs) {
-                currentBatch.delete(doc(db, colName, d.id));
-                counter++;
-                if (counter === 450) {
-                    chunks.push(currentBatch.commit());
-                    currentBatch = writeBatch(db);
-                    counter = 0;
-                }
-            }
-            if (counter > 0) chunks.push(currentBatch.commit());
-            await Promise.all(chunks);
+        // Wrap simple data into ExportPackage format
+        const payload: import('../types').ExportPackage = {
+            meta: {
+                version: '1.0.0',
+                createdAt: Date.now(),
+                checksum: 'restored-via-admin-ui'
+            },
+            items: data.items,
+            categories: data.categories,
+            sections: data.sections,
+            profiles: data.profiles,
+            roles: data.roles || []
         };
 
-        const addCollection = async (colName: string, items: any[]) => {
-            const chunks = [];
-            let currentBatch = writeBatch(db);
-            let counter = 0;
-
-            for (const item of items) {
-                const newRef = doc(collection(db, colName));
-                currentBatch.set(newRef, item);
-                counter++;
-                if (counter === 450) {
-                    chunks.push(currentBatch.commit());
-                    currentBatch = writeBatch(db);
-                    counter = 0;
-                }
-            }
-            if (counter > 0) chunks.push(currentBatch.commit());
-            await Promise.all(chunks);
-        };
-
-        await deleteCollection(ITEMS_COL);
-        await deleteCollection(CATS_COL);
-        await deleteCollection(SECTS_COL);
-        await deleteCollection('profiles');
-        await deleteCollection('roles');
-
-        await addCollection(SECTS_COL, data.sections);
-        await addCollection(CATS_COL, data.categories);
-        await addCollection(ITEMS_COL, data.items);
-if (data.profiles) await addCollection('profiles', data.profiles);
-        if (data.roles) await addCollection('roles', data.roles);
+        const result = await menuService.replaceFromExport(payload);
+        if (!result.success) {
+            throw new Error(result.error || "Restore failed");
+        }
     }
 };
 

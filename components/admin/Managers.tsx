@@ -33,29 +33,34 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ categories, se
     const handleMoveCategory = (index: number, direction: 'up' | 'down') => {
         const sortedCategories = [...categories].sort((a, b) => (a.order || 0) - (b.order || 0));
         if (direction === 'up' && index > 0) {
-            // Swap orders
             const current = sortedCategories[index];
             const prev = sortedCategories[index - 1];
-            // Swap logic: if they have order, swap. If not, assign index.
-            // Best approach: Re-assign orders for all based on current index, then swap.
-            // Actually, simplest is to assume the array passed in `categories` is ALREADY sorted by service
-            // But to be safe, let's use the sorted array index
             const tempOrder = current.order ?? index;
             const prevOrder = prev.order ?? (index - 1);
-
-            // Just swap their orders in DB
             onUpdate(current.id, { order: prevOrder });
             onUpdate(prev.id, { order: tempOrder });
-
         } else if (direction === 'down' && index < sortedCategories.length - 1) {
             const current = sortedCategories[index];
             const next = sortedCategories[index + 1];
             const tempOrder = current.order ?? index;
             const nextOrder = next.order ?? (index + 1);
-
             onUpdate(current.id, { order: nextOrder });
             onUpdate(next.id, { order: tempOrder });
         }
+    };
+
+    // Move to arbitrary position (0-based)
+    const handleMoveTo = (fromIndex: number, toIndex: number) => {
+        const sorted = [...categories].sort((a, b) => (a.order || 0) - (b.order || 0));
+        if (toIndex < 0) toIndex = 0;
+        if (toIndex >= sorted.length) toIndex = sorted.length - 1;
+        const item = sorted.splice(fromIndex, 1)[0];
+        sorted.splice(toIndex, 0, item);
+        // Reassign orders sequentially
+        sorted.forEach((c, i) => {
+            const newOrder = i;
+            if ((c.order ?? 0) !== newOrder) onUpdate(c.id, { order: newOrder });
+        });
     };
 
     return (
@@ -70,7 +75,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ categories, se
             </button>
 
             <div className="grid grid-cols-1 gap-4">
-                {categories.map((cat, idx) => {
+                {[...categories].sort((a, b) => (a.order || 0) - (b.order || 0)).map((cat, idx) => {
                     const itemCount = items.filter(i => i.categoryId === cat.id).length;
                     return (
                         <div key={cat.id} className={`card p-6 ${cat.isActive === false ? 'border-red-100 bg-red-50/10' : ''} shadow-sm transition-all`}>
@@ -163,6 +168,21 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ categories, se
                                             </button>
                                         )}
 
+                                        <div className="flex items-center gap-3">
+                                            <label className="text-xs text-gray-500">Position</label>
+                                            <input
+                                                type="number"
+                                                min={1}
+                                                max={categories.length}
+                                                value={idx + 1}
+                                                onChange={(e) => {
+                                                    const v = Number(e.target.value) - 1;
+                                                    if (!Number.isNaN(v)) handleMoveTo(idx, v);
+                                                }}
+                                                className="w-16 bg-white border rounded px-2 py-1 text-sm"
+                                            />
+                                        </div>
+
                                         <button onClick={() => { if (confirm(t.deleteConfirm)) onDelete(cat.id) }} className="w-10 h-10 flex items-center justify-center bg-red-50 text-red-500 rounded-xl hover:bg-red-500 hover:text-white transition-colors">
                                             <Trash2 size={16} />
                                         </button>
@@ -172,7 +192,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ categories, se
                         </div>
                     );
                 })}
-
+*** End Replace String(s) Successful.***
                 {mediaModalId && (
                     <div className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
                         <div className="bg-white rounded-[30px] w-full max-w-4xl h-[80vh] overflow-hidden relative shadow-2xl">

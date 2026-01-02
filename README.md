@@ -47,6 +47,8 @@ Notes:
   - Quick manual remedies: visit the site with `?force_sw_fix=1` (forces remediation) or open DevTools Console and run `__runAutoFix(true)` to force a cleanup and reload.
   - If you use `run-chrome.bat` to open Chrome, it previously had a hard-coded path that could start the server in the wrong location; the script has been fixed to use the script directory so it reliably runs from the project root.
 - The app now includes an offline Outbox (IndexedDB) to queue failed backup uploads and retry them when the browser is back online. You can see pending syncs in the app UI and trigger a manual sync.
+
+- Admin: Auto-backup and restore — the Admin Dashboard shows a live auto-backup status and the Backups page supports restoring from cloud and local auto-backups. See `MONITORING.md` for details and recovery steps.
 - A new custom service worker `src/sw.ts` (injectManifest) implements a `/sync/backup` route with Workbox Background Sync; to complete background uploads when the page is closed you should implement a server-side `/sync/backup` endpoint or implement upload logic in the SW that can talk to Firebase Storage securely.
 - If automatic fixes fail and `AUTO_FIX=true`, it will attempt to open Chrome with a temporary profile (incognito + no extensions) to bypass local caches; if network isolation prevents LAN access it will fall back to `ngrok` and print a public URL
 

@@ -32,18 +32,16 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       VitePWA({
-        strategies: 'injectManifest',
-        srcDir: 'src',
-        filename: 'sw.js',
-        injectManifest: {
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpeg,jpg}']
-        },
+        strategies: 'generateSW', // Changed from injectManifest to allow auto-generation
+        // srcDir: 'src', // Not needed for generateSW
+        // filename: 'sw.js', // Not needed for generateSW unless we want to override output name
+
         // Register type: use 'prompt' by default to avoid unexpected SW registration in non-prod environments.
         // To enable automatic SW registration in production, set VITE_ENABLE_SW=true in your environment.
-        registerType: env.VITE_ENABLE_SW === 'true' ? 'autoUpdate' : 'prompt',
+        registerType: 'autoUpdate', // Using autoUpdate for "professional" seamless updates
         manifestFilename: 'manifest.json',
         // Disable service worker in dev by default to avoid precache issues; set PWA_DEV=true to enable in dev
-        devOptions: { enabled: env.PWA_DEV === 'true' },
+        devOptions: { enabled: true }, // Enable in dev for testing
         includeAssets: ['mazinlogo.jpeg', 'assets/*.png', 'assets/*.svg'],
         manifest: {
           name: 'Mazin For Keto Menu',
@@ -134,7 +132,8 @@ export default defineConfig(({ mode }) => {
                 cacheableResponse: {
                   statuses: [0, 200]
                 }
-              }            },
+              }
+            },
             {
               // Network-first for Firestore REST/gRPC endpoints to prefer fresh data but allow fallback
               urlPattern: /^https:\/\/firestore\.googleapis\.com\/.*$/i,
@@ -145,7 +144,8 @@ export default defineConfig(({ mode }) => {
                 cacheableResponse: {
                   statuses: [0, 200]
                 }
-              }            }
+              }
+            }
           ]
         }
       })

@@ -480,18 +480,20 @@ export const INITIAL_SECTIONS: import('./types').Section[] = [
 ];
 
 export const CATEGORIES: Category[] = [
-  // Sweets Sect
-  { id: 'drinks', sectionId: 'sweets', image: '', translations: { ku: 'خواردنەوەکان', ar: 'مشروبات', fa: 'نوشیدنی‌ها', en: 'DRINKS' } },
-  { id: 'sweets', sectionId: 'sweets', image: '', translations: { ku: 'شیرینیەکانی کیتۆ', ar: 'حلويات كيتو', fa: 'شیرینی کیتو', en: 'KETO SWEETS' } },
-  { id: 'ice_cream', sectionId: 'sweets', image: '', translations: { ku: 'ئایسکرێمی کیتۆ', ar: 'آيس كريم كيتو', fa: 'بستنی کیتو', en: 'KETO ICE CREAM' } },
+  // Sweets Sect (ordered per request)
+  { id: 'drinks', sectionId: 'sweets', order: 0, image: '', translations: { ku: 'خواردنەوەکانی کیتۆ', ar: 'مشروبات', fa: 'نوشیدنی‌ها', en: 'DRINKS' } },
+  { id: 'sweets', sectionId: 'sweets', order: 1, image: '', translations: { ku: 'شیرینیەکانی کیتۆ', ar: 'حلويات كيتو', fa: 'شیرینی کیتو', en: 'KETO SWEETS' } },
+  { id: 'ice_cream', sectionId: 'sweets', order: 2, image: '', translations: { ku: 'ئایسکرێمەکانی کیتۆ', ar: 'آيس كريم كيتو', fa: 'بستنی کیتو', en: 'KETO ICE CREAM' } },
 
-  // Main Sect
-  { id: 'soup', sectionId: 'main', image: '', translations: { ku: 'شۆربا', ar: 'شوربة', fa: 'سوپ', en: 'SOUP' } },
-  { id: 'salads', sectionId: 'main', image: '', translations: { ku: 'زەڵاتەکان', ar: 'سلطات', fa: 'سالاد', en: 'SALADS' } },
-  { id: 'main_dishes', sectionId: 'main', image: '', translations: { ku: 'ژەمە سەرەکیەکان', ar: 'وجبات رئيسية', fa: 'غذاهای اصلی', en: 'MAIN DISHES' } },
-  { id: 'burger', sectionId: 'main', image: '', translations: { ku: 'بەرگری کیتۆ', ar: 'برجر كيتو', fa: 'برگر کیتو', en: 'KETO BURGER' } },
-  { id: 'pizza', sectionId: 'main', image: '', translations: { ku: 'پیزای بادەم', ar: 'بيتزا اللوز', fa: 'پیتزا بادام', en: 'ALMOND PIZZA' } },
-  { id: 'grilled', sectionId: 'main', image: '', translations: { ku: 'برژاوەکان', ar: 'مشويات', fa: 'کبابی', en: 'GRILLED' } }
+  // Main Sect (explicit order: Soup, Salads, Appetizers, Grilled, Main Dishes, Keto Burger, Almond Pizza, Market)
+  { id: 'soup', sectionId: 'main', order: 0, image: '', translations: { ku: 'شۆربا', ar: 'شوربة', fa: 'سوپ', en: 'SOUP' } },
+  { id: 'salads', sectionId: 'main', order: 1, image: '', translations: { ku: 'زەڵاتەکان', ar: 'سلطات', fa: 'سالاد', en: 'SALADS' } },
+  { id: 'appetizers', sectionId: 'main', order: 2, image: '', translations: { ku: 'پێش خواردن', ar: 'مقبلات', fa: 'پیش غذا', en: 'APPETIZERS' } },
+  { id: 'grilled', sectionId: 'main', order: 3, image: '', translations: { ku: 'برژاوەکان', ar: 'مشويات', fa: 'کبابی', en: 'GRILLED' } },
+  { id: 'main_dishes', sectionId: 'main', order: 4, image: '', translations: { ku: 'ژەمەسەریەکان', ar: 'وجبات رئيسية', fa: 'غذاهای اصلی', en: 'MAIN DISHES' } },
+  { id: 'burger', sectionId: 'main', order: 5, image: '', translations: { ku: 'بەرگەری کیتۆ', ar: 'برجر كيتو', fa: 'برگر کیتو', en: 'KETO BURGER' } },
+  { id: 'pizza', sectionId: 'main', order: 6, image: '', translations: { ku: 'پیتزای بادەم', ar: 'بيتزا اللوز', fa: 'پیتزا بادام', en: 'ALMOND PIZZA' } },
+  { id: 'market', sectionId: 'main', order: 7, image: '', translations: { ku: 'ماڕکێت', ar: 'سوق', fa: 'مارکت', en: 'MARKET' } },
 ];
 
 export const INITIAL_ROLES: import('./types').Role[] = [

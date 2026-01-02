@@ -12,6 +12,12 @@ const AdminBackups: React.FC = () => {
   const [downloadProgress, setDownloadProgress] = useState<number | null>(null);
   const [actionProgressText, setActionProgressText] = useState<string | null>(null);
   const [creatingBackup, setCreatingBackup] = useState(false);
+  const [localAutoMeta, setLocalAutoMeta] = useState<any | null>(() => {
+    try { return JSON.parse(localStorage.getItem('mazen:latestAutoBackup') || 'null'); } catch (e) { return null; }
+  });
+  const [localAutoPayload, setLocalAutoPayload] = useState<any | null>(() => {
+    try { return JSON.parse(localStorage.getItem('mazen:latestAutoBackupPayload') || 'null'); } catch (e) { return null; }
+  });
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
   const [preBackupEnabled, setPreBackupEnabled] = useState(true);
   const [lastPreSnapshot, setLastPreSnapshot] = useState<any | null>(null);
@@ -46,7 +52,16 @@ const AdminBackups: React.FC = () => {
       setLoading(false);
     };
     load();
-    return () => { mounted = false; };
+
+    const handler = () => {
+      try {
+        setLocalAutoMeta(JSON.parse(localStorage.getItem('mazen:latestAutoBackup') || 'null'));
+        setLocalAutoPayload(JSON.parse(localStorage.getItem('mazen:latestAutoBackupPayload') || 'null'));
+      } catch (e) { }
+    };
+    window.addEventListener('mazin:backup', handler);
+
+    return () => { mounted = false; window.removeEventListener('mazin:backup', handler); };
   }, []);
 
   const download = async (b: any) => {
@@ -245,6 +260,46 @@ const AdminBackups: React.FC = () => {
           Upload JSON
           <input ref={fileInputRef} onChange={handleFileUpload} type="file" accept=".json,application/json" className="hidden" />
         </label>
+
+        {/* Local auto-backup (if present) */}
+        {localAutoMeta && (
+          <div className="p-3 border rounded bg-yellow-50 flex items-center justify-between w-full">
+            <div>
+              <div className="font-bold">Local Auto-backup {localAutoMeta?.meta?.version ? `• v${localAutoMeta.meta.version}` : ''}</div>
+              <div className="text-xs text-gray-600">{localAutoMeta?.timestamp ? new Date(localAutoMeta.timestamp).toLocaleString() : ''}</div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button onClick={() => {
+                if (!localAutoPayload) { alert('No local payload stored.'); return; }
+                setSelected({ id: 'local', meta: localAutoPayload.meta, payload: localAutoPayload });
+              }} className="px-3 py-1 bg-white border rounded">Preview</button>
+
+              <button onClick={() => {
+                if (!localAutoPayload) { alert('No local payload stored.'); return; }
+                const p = localAutoPayload;
+                const fileName = `local-auto-backup_${new Date(p.meta.createdAt).toISOString().replace(/[:.]/g,'-')}_v${p.meta.version}.json`;
+                const text = JSON.stringify(p, null, 2);
+                const blob = new Blob([text], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a'); a.href = url; a.download = fileName; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+              }} className="px-3 py-1 bg-white border rounded">Download</button>
+
+              <button onClick={async () => {
+                if (!localAutoPayload) { alert('No local payload stored.'); return; }
+                if (!confirm('Restore from local auto-backup (REPLACE)? This will replace current menu.')) return;
+                if (preBackupEnabled) { setActionProgressText('Creating pre-restore snapshot...'); try { await menuService.preRestoreBackup(); } catch(e) { console.warn('Pre-snapshot failed', e); } }
+                setIsRestoring(true);
+                try {
+                  const res = await menuService.replaceFromExport(localAutoPayload);
+                  if (res && res.success) alert('Replace successful'); else alert('Replace failed');
+                } catch (e) { console.error('Restore failed', e); alert('Restore failed'); }
+                finally { setIsRestoring(false); setActionProgressText(null); }
+              }} className="px-3 py-1 bg-red-600 text-white rounded">Restore</button>
+            </div>
+          </div>
+        )}
+
         {actionProgressText && (
           <div className="flex items-center gap-2 text-sm text-gray-600">
             <div>{actionProgressText}</div>

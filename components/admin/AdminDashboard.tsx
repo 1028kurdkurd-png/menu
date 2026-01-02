@@ -4,6 +4,7 @@ import { MenuItem, Category, TranslationStrings } from '../../types';
 import ProgressBar from '../common/ProgressBar';
 import { menuService } from '../../services/menuService';
 import AdminOrders from './AdminOrders';
+import { autosave } from '../../services/autosave';
 const ImportPreview = React.lazy(() => import('./ImportPreview'));
 const AdminBackups = React.lazy(() => import('./AdminBackups'));
 
@@ -24,6 +25,16 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ items, categories, t })
     const [isExporting, setIsExporting] = React.useState(false);
     const [exportProgress, setExportProgress] = React.useState<number | null>(null);
     const [showBackups, setShowBackups] = React.useState(false);
+    const [autoCfg, setAutoCfg] = React.useState(() => autosave.getConfig());
+    const [backupStatus, setBackupStatus] = React.useState<{status:string; error?:string; meta?:any; timestamp?:number} | null>(() => {
+        try { return JSON.parse(localStorage.getItem('mazen:autoBackup:status') || 'null'); } catch (e) { return null; }
+    });
+
+    React.useEffect(() => {
+        const handler = (e: any) => setBackupStatus(e?.detail || null);
+        window.addEventListener('mazin:backup', handler as EventListener);
+        return () => window.removeEventListener('mazin:backup', handler as EventListener);
+    }, []);
 
     const handleExport = async () => {
         if (isExporting) return null;
@@ -96,28 +107,20 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ items, categories, t })
                     </div>
 
                     <div className="flex items-center gap-3">
-                    <button onClick={handleExport} disabled={isExporting} className="px-4 py-2 bg-[#231f20] text-[#c68a53] rounded-lg font-bold shadow-sm hover:shadow-md">
-                        {isExporting ? 'Exporting...' : t.exportJSON || 'Export JSON'}
-                    </button>
-                    <div className="ml-2">
-                        {/* Import preview component */}
-                        {/** ImportPreview is dynamically imported to keep admin bundle small */}
-                        <React.Suspense fallback={<div className="text-sm text-gray-400">Loading...</div>}>
-                            <ImportPreview onImported={(report) => { alert('Import applied. See console for report.'); console.log('Import report', report); }} />
-                        </React.Suspense>
+                        <div className="ml-4">
+                            <button onClick={() => setShowBackups(s => !s)} className="px-4 py-2 bg-white border rounded">{showBackups ? 'Hide Backups' : 'Show Backups'}</button>
+                        </div>
+                        <div className="ml-4">
+                            {exportProgress !== null ? (
+                                <div className="space-y-2">
+                                    <div className="text-sm text-gray-500">Uploading backup</div>
+                                    <ProgressBar percent={exportProgress} height={8} />
+                                </div>
+                            ) : isExporting ? (
+                                <div className="text-sm text-gray-500">Preparing backup...</div>
+                            ) : null}
+                        </div>
                     </div>
-                    <div className="ml-4 w-56">
-                        {exportProgress !== null ? (
-                            <div className="space-y-2">
-                                <div className="text-sm text-gray-500">Uploading backup</div>
-                                <ProgressBar percent={exportProgress} height={8} />
-                            </div>
-                        ) : null}
-                    </div>
-                    <div className="ml-4">
-                        <button onClick={() => setShowBackups(s => !s)} className="px-4 py-2 bg-white border rounded">{showBackups ? 'Hide Backups' : 'Show Backups'}</button>
-                    </div>
-                </div>
             </div>
 
             {showBackups && (
@@ -158,37 +161,60 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ items, categories, t })
                 <div className="bg-white p-8 rounded-[30px] shadow-sm border border-gray-100 flex flex-col gap-4">
                     <h3 className="font-bold text-lg mb-2 text-[#231f20]">Export / Import</h3>
                     <p className="text-gray-500 text-sm mb-4">Download a full JSON backup of your menu and profiles, or restore from a JSON file.</p>
-                    <div className="flex items-center gap-3">
-                        <button onClick={handleExport} disabled={isExporting || exportProgress !== null} className="flex items-center gap-2 px-4 py-3 bg-[#231f20] text-[#c68a53] rounded-xl font-bold disabled:opacity-60">
-                            <Download /> Export JSON
-                        </button>
+                    <div className="flex flex-col gap-3">
+                        <div className="flex items-center gap-3">
+                            <button onClick={handleExport} disabled={isExporting || exportProgress !== null} className="flex items-center gap-2 px-4 py-3 bg-[#231f20] text-[#c68a53] rounded-xl font-bold disabled:opacity-60">
+                                <Download /> Backup (Export)
+                            </button>
 
-                        <button onClick={handleQuickExport} disabled={isExporting || exportProgress !== null} className="flex items-center gap-2 px-4 py-3 bg-green-600 text-white rounded-xl font-bold disabled:opacity-60">
-                            Quick Test Export
-                        </button>
-
-                        <label className="flex items-center gap-2 px-4 py-3 bg-gray-100 rounded-xl cursor-pointer">
-                            <UploadCloud />
-                            <input type="file" accept="application/json" onChange={async (e) => {
-                                const f = e.target.files?.[0];
-                                if (!f) return;
-                                try {
-                                    const raw = await f.text();
-                                    const parsed = JSON.parse(raw);
-                                    if (!parsed.items || !parsed.categories || !parsed.sections) {
-                                        alert('Invalid JSON structure.');
-                                        return;
+                            <label className="flex items-center gap-2 px-4 py-3 bg-gray-100 rounded-xl cursor-pointer">
+                                <UploadCloud />
+                                <input type="file" accept="application/json" onChange={async (e) => {
+                                    const f = e.target.files?.[0];
+                                    if (!f) return;
+                                    try {
+                                        const raw = await f.text();
+                                        const parsed = JSON.parse(raw);
+                                        if (!parsed.items || !parsed.categories || !parsed.sections) {
+                                            if (!confirm('File does not look like a full export. Continue?')) return;
+                                        }
+                                        if (!confirm('Restoring will replace current menu, categories, sections and profiles. Proceed?')) return;
+                                        // Create a pre-restore snapshot
+                                        try { await menuService.preRestoreBackup(); } catch (e) { console.warn('Pre-restore snapshot failed', e); }
+                                        // Use replaceFromExport to replace all data
+                                        await menuService.replaceFromExport(parsed);
+                                        alert('Restore completed.');
+                                    } catch (err) {
+                                        console.error(err);
+                                        alert('Restore failed. See console for details.');
                                     }
-                                    if (!confirm('Restoring will replace current menu, categories, sections and profiles. Proceed?')) return;
-                                    await menuService.restoreData({ items: parsed.items || [], categories: parsed.categories || [], sections: parsed.sections || [], profiles: parsed.profiles || [], roles: parsed.roles || [] });
-                                    alert('Import completed.');
-                                } catch (err) {
-                                    console.error(err);
-                                    alert('Import failed.');
-                                }
-                            }} style={{ display: 'none' }} />
-                            Import JSON
-                        </label>
+                                }} style={{ display: 'none' }} />
+                                Restore (Upload JSON)
+                            </label>
+                        </div>
+
+                        <div className="flex items-center gap-3">
+                            <label className="flex items-center gap-2">
+                                <input type="checkbox" checked={Boolean(autoCfg.enabled)} onChange={(e) => { autosave.setConfig({ enabled: e.target.checked }); setAutoCfg(autosave.getConfig()); }} /> Auto-backup
+                            </label>
+
+                            <label className="flex items-center gap-2">
+                                <input type="checkbox" checked={Boolean(autoCfg.upload)} onChange={(e) => { autosave.setConfig({ upload: e.target.checked }); setAutoCfg(autosave.getConfig()); }} /> Upload backups to cloud
+                            </label>
+
+                            <button onClick={async () => { await autosave.triggerNow(); alert('Auto-backup run requested'); }} className="ml-auto px-4 py-2 bg-white/10 rounded-lg">Run backup now</button>
+                        </div>
+
+                        <div className="text-xs text-gray-400">
+                            <div>Last auto-backup: {autosave.lastRun() ? new Date(autosave.lastRun()!).toLocaleString() : 'Never'}</div>
+                            <div className="mt-1 flex items-center gap-3">
+                                <div className={`text-sm font-semibold ${backupStatus?.status==='error' ? 'text-red-600' : backupStatus?.status==='running' ? 'text-yellow-600' : 'text-green-600'}`}>
+                                    {backupStatus ? `${backupStatus.status.toUpperCase()}${backupStatus.timestamp ? ' • ' + new Date(backupStatus.timestamp).toLocaleString() : ''}` : 'No status'}
+                                </div>
+                                {backupStatus?.error && <div className="text-xs text-red-500 truncate">Error: {backupStatus.error}</div>}
+                                {backupStatus?.meta?.version && <div className="text-xs text-gray-400">v{backupStatus.meta.version}</div>}
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -197,6 +223,24 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ items, categories, t })
             <div className="mt-6 bg-white p-6 rounded-[30px] shadow-sm border border-gray-100">
                 <AdminOrders menuItems={items} />
             </div>
+
+            {/* Backup error toast */}
+            {backupStatus?.status === 'error' && (
+                <div className="fixed bottom-6 right-6 z-50 max-w-sm w-full">
+                    <div className="bg-white border border-red-200 shadow-md rounded-lg p-4 flex items-start gap-3">
+                        <div className="flex-shrink-0 text-red-600 font-bold">Error</div>
+                        <div className="flex-1">
+                            <div className="text-sm text-gray-700 font-semibold">Auto-backup failed</div>
+                            <div className="text-xs text-gray-500 mt-1 truncate">{backupStatus.error || 'Unknown error'}</div>
+                            <div className="mt-2 flex items-center gap-2">
+                                <button onClick={() => { setShowBackups(true); }} className="px-3 py-1 bg-red-50 text-red-700 rounded text-xs">Open backups</button>
+                                <button onClick={async () => { await autosave.triggerNow(); alert('Auto-backup retried'); }} className="px-3 py-1 bg-white border rounded text-xs">Retry backup</button>
+                            </div>
+                        </div>
+                        <button onClick={() => { try { localStorage.removeItem('mazen:autoBackup:status'); setBackupStatus(null); } catch(e){} }} className="text-gray-400 ml-3">✕</button>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

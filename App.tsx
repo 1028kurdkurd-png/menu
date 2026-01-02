@@ -16,6 +16,7 @@ import MediaLibrary from './components/admin/MediaLibrary';
 import { AdminView } from './components/admin/AdminLayout';
 
 import { menuService } from './services/menuService';
+import { autosave } from './services/autosave';
 
 const App: React.FC = () => {
   // --- CORE STATE ---
@@ -43,7 +44,7 @@ const App: React.FC = () => {
     try {
       let id = localStorage.getItem('mazin_device_id');
       if (!id) {
-        id = (crypto as any).randomUUID ? (crypto as any).randomUUID() : `dev-${Date.now()}-${Math.random().toString(36).slice(2,9)}`;
+        id = (crypto as any).randomUUID ? (crypto as any).randomUUID() : `dev-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
         localStorage.setItem('mazin_device_id', id);
       }
       return id;
@@ -180,6 +181,14 @@ const App: React.FC = () => {
     try { localStorage.setItem('mazin_lang', lang); } catch (e) { /* ignore */ }
   }, [lang]);
 
+  // Start autosave service to listen for changes and perform backups
+  useEffect(() => {
+    try {
+      autosave.start();
+    } catch (e) { console.warn('Failed to start autosave', e); }
+    return () => { try { autosave.stop(); } catch (e) { } };
+  }, []);
+
   // Auto-load user's orders when opening the cart
   useEffect(() => {
     let cancelled = false;
@@ -279,40 +288,9 @@ const App: React.FC = () => {
   }, []);
 
   // --- LIVE UPDATE HANDLER: respond to 'mazin:update' events ---
-  useEffect(() => {
-    let timeout: any = null;
-    const handler = async (e: Event & { detail?: any }) => {
-      const c = (e as any)?.detail?.collection;
-      clearTimeout(timeout);
-      timeout = setTimeout(async () => {
-        try {
-          if (!c) {
-            const [its, cats, secs] = await Promise.all([menuService.fetchItems(), menuService.fetchCategories(), menuService.fetchSections()]);
-            setMenuItems(its);
-            setCategories(cats);
-            setSections(secs);
-          } else if (c === 'menuItems') {
-            const its = await menuService.fetchItems(); setMenuItems(its);
-          } else if (c === 'categories') {
-            const cats = await menuService.fetchCategories(); setCategories(cats);
-          } else if (c === 'sections') {
-            const secs = await menuService.fetchSections(); setSections(secs);
-          } else if (c === 'profiles') {
-            const profs = await menuService.fetchProfiles(); setProfiles(profs);
-          } else if (c === 'roles') {
-            const rs = await menuService.fetchRoles(); setRoles(rs);
-          }
-        } catch (err) {
-          console.warn('mazin:update handler failed', err);
-        }
-      }, 150);
-    };
-    window.addEventListener('mazin:update', handler as EventListener);
-    return () => {
-      window.removeEventListener('mazin:update', handler as EventListener);
-      if (timeout) clearTimeout(timeout);
-    };
-  }, []);
+  // --- LIVE UPDATE HANDLER ---
+  // REMOVED: efficient Firestore subscriptions (onSnapshot) handle all real-time updates automatically.
+  // Manual re-fetching via 'mazin:update' is redundant and slower.
 
   // --- ACTIONS ---
   const handleAdminLogin = () => {
@@ -335,21 +313,24 @@ const App: React.FC = () => {
     menuService.updateItem(id, patch);
   };
 
-  const addItem = (item: MenuItem) => {
-    // Generate a random ID if not present? 
-    // Types say id is number. We should probably just use Date.now() for unique numeric ID
-    const newItem = { ...item, id: Date.now() };
-    menuService.addItem(newItem);
+  const addItem = async (item: MenuItem) => {
+    try {
+      const newItem = { ...item, id: Date.now() };
+      await menuService.addItem(newItem);
 
-    // Construct detailed message
-    const cat = categories.find(c => c.id === item.categoryId);
-    const sec = sections.find(s => s.id === cat?.sectionId);
-    const itemName = item.translations[lang]?.name || 'Item';
-    const catName = cat?.translations[lang] || 'Category';
-    const secName = sec?.translations[lang] || 'Section';
+      // Construct detailed message
+      const cat = categories.find(c => c.id === item.categoryId);
+      const sec = sections.find(s => s.id === cat?.sectionId);
+      const itemName = item.translations[lang]?.name || 'Item';
+      const catName = cat?.translations[lang] || 'Category';
+      const secName = sec?.translations[lang] || 'Section';
 
-    alert(`${t.itemAdded}\n"${itemName}" -> ${catName} (${secName})`);
-    setAdminView('admin_items');
+      alert(`${t.itemAdded}\n"${itemName}" -> ${catName} (${secName})`);
+      setAdminView('admin_items');
+    } catch (e) {
+      console.error("Failed to add item", e);
+      alert("Failed to add item: " + String(e));
+    }
   };
 
   const deleteItem = (id: number) => {
@@ -427,6 +408,31 @@ const App: React.FC = () => {
       return item.translations[lang]?.name?.toLowerCase().includes(query);
     });
   }, [lang, selectedCategoryId, searchQuery, menuItems]);
+
+  // Ensure 'Main' section appears before 'Dessert' where both exist (matching by common keywords in any translation)
+  const displaySections = useMemo(() => {
+    if (!sections || sections.length === 0) return sections;
+    const findByKeywords = (s: Section, keywords: string[]) => {
+      return Object.values(s.translations).some((v: any) => {
+        if (!v) return false;
+        const low = (typeof v === 'string' ? v : '').toLowerCase();
+        return keywords.some(k => low.includes(k));
+      });
+    };
+    const dessertKeywords = ['dessert', 'شیر', 'شیرینی', 'desserts', 'sweet'];
+    const mainKeywords = ['main', 'سەرەکی', 'سەر'];
+    const idxDessert = sections.findIndex(s => findByKeywords(s, dessertKeywords));
+    const idxMain = sections.findIndex(s => findByKeywords(s, mainKeywords));
+    if (idxDessert === -1 || idxMain === -1) return sections;
+    // If Main is already before Dessert, leave as-is
+    if (idxMain < idxDessert) return sections;
+    const mainSec = sections[idxMain];
+    const dessertSec = sections[idxDessert];
+    const others = sections.filter(s => s.id !== mainSec.id && s.id !== dessertSec.id);
+    const insertPos = Math.min(idxMain, idxDessert);
+    const result = [...others.slice(0, insertPos), mainSec, dessertSec, ...others.slice(insertPos)];
+    return result;
+  }, [sections]);
 
   const addToCart = useCallback((id: number) => {
     setCart(prev => {
@@ -641,7 +647,7 @@ const App: React.FC = () => {
 
       {/* HEADER */}
       <header className="relative z-20">
-          <div className="poly-bg h-44 sm:h-56 md:h-72 flex flex-col items-center justify-center pt-6 px-4 sm:px-8 md:px-12 shadow-md relative overflow-hidden">
+        <div className="poly-bg h-44 sm:h-56 md:h-72 flex flex-col items-center justify-center pt-6 px-4 sm:px-8 md:px-12 shadow-md relative overflow-hidden">
           {/* Decorative Circles */}
           <div className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
             <div className="absolute top-[-10%] left-[-10%] w-64 h-64 border border-[#c68a53] rounded-full"></div>
@@ -694,7 +700,7 @@ const App: React.FC = () => {
           </div>
 
           <div className="flex gap-3 mt-8 bg-gray-50 p-1.5 rounded-[22px] border border-gray-100 overflow-x-auto">
-            {sections.map(section => (
+            {displaySections.map(section => (
               <button
                 key={section.id}
                 onClick={() => { setActiveSectionId(section.id); setView('home'); setSelectedCategoryId(null); }}
@@ -901,7 +907,7 @@ const App: React.FC = () => {
                         <div className="flex-1">
                           <h3 className="text-2xl sm:text-3xl font-black text-[#231f20] leading-tight mb-3 group-hover:text-[#c68a53] transition-colors">{item.emoji ? <span className="mr-3 text-xl">{item.emoji}</span> : null}{item.translations[lang]?.name}</h3>
                         </div>
-<div className="flex items-center gap-1">
+                        <div className="flex items-center gap-1">
                           {qty > 0 ? (
                             <div className="flex items-center gap-3 bg-white rounded-xl p-1.5 shadow-lg border border-gray-100">
                               <button onClick={() => removeFromCart(item.id)} className="w-9 h-9 rounded-full bg-gray-50 text-red-500 shadow-sm flex items-center justify-center active:scale-90"><Minus size={16} /></button>
@@ -935,6 +941,7 @@ const App: React.FC = () => {
               <div className="flex flex-col items-center justify-center py-24 text-gray-200">
                 <div className="w-24 h-24 bg-gray-50 rounded-full flex items-center justify-center mb-4"><ShoppingBag size={40} strokeWidth={1} /></div>
                 <p className="font-black text-gray-400 uppercase tracking-widest text-sm">{t.emptyBasket}</p>
+                <button onClick={() => { setView('home'); setSelectedCategoryId(null); }} className="mt-6 bg-[#231f20] text-[#c68a53] py-3 px-8 rounded-2xl font-black active:scale-95">{t.backToHome}</button>
               </div>
             ) : (
               <div className="flex flex-col gap-4">
@@ -959,7 +966,10 @@ const App: React.FC = () => {
                   );
                 })}
 
-
+                <div className="mt-6 p-4 bg-white rounded-[20px] shadow flex items-center justify-between">
+                  <span className="font-black text-lg">{t.totalPriceLabel}</span>
+                  <span className="font-black text-xl">{(cart.reduce((acc, curr) => acc + (menuItems.find(i => i.id === curr.id)?.price || 0) * curr.quantity, 0)).toLocaleString()} IQD</span>
+                </div>
               </div>
             )}
           </div>
@@ -984,17 +994,27 @@ const App: React.FC = () => {
       {/* BRANDING FOOTER */}
       <div className="fixed bottom-0 left-0 right-0 z-[60]">
         {/* Recovery status banner */}
-      {recoveryState.status !== 'idle' && (
-        <div className="fixed top-6 end-6 z-[110]">
-          <div className={`px-4 py-2 rounded-lg shadow-lg ${recoveryState.status === 'trying' ? 'bg-yellow-100 text-yellow-900' : recoveryState.status === 'success' ? 'bg-green-100 text-green-900' : 'bg-red-100 text-red-900'}`}>
-            {recoveryState.status === 'trying' && `Trying to recover (${recoveryState.attempts}/3)...`}
-            {recoveryState.status === 'success' && 'Recovered — UI refreshed'}
-            {recoveryState.status === 'failed' && 'Recovery failed — reloading...'}
+        {recoveryState.status !== 'idle' && (
+          <div className="fixed top-6 end-6 z-[110]">
+            <div className={`px-4 py-2 rounded-lg shadow-lg ${recoveryState.status === 'trying' ? 'bg-yellow-100 text-yellow-900' : recoveryState.status === 'success' ? 'bg-green-100 text-green-900' : 'bg-red-100 text-red-900'}`}>
+              {recoveryState.status === 'trying' && `Trying to recover (${recoveryState.attempts}/3)...`}
+              {recoveryState.status === 'success' && 'Recovered — UI refreshed'}
+              {recoveryState.status === 'failed' && 'Recovery failed — reloading...'}
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      <div className="mx-auto max-w-[560px] w-full px-3 sm:px-4 pt-3 pb-2 bg-[#231f20] shadow-[0_-14px_38px_rgba(0,0,0,0.45)] flex items-center justify-center gap-2 rounded-t-[30px] border-t border-[#c68a53]/20">
+        {/* Offline Indicator */}
+        {isOffline && (
+          <div className="fixed bottom-24 right-4 z-[100] animate-in slide-in-from-bottom duration-500">
+            <div className="bg-black/80 backdrop-blur-md text-[#c68a53] px-5 py-2.5 rounded-full shadow-2xl flex items-center gap-3 border border-[#c68a53]/30">
+              <WifiOff size={18} className="animate-pulse" />
+              <span className="font-bold text-xs uppercase tracking-widest">Offline Mode</span>
+            </div>
+          </div>
+        )}
+
+        <div className="mx-auto max-w-[560px] w-full px-3 sm:px-4 pt-3 pb-2 bg-[#231f20] shadow-[0_-14px_38px_rgba(0,0,0,0.45)] flex items-center justify-center gap-2 rounded-t-[30px] border-t border-[#c68a53]/20">
           <span className="font-bold text-sm sm:text-base md:text-base text-center text-white/90 max-w-[240px] sm:max-w-[320px] md:max-w-[420px]">{t.slogan}</span>
           <div className="relative group perspective">
             <img src={logoPath} alt={t.logoAlt} className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-full border-2 border-[#c68a53] group-hover:scale-[2.5] group-hover:-translate-y-3 transition-all duration-500 ease-out origin-bottom shadow-sm z-50 bg-[#231f20] object-cover" />

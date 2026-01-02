@@ -35,15 +35,14 @@ if (typeof window !== 'undefined' && !(import.meta as any).env.PROD) {
 }
 
 // Conditionally register the service worker in production only when Vite env opts in
-if (typeof window !== 'undefined' && (import.meta as any).env.PROD && ((import.meta as any).env.VITE_ENABLE_SW === 'true')) {
-  // dynamic import so dev builds don't include registration logic unless enabled
-  import('./src/registerServiceWorker').then(m => m.registerServiceWorker()).catch(e => console.warn('SW registration failed', e));
-} else {
-  // Helpful log for debugging
-  if (typeof window !== 'undefined' && !(import.meta as any).env.PROD) {
-    console.info('Service worker registration skipped in non-production builds. Enable with VITE_ENABLE_SW=true');
-  }
-} 
+// Register service worker for offline support (PWA)
+if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+  // Always attempt to register in production like builds.
+  // For dev, it might be skipped by VitePWA unless devOptions are enabled.
+  import('./src/registerServiceWorker')
+    .then(m => m.registerServiceWorker())
+    .catch(e => console.warn('SW registration failed', e));
+}
 
 import ErrorBoundary from './components/ErrorBoundary';
 
