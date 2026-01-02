@@ -15,7 +15,7 @@ test('offline backup export is queued in outbox', async ({ page }) => {
   if (!opened) throw new Error('Could not reach dev server');
 
   // login admin
-  const password = process.env.VITE_ADMIN_PASSWORD || 'SAFINketo55@';
+  const password = process.env.VITE_ADMIN_PASSWORD || 'keto55';
   await page.fill('input[type="password"]', password);
   await page.press('input[type="password"]', 'Enter');
   // ensure login button pressed (localized text may vary)

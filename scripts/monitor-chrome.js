@@ -50,7 +50,7 @@ async function attempt(action, page, desc, retries = 2) {
     } catch (e) {
       lastErr = e;
       console.warn(`Attempt ${i + 1} failed for ${desc}:`, e.message || e);
-      try { await page.reload({ timeout: 5000 }); } catch(ex){}
+      try { await page.reload({ timeout: 5000 }); } catch (ex) { }
       await wait(1000);
     }
   }
@@ -76,7 +76,7 @@ async function attempt(action, page, desc, retries = 2) {
     await page.goto(host + '/admin2001', { timeout: 10000 });
 
     await attempt(async () => {
-      await page.fill('input[type="password"]', process.env.VITE_ADMIN_PASSWORD || 'SAFINketo55@');
+      await page.fill('input[type="password"]', process.env.VITE_ADMIN_PASSWORD || 'keto55');
       await page.press('input[type="password"]', 'Enter');
       await page.click('input[type="password"] + button');
       await page.waitForSelector('text=Export / Import', { timeout: 10000 });
@@ -87,7 +87,7 @@ async function attempt(action, page, desc, retries = 2) {
       const addLabels = ['Add Product', 'Add Item', 'Add', 'زیادکردنی خواردن', 'زیادکردنی بەرهەم', 'زیادکردن'];
       let clicked = false;
       for (const lbl of addLabels) {
-        try { await page.click(`button:has-text("${lbl}")`, { timeout: 1500 }); clicked = true; break; } catch (e) {}
+        try { await page.click(`button:has-text("${lbl}")`, { timeout: 1500 }); clicked = true; break; } catch (e) { }
       }
       if (!clicked) {
         const found = await page.$$eval('aside button', btns => {
@@ -111,7 +111,7 @@ async function attempt(action, page, desc, retries = 2) {
 
     // Home / preview / cart tests (similar to manual-verify)
     await attempt(async () => {
-      await page.click('button:has-text("Back")').catch(()=>{});
+      await page.click('button:has-text("Back")').catch(() => { });
       await page.goto(host, { waitUntil: 'domcontentloaded' });
       await page.waitForSelector('div.grid button', { timeout: 10000 });
       await page.click('div.grid button');
@@ -127,9 +127,9 @@ async function attempt(action, page, desc, retries = 2) {
       await page.waitForSelector('div.grid button', { timeout: 10000 });
       await page.click('div.grid button');
       await page.waitForSelector('.img-container', { timeout: 10000 });
-      await page.click('button:has-text("+")', { timeout: 5000 }).catch(()=>{});
-      try { await page.click('button:has-text("View Cart")', { timeout: 3000 }); } catch(e) { await page.goto(host + '/#cart', { waitUntil: 'domcontentloaded' }); }
-      await page.waitForSelector('text=MY ORDER', { timeout: 5000 }).catch(()=>{});
+      await page.click('button:has-text("+")', { timeout: 5000 }).catch(() => { });
+      try { await page.click('button:has-text("View Cart")', { timeout: 3000 }); } catch (e) { await page.goto(host + '/#cart', { waitUntil: 'domcontentloaded' }); }
+      await page.waitForSelector('text=MY ORDER', { timeout: 5000 }).catch(() => { });
       await page.screenshot({ path: path.join(outDir, `cart-${Date.now()}.png`) });
     }, page, 'cart');
 
@@ -137,7 +137,7 @@ async function attempt(action, page, desc, retries = 2) {
   } catch (err) {
     console.error('Monitor encountered an error:', err.message || err);
     const p = path.join(outDir, `error-${Date.now()}.png`);
-    try { await page.screenshot({ path: p, fullPage: true }); console.log('Saved error screenshot to', p); } catch(e){}
+    try { await page.screenshot({ path: p, fullPage: true }); console.log('Saved error screenshot to', p); } catch (e) { }
 
     fs.writeFileSync(path.join(outDir, `error-${Date.now()}.log`), String(err.stack || err));
 
@@ -154,7 +154,7 @@ async function attempt(action, page, desc, retries = 2) {
       testProc.stdout.on('data', d => testOut.push(d.toString()));
       testProc.stderr.on('data', d => testOut.push(d.toString()));
       await new Promise(res => testProc.on('exit', res));
-      try { fs.writeFileSync(testLog, testOut.join(''), 'utf8'); console.log('Saved test output to', testLog); } catch(e) {}
+      try { fs.writeFileSync(testLog, testOut.join(''), 'utf8'); console.log('Saved test output to', testLog); } catch (e) { }
 
       const testsPassed = /0 failed|passed/i.test(testOut.join('')) || /passed/i.test(testOut.join(''));
       if (!testsPassed) {
@@ -185,7 +185,7 @@ async function attempt(action, page, desc, retries = 2) {
       console.error('Auto-fix attempt failed:', e.message || e);
     }
   } finally {
-    try { await browser.close(); } catch(e){}
+    try { await browser.close(); } catch (e) { }
     process.exit(0);
   }
 })();

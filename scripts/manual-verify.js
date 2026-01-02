@@ -29,13 +29,13 @@ import fs from 'fs';
     process.exit(1);
   }
 
-  await page.fill('input[type="password"]', process.env.VITE_ADMIN_PASSWORD || 'SAFINketo55@');
+  await page.fill('input[type="password"]', process.env.VITE_ADMIN_PASSWORD || 'keto55');
   await page.press('input[type="password"]', 'Enter');
   await page.click('input[type="password"] + button');
   await page.waitForSelector('text=Export / Import', { timeout: 10000 });
 
   // Open Add Product (upload) view — try multiple labels and a fallback scan
-  await page.waitForSelector('aside', { timeout: 10000 }).catch(()=>{});
+  await page.waitForSelector('aside', { timeout: 10000 }).catch(() => { });
   const addLabels = ['Add Product', 'Add Item', 'Add', 'زیادکردنی خواردن', 'زیادکردنی بەرهەم', 'زیادکردن'];
   let clicked = false;
   for (const lbl of addLabels) {
@@ -63,10 +63,10 @@ import fs from 'fs';
   console.log('Saved Product Form screenshot');
 
   // Verify languages order by taking another screenshot of language tabs
-  await page.screenshot({ path: path.join(out, 'product-form-langs.png'), clip: { x: 300, y: 300, width: 800, height: 80 } }).catch(()=>{});
+  await page.screenshot({ path: path.join(out, 'product-form-langs.png'), clip: { x: 300, y: 300, width: 800, height: 80 } }).catch(() => { });
 
   // Go to home, open a category then click first item image to open preview modal
-  await page.click('button:has-text("Back")').catch(()=>{}); // go back if needed
+  await page.click('button:has-text("Back")').catch(() => { }); // go back if needed
   await page.goto(host, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('div.grid button', { timeout: 10000 });
   // Open first category
@@ -79,13 +79,13 @@ import fs from 'fs';
   console.log('Saved preview modal screenshot');
 
   // Close preview modal (if open)
-  await page.click('button:has-text("x")').catch(async ()=>{ try { await page.click('.fixed.inset-0'); } catch(e){} });
+  await page.click('button:has-text("x")').catch(async () => { try { await page.click('.fixed.inset-0'); } catch (e) { } });
 
   // Check Team translations: set language to Kurdish then open Team view
   await page.selectOption('select', 'ku');
   // Open Team (Kurdish label) — try direct click then fallback to scanning buttons
   // Check whether a Team button exists; it may be hidden by settings
-  const teamExists = await page.$$eval('button', btns => btns.some(b => { const txt = (b.textContent||'').trim(); return txt.includes('تیم') || /team/i.test(txt); }));
+  const teamExists = await page.$$eval('button', btns => btns.some(b => { const txt = (b.textContent || '').trim(); return txt.includes('تیم') || /team/i.test(txt); }));
   if (!teamExists) {
     console.log('Team section not visible (skipping team screenshot)');
   } else {
@@ -115,10 +115,10 @@ import fs from 'fs';
   await page.click('div.grid button');
   await page.waitForSelector('.img-container', { timeout: 10000 });
   // Click plus button on first item to add to cart
-  await page.click('button:has-text("+")', { timeout: 5000 }).catch(()=>{});
+  await page.click('button:has-text("+")', { timeout: 5000 }).catch(() => { });
   // Open cart (footer button) or navigate directly
-  try { await page.click('button:has-text("View Cart")', { timeout: 3000 }); } catch(e) { await page.goto(host + '/#cart', { waitUntil: 'domcontentloaded' }); }
-  await page.waitForSelector('text=MY ORDER', { timeout: 5000 }).catch(()=>{});
+  try { await page.click('button:has-text("View Cart")', { timeout: 3000 }); } catch (e) { await page.goto(host + '/#cart', { waitUntil: 'domcontentloaded' }); }
+  await page.waitForSelector('text=MY ORDER', { timeout: 5000 }).catch(() => { });
   await page.screenshot({ path: path.join(out, 'cart.png') });
   console.log('Saved cart screenshot');
 

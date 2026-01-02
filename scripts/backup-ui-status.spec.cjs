@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
       localStorage.setItem('mazen:autoBackup:status', JSON.stringify({ status: 'error', error: 'Simulated failure', timestamp: Date.now(), meta: { version: '1.0.0' } }));
     });
     await page.reload();
-    await page.fill('input[type="password"]', process.env.VITE_ADMIN_PASSWORD || 'SAFINketo55@');
+    await page.fill('input[type="password"]', process.env.VITE_ADMIN_PASSWORD || 'keto55');
     await page.press('input[type="password"]', 'Enter');
     await page.click('input[type="password"] + button');
     // Wait for Admin to show up

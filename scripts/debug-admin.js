@@ -11,7 +11,7 @@ import { chromium } from 'playwright';
   const hasPassword = await page.$('input[type="password"]');
   console.log('Has password input?', !!hasPassword);
   if (hasPassword) {
-    const password = process.env.VITE_ADMIN_PASSWORD || 'SAFINketo55@';
+    const password = process.env.VITE_ADMIN_PASSWORD || 'keto55';
     await page.fill('input[type="password"]', password);
     await page.press('input[type="password"]', 'Enter');
     await page.waitForTimeout(1500);

@@ -24,7 +24,7 @@ test.describe('Admin backup export', () => {
     if (!opened) throw new Error('Could not reach dev server on known hosts');
 
     // Fill admin password (use default fallback used by the app)
-    const password = process.env.VITE_ADMIN_PASSWORD || 'SAFINketo55@';
+    const password = process.env.VITE_ADMIN_PASSWORD || 'keto55';
     await page.fill('input[type="password"]', password);
     // Submit by pressing Enter then explicitly click Login in case Enter doesn't trigger the handler
     await page.press('input[type="password"]', 'Enter');
@@ -48,8 +48,8 @@ test.describe('Admin backup export', () => {
       // Now open the backups panel
       await page.click('text=Show Backups');
 
-// Wait for backups header to appear (ensure we pick the heading specifically)
-    await expect(page.locator('h3:has-text("Backups")')).toBeVisible({ timeout: 10000 });
+      // Wait for backups header to appear (ensure we pick the heading specifically)
+      await expect(page.locator('h3:has-text("Backups")')).toBeVisible({ timeout: 10000 });
 
       // Ensure at least one backup appears in the list
       const items = await page.locator('div.p-3.border.rounded').allTextContents();

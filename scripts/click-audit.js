@@ -16,7 +16,7 @@ import fs from 'fs';
     audit.console.push({ type: msg.type(), text });
     // capture click-audit logs from page script
     if (text.startsWith('CLICK-AUDIT:')) {
-      try { audit.clicks.push(JSON.parse(text.replace(/^CLICK-AUDIT:/, ''))); } catch (e) {}
+      try { audit.clicks.push(JSON.parse(text.replace(/^CLICK-AUDIT:/, ''))); } catch (e) { }
     }
   });
   page.on('pageerror', err => { audit.errors.push({ message: err.message, stack: err.stack }); });
@@ -45,13 +45,13 @@ import fs from 'fs';
     // Inject click auditor
     await page.addInitScript(() => {
       window.__clickAudit = [];
-      document.addEventListener('click', function(e) {
+      document.addEventListener('click', function (e) {
         try {
           // avoid TS-only syntax in in-page script
           const t = e.target;
           const el = t && typeof t.tagName !== 'undefined' ? t : (t && t.parentElement) || null;
           const tag = el && (el.tagName || '') || '';
-          const text = el && (el.innerText || '') ? String(el.innerText).slice(0,200).trim() : '';
+          const text = el && (el.innerText || '') ? String(el.innerText).slice(0, 200).trim() : '';
           const id = el && el.id ? el.id : null;
           const classes = el && el.className ? el.className : null;
           const info = { tag, text, id, classes, time: Date.now() };
@@ -92,12 +92,12 @@ import fs from 'fs';
     // Try admin flow explicitly
     try {
       await page.goto((process.env.TEST_HOST || 'http://localhost:3000') + '/admin2001', { waitUntil: 'domcontentloaded' });
-      await page.fill('input[type="password"]', process.env.VITE_ADMIN_PASSWORD || 'SAFINketo55@');
+      await page.fill('input[type="password"]', process.env.VITE_ADMIN_PASSWORD || 'keto55');
       await page.press('input[type="password"]', 'Enter');
       await page.waitForTimeout(500);
       // click Quick Test Export if present
-      try { const q = await page.$('button:has-text("Quick Test Export")'); if (q) { await q.click(); await page.waitForTimeout(700); } } catch (e) {}
-      try { const s = await page.$('button:has-text("Show Backups")'); if (s) { await s.click(); await page.waitForTimeout(700); } } catch (e) {}
+      try { const q = await page.$('button:has-text("Quick Test Export")'); if (q) { await q.click(); await page.waitForTimeout(700); } } catch (e) { }
+      try { const s = await page.$('button:has-text("Show Backups")'); if (s) { await s.click(); await page.waitForTimeout(700); } } catch (e) { }
     } catch (e) { console.log('Admin flow failed to open', String(e)); }
 
     // Wait a bit to let console messages arrive
@@ -116,7 +116,7 @@ import fs from 'fs';
     await browser.close();
   } catch (err) {
     console.error('Click audit failed', err);
-    try { fs.writeFileSync(out + '/audit.json', JSON.stringify(audit, null, 2)); } catch(e){}
+    try { fs.writeFileSync(out + '/audit.json', JSON.stringify(audit, null, 2)); } catch (e) { }
     process.exit(1);
   }
 })();

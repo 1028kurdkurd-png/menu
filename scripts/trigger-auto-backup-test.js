@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
   const page = await ctx.newPage();
   try {
     await page.goto('http://localhost:3000/admin2001');
-    await page.fill('input[type="password"]', process.env.VITE_ADMIN_PASSWORD || 'SAFINketo55@');
+    await page.fill('input[type="password"]', process.env.VITE_ADMIN_PASSWORD || 'keto55');
     await page.press('input[type="password"]', 'Enter');
     await page.click('input[type="password"] + button');
     await page.waitForSelector('text=Export / Import', { timeout: 10000 });

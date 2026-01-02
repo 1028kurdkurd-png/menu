@@ -21,7 +21,7 @@ test('manual visual verification: product form, preview ingredients, team roles,
   if (!opened) throw new Error('Could not reach dev server on known hosts');
 
   // login
-  await page.fill('input[type="password"]', process.env.VITE_ADMIN_PASSWORD || 'SAFINketo55@');
+  await page.fill('input[type="password"]', process.env.VITE_ADMIN_PASSWORD || 'keto55');
   await page.press('input[type="password"]', 'Enter');
   await page.click('input[type="password"] + button');
   await expect(page.locator('text=Export / Import')).toBeVisible({ timeout: 10000 });
@@ -59,7 +59,7 @@ test('manual visual verification: product form, preview ingredients, team roles,
     const hasDescription = await page.locator('label:has-text("Description")').count();
     const textareaCount = await page.locator('form textarea').count();
     // Debug: collect first few label texts (written to test output)
-    const labels = await page.$$eval('form label', els => els.slice(0,10).map(e => (e.textContent || '').trim()));
+    const labels = await page.$$eval('form label', els => els.slice(0, 10).map(e => (e.textContent || '').trim()));
     console.log('ProductForm labels:', labels);
     expect(hasDescription).toBe(0);
     expect(textareaCount).toBeGreaterThan(0);
@@ -107,9 +107,9 @@ test('manual visual verification: product form, preview ingredients, team roles,
   let cartOpen = false;
   try {
     await page.waitForSelector('.img-container', { timeout: 5000 });
-    await page.click('button:has-text("+")').catch(()=>{});
+    await page.click('button:has-text("+")').catch(() => { });
     // Open cart by clicking the footer button
-    await page.click('button:has-text("View Cart")').catch(()=>{});
+    await page.click('button:has-text("View Cart")').catch(() => { });
     await page.waitForSelector('text=MY ORDER', { timeout: 5000 });
     await page.screenshot({ path: `test-results/manual-visual-cart.png` });
     cartOpen = true;
