@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
-import { Search, MapPin, Phone, ArrowLeft, Plus, Minus, ShoppingBag, ChevronDown, WifiOff, Leaf, User, Mail, Facebook, Instagram, Video, MessageCircle } from 'lucide-react';
-import { Language, CartItem, MenuItem, Category, Section, Profile, Role, Order } from './types';
+import { Search, Phone, Plus, Minus, ShoppingBag, WifiOff, Leaf, User, Mail, Facebook, Instagram, Video, MessageCircle } from 'lucide-react';
+import { Language, CartItem, MenuItem, Category, Section, Profile, Role } from './types';
 import { TRANSLATIONS } from './constants';
 
 // Admin Components
@@ -21,7 +21,7 @@ import SEO from './components/common/SEO';
 
 import { menuService } from './services/menuService';
 import { autosave } from './services/autosave';
-// @ts-ignore
+// @ts-expect-error virtual module not found in test/lint
 import { useRegisterSW } from 'virtual:pwa-register/react';
 
 // Custom hook for Screen Wake Lock
@@ -66,7 +66,7 @@ const App: React.FC = () => {
   const [adminSelectedSectionId, setAdminSelectedSectionId] = useState<string | null>(null);
   const [adminSelectedCategoryId, setAdminSelectedCategoryId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [isLogoZoomed, setIsLogoZoomed] = useState(false);
+
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
       const raw = localStorage.getItem('mazin_cart');
@@ -89,8 +89,7 @@ const App: React.FC = () => {
     }
   });
 
-  const [showOrders, setShowOrders] = useState(false);
-  const [userOrders, setUserOrders] = useState<Order[]>([]);
+
   const [password, setPassword] = useState('');
   const [, setIsAdmin] = useState(false);
   // Professional Features
@@ -98,7 +97,7 @@ const App: React.FC = () => {
 
   // Auto-update logic
   const {
-    needRefresh: [needRefresh, setNeedRefresh],
+    needRefresh: [needRefresh],
     updateServiceWorker,
   } = useRegisterSW({
     onRegistered(r: any) {
@@ -245,28 +244,11 @@ const App: React.FC = () => {
     try {
       autosave.start();
     } catch (e) { console.warn('Failed to start autosave', e); }
-    return () => { try { autosave.stop(); } catch (e) { } };
+    return () => { try { autosave.stop(); } catch (e) { /* ignore */ } };
   }, []);
 
   // Auto-load user's orders when opening the cart
-  useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      try {
-        if (view === 'cart') {
-          const my = await menuService.fetchOrdersByDevice(deviceId);
-          if (!cancelled) {
-            setUserOrders(my as any);
-            setShowOrders(true);
-          }
-        }
-      } catch (e) {
-        console.error('Failed to fetch orders by device', e);
-      }
-    };
-    load();
-    return () => { cancelled = true; };
-  }, [view, deviceId]);
+
 
   // Global runtime error handler + auto-recovery attempts
   const recoverFromError = useCallback(async (err: any) => {
@@ -442,10 +424,7 @@ const App: React.FC = () => {
     }
   };
 
-  const handleLogoClick = () => {
-    setIsLogoZoomed(true);
-    setTimeout(() => setIsLogoZoomed(false), 1000);
-  };
+
 
   // --- HELPERS ---
   const baseUrl = (import.meta as any).env?.BASE_URL || '/';

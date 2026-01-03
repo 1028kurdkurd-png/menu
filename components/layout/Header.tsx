@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, MapPin, Phone, ChevronDown, ShoppingBag, Search } from 'lucide-react';
+import { ArrowLeft, MapPin, Phone, ChevronDown, ShoppingBag } from 'lucide-react';
 import { Section, Language } from '../../types';
 
 interface HeaderProps {
@@ -11,9 +11,9 @@ interface HeaderProps {
     phone: string;
     sections: Section[];
     activeSectionId: string | null;
-    onSectionChange: (id: string) => void;
+    onSectionChange: (_id: string) => void;
     lang: Language;
-    setLang: (l: Language) => void;
+    setLang: (_l: Language) => void;
     t: any;
     cartCount?: number;
     onOpenCart?: () => void;
@@ -31,7 +31,6 @@ export const Header: React.FC<HeaderProps> = ({
     onSectionChange,
     lang,
     setLang,
-    t,
     cartCount = 0,
     onOpenCart
 }) => {

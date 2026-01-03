@@ -5,7 +5,7 @@ import ProgressBar from '../common/ProgressBar';
 import { menuService } from '../../services/menuService';
 import AdminOrders from './AdminOrders';
 import { autosave } from '../../services/autosave';
-const ImportPreview = React.lazy(() => import('./ImportPreview'));
+// const ImportPreview = React.lazy(() => import('./ImportPreview'));
 const AdminBackups = React.lazy(() => import('./AdminBackups'));
 
 import { AdminStatsCard } from './ui/AdminStatsCard';
@@ -77,30 +77,9 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ items, categories, t })
         }
     };
 
-    const handleQuickExport = async () => {
-        if (isExporting) return;
-        setIsExporting(true);
-        try {
-            const res = await handleExport();
-            // If handleExport returned recordId, fetch it else find latest
-            let record: any = null;
-            if (res?.recordId) {
-                const list = await menuService.listBackups();
-                record = list.find((b: any) => b.id === res.recordId) || null;
-            } else {
-                const list = await menuService.listBackups();
-                record = list.sort((a: any, b: any) => (b.meta?.createdAt || 0) - (a.meta?.createdAt || 0))[0] || null;
-            }
-            if (record) {
-                alert('Export test complete. Backup record: ' + JSON.stringify({ id: record.id, fileUrl: record.fileUrl || record.storagePath || 'none', meta: record.meta }, null, 2));
-            } else {
-                alert('Export completed but no backup record found.');
-            }
-        } catch (e) {
-            console.error('Quick export failed', e);
-            alert('Quick export failed');
-        } finally { setIsExporting(false); }
-    };
+    /*
+    const handleQuickExport = async () => { ... } 
+    */
 
     return (
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -242,7 +221,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ items, categories, t })
                                     <button onClick={async () => { await autosave.triggerNow(); alert('Auto-backup retried'); }} className="px-3 py-1 bg-white border rounded text-xs">Retry backup</button>
                                 </div>
                             </div>
-                            <button onClick={() => { try { localStorage.removeItem('mazen:autoBackup:status'); setBackupStatus(null); } catch (e) { } }} className="text-gray-400 ml-3">✕</button>
+                            <button onClick={() => { try { localStorage.removeItem('mazen:autoBackup:status'); setBackupStatus(null); } catch (e) { /* ignore */ } }} className="text-gray-400 ml-3">✕</button>
                         </div>
                     </div>
                 )

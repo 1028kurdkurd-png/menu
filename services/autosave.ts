@@ -10,16 +10,16 @@ const STORAGE_KEY = 'mazen:autoBackupConfig';
 let config: AutosaveConfig = { enabled: true, upload: true, debounceMs: 5000 };
 let timer: any = null;
 let lastRun: number | null = null;
-let lastStatus: 'idle'|'running'|'success'|'error' = 'idle';
+let lastStatus: 'idle' | 'running' | 'success' | 'error' = 'idle';
 let lastError: string | null = null;
 
-function setStatus(status: 'idle'|'running'|'success'|'error', err?: any, meta?: any) {
+function setStatus(status: 'idle' | 'running' | 'success' | 'error', err?: any, meta?: any) {
   lastStatus = status;
   lastError = err ? (err.message || String(err)) : null;
   try {
     localStorage.setItem('mazen:autoBackup:status', JSON.stringify({ status: lastStatus, error: lastError, timestamp: Date.now(), meta: meta || null }));
-  } catch (e) {}
-  try { window.dispatchEvent(new CustomEvent('mazin:backup', { detail: { status: lastStatus, error: lastError, meta } })); } catch(e) {}
+  } catch (e) { /* ignore */ }
+  try { window.dispatchEvent(new CustomEvent('mazin:backup', { detail: { status: lastStatus, error: lastError, meta } })); } catch (e) { /* ignore */ }
 }
 
 function loadConfig() {
@@ -35,7 +35,7 @@ function saveConfig() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(config)); } catch (e) { console.warn('autosave: could not save config', e); }
 }
 
-async function doBackup(reason = 'autosave') {
+async function doBackup() {
   try {
     setStatus('running');
     const payload = await menuService.exportData();
@@ -43,8 +43,8 @@ async function doBackup(reason = 'autosave') {
     // Always keep a copy in localStorage as fallback (meta + full payload)
     try {
       localStorage.setItem('mazen:latestAutoBackup', JSON.stringify({ meta: payload.meta, timestamp: Date.now() }));
-      try { localStorage.setItem('mazen:latestAutoBackupPayload', JSON.stringify(payload)); } catch(e) { console.warn('autosave: could not store full payload locally', e); }
-    } catch (e) { }
+      try { localStorage.setItem('mazen:latestAutoBackupPayload', JSON.stringify(payload)); } catch (e) { console.warn('autosave: could not store full payload locally', e); }
+    } catch (e) { /* ignore */ }
 
     if (config.upload) {
       try {
@@ -55,7 +55,7 @@ async function doBackup(reason = 'autosave') {
         console.warn('autosave: upload failed, falling back to local backup', e);
         // fallback: trigger a download for the user
         try {
-          const fileName = `auto-backup_${new Date().toISOString().replace(/[:.]/g,'-')}_v${payload.meta.version}.json`;
+          const fileName = `auto-backup_${new Date().toISOString().replace(/[:.]/g, '-')}_v${payload.meta.version}.json`;
           const text = JSON.stringify(payload, null, 2);
           const blob = new Blob([text], { type: 'application/json' });
           const url = URL.createObjectURL(blob);
@@ -84,11 +84,11 @@ function scheduleBackup() {
   if (timer) clearTimeout(timer);
   timer = setTimeout(() => {
     timer = null;
-    doBackup('autosave-trigger');
+    doBackup();
   }, config.debounceMs);
 }
 
-function onUpdateEvent(e: any) {
+function onUpdateEvent() {
   // Simple handler for CustomEvent with detail
   scheduleBackup();
 }
@@ -105,7 +105,7 @@ export const autosave = {
   triggerNow: async () => {
     if (!config.enabled) return;
     if (timer) { clearTimeout(timer); timer = null; }
-    await doBackup('manual');
+    await doBackup();
   },
   setConfig: (c: Partial<AutosaveConfig>) => {
     config = { ...config, ...c };

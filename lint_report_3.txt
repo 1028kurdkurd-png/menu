@@ -1,0 +1,52 @@
+
+> copy-of-┘àÏºÏ▓┘å-Ï¿█å-┌®█îÏ¬█å---┘à█Ä┘å█î┘ê┘ê█î-┌ò█îÏ│Ï¬█åÏ▒Ïº┘åÏ¬@0.0.0 lint
+> eslint . --ext .ts,.tsx
+
+
+D:\dyad-apps\menu\App.tsx
+   3:74  warning  'Order' is defined but never used                                                                                    no-unused-vars
+   3:74  error    'Order' is defined but never used                                                                                    @typescript-eslint/no-unused-vars
+  24:1   error    Use "@ts-expect-error" instead of "@ts-ignore", as "@ts-ignore" will do nothing if the following line is error-free  @typescript-eslint/ban-ts-comment
+
+D:\dyad-apps\menu\components\admin\AdminDashboard.tsx
+   8:7   warning  'ImportPreview' is assigned a value but never used      no-unused-vars
+   8:7   error    'ImportPreview' is assigned a value but never used      @typescript-eslint/no-unused-vars
+  80:11  warning  'handleQuickExport' is assigned a value but never used  no-unused-vars
+  80:11  error    'handleQuickExport' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+D:\dyad-apps\menu\components\admin\ui\AdminDataTable.tsx
+  6:27  warning  'item' is defined but never used. Allowed unused args must match /^_/u  no-unused-vars
+
+D:\dyad-apps\menu\components\admin\ui\AdminSidebar.tsx
+  20:20  warning  'view' is defined but never used. Allowed unused args must match /^_/u  no-unused-vars
+
+D:\dyad-apps\menu\components\layout\Header.tsx
+  34:8  error  '_t' is defined but never used  @typescript-eslint/no-unused-vars
+
+D:\dyad-apps\menu\components\ui\MenuItemCard.tsx
+  14:107  error  '_t' is defined but never used  @typescript-eslint/no-unused-vars
+
+D:\dyad-apps\menu\services\autosave.ts
+  38:25  warning  'reason' is assigned a value but never used                          no-unused-vars
+  38:25  error    'reason' is assigned a value but never used                          @typescript-eslint/no-unused-vars
+  91:24  warning  'e' is defined but never used. Allowed unused args must match /^_/u  no-unused-vars
+  91:24  error    'e' is defined but never used                                        @typescript-eslint/no-unused-vars
+
+D:\dyad-apps\menu\services\menuService.ts
+   20:10  warning  'INITIAL_MENU_ITEMS' is defined but never used  no-unused-vars
+   20:10  error    'INITIAL_MENU_ITEMS' is defined but never used  @typescript-eslint/no-unused-vars
+   20:30  warning  'CATEGORIES' is defined but never used          no-unused-vars
+   20:30  error    'CATEGORIES' is defined but never used          @typescript-eslint/no-unused-vars
+   20:42  warning  'INITIAL_SECTIONS' is defined but never used    no-unused-vars
+   20:42  error    'INITIAL_SECTIONS' is defined but never used    @typescript-eslint/no-unused-vars
+   20:60  warning  'INITIAL_ROLES' is defined but never used       no-unused-vars
+   20:60  error    'INITIAL_ROLES' is defined but never used       @typescript-eslint/no-unused-vars
+  491:15  warning  'docRef' is assigned a value but never used     no-unused-vars
+  491:15  error    'docRef' is assigned a value but never used     @typescript-eslint/no-unused-vars
+
+D:\dyad-apps\menu\tests\e2e\manual-visual.spec.ts
+  8:104  warning  'browserName' is defined but never used. Allowed unused args must match /^_/u  no-unused-vars
+  8:104  error    'browserName' is defined but never used                                        @typescript-eslint/no-unused-vars
+
+Ô£û 27 problems (14 errors, 13 warnings)
+

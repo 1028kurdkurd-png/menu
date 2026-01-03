@@ -1,6 +1,6 @@
 import React from 'react';
 import { MenuItem, Language } from '../../types';
-import { Plus, Minus, ShoppingBag } from 'lucide-react';
+import { Plus, Minus } from 'lucide-react';
 
 interface MenuItemCardProps {
     item: MenuItem;
@@ -11,8 +11,8 @@ interface MenuItemCardProps {
     t: any;
 }
 
-export const MenuItemCard: React.FC<MenuItemCardProps> = ({ item, lang, cartQuantity, onAdd, onRemove, t }) => {
-    const isRtl = lang !== 'en';
+export const MenuItemCard: React.FC<MenuItemCardProps> = ({ item, lang, cartQuantity, onAdd, onRemove }) => {
+    // const isRtl = lang !== 'en';
 
     return (
         <div className="group bg-white rounded-[24px] p-3 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] border border-gray-50 transition-all hover:shadow-[0_10px_30px_-10px_rgba(198,138,83,0.15)] hover:border-accent/20 flex gap-4 h-full">

@@ -48,7 +48,7 @@ const AdminBackups: React.FC = () => {
       setLoading(true);
       const list = await menuService.listBackups();
       if (!mounted) return;
-      setBackups(list.sort((a:any,b:any) => (b.meta?.createdAt || 0) - (a.meta?.createdAt||0)));
+      setBackups(list.sort((a: any, b: any) => (b.meta?.createdAt || 0) - (a.meta?.createdAt || 0)));
       setLoading(false);
     };
     load();
@@ -57,7 +57,7 @@ const AdminBackups: React.FC = () => {
       try {
         setLocalAutoMeta(JSON.parse(localStorage.getItem('mazen:latestAutoBackup') || 'null'));
         setLocalAutoPayload(JSON.parse(localStorage.getItem('mazen:latestAutoBackupPayload') || 'null'));
-      } catch (e) { }
+      } catch (e) { /* ignore */ }
     };
     window.addEventListener('mazin:backup', handler);
 
@@ -92,7 +92,7 @@ const AdminBackups: React.FC = () => {
       const id = await menuService.saveBackupRecord(rec);
       // Refresh list
       const list = await menuService.listBackups();
-      setBackups(list.sort((a:any,b:any) => (b.meta?.createdAt || 0) - (a.meta?.createdAt||0)));
+      setBackups(list.sort((a: any, b: any) => (b.meta?.createdAt || 0) - (a.meta?.createdAt || 0)));
       alert('Backup created: ' + id);
     } catch (e) {
       console.error('Create backup failed', e);
@@ -113,7 +113,7 @@ const AdminBackups: React.FC = () => {
         setLastPreSnapshot({ id: res.id });
         // refresh list
         const list = await menuService.listBackups();
-        setBackups(list.sort((a:any,b:any) => (b.meta?.createdAt || 0) - (a.meta?.createdAt||0)));
+        setBackups(list.sort((a: any, b: any) => (b.meta?.createdAt || 0) - (a.meta?.createdAt || 0)));
         alert('Pre-restore snapshot created: ' + res.id);
       } else {
         alert('Pre-restore snapshot created');
@@ -278,7 +278,7 @@ const AdminBackups: React.FC = () => {
               <button onClick={() => {
                 if (!localAutoPayload) { alert('No local payload stored.'); return; }
                 const p = localAutoPayload;
-                const fileName = `local-auto-backup_${new Date(p.meta.createdAt).toISOString().replace(/[:.]/g,'-')}_v${p.meta.version}.json`;
+                const fileName = `local-auto-backup_${new Date(p.meta.createdAt).toISOString().replace(/[:.]/g, '-')}_v${p.meta.version}.json`;
                 const text = JSON.stringify(p, null, 2);
                 const blob = new Blob([text], { type: 'application/json' });
                 const url = URL.createObjectURL(blob);
@@ -288,7 +288,7 @@ const AdminBackups: React.FC = () => {
               <button onClick={async () => {
                 if (!localAutoPayload) { alert('No local payload stored.'); return; }
                 if (!confirm('Restore from local auto-backup (REPLACE)? This will replace current menu.')) return;
-                if (preBackupEnabled) { setActionProgressText('Creating pre-restore snapshot...'); try { await menuService.preRestoreBackup(); } catch(e) { console.warn('Pre-snapshot failed', e); } }
+                if (preBackupEnabled) { setActionProgressText('Creating pre-restore snapshot...'); try { await menuService.preRestoreBackup(); } catch (e) { console.warn('Pre-snapshot failed', e); } }
                 setIsRestoring(true);
                 try {
                   const res = await menuService.replaceFromExport(localAutoPayload);
@@ -303,7 +303,7 @@ const AdminBackups: React.FC = () => {
         {actionProgressText && (
           <div className="flex items-center gap-2 text-sm text-gray-600">
             <div>{actionProgressText}</div>
-            <div style={{width:120}}><ProgressBar percent={downloadProgress ?? 0} /></div>
+            <div style={{ width: 120 }}><ProgressBar percent={downloadProgress ?? 0} /></div>
           </div>
         )}
       </div>
@@ -350,7 +350,7 @@ const AdminBackups: React.FC = () => {
               <button disabled={isRestoring || confirmText !== 'REPLACE'} onClick={() => applyReplace(selected)} className="px-3 py-2 bg-red-600 text-white rounded">{isRestoring ? 'Replacing...' : 'Replace'}</button>
             </div>
             <div className="mt-3 text-xs text-gray-500">Preview payload (truncated):</div>
-            <pre className="mt-2 max-h-60 overflow-auto text-xs bg-white p-2 border rounded">{JSON.stringify({ items: (selected.payload?.items || []).slice(0,10), categories: (selected.payload?.categories || []).slice(0,10) }, null, 2)}</pre>
+            <pre className="mt-2 max-h-60 overflow-auto text-xs bg-white p-2 border rounded">{JSON.stringify({ items: (selected.payload?.items || []).slice(0, 10), categories: (selected.payload?.categories || []).slice(0, 10) }, null, 2)}</pre>
           </div>
         </div>
       )}

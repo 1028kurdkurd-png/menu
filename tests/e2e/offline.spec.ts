@@ -8,7 +8,7 @@ test('offline backup export is queued in outbox', async ({ page }) => {
   const start = Date.now();
   while (!opened && Date.now() - start < 30000) {
     for (const h of hosts) {
-      try { await page.goto(h + '/admin2001', { timeout: 5000 }); opened = true; break; } catch (e) { }
+      try { await page.goto(h + '/admin2001', { timeout: 5000 }); opened = true; break; } catch (e) { /* ignore */ }
     }
     if (!opened) await new Promise(r => setTimeout(r, 500));
   }

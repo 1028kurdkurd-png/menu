@@ -17,7 +17,7 @@ import { auth } from '../firebase';
 import { getIdTokenResult } from 'firebase/auth';
 import { getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 import { MenuItem, Category, Section, Profile, Role } from '../types';
-import { INITIAL_MENU_ITEMS, CATEGORIES, INITIAL_SECTIONS, INITIAL_ROLES } from '../constants';
+// import { INITIAL_MENU_ITEMS, CATEGORIES, INITIAL_SECTIONS, INITIAL_ROLES } from '../constants';
 
 const ITEMS_COL = 'menuItems';
 const CATS_COL = 'categories';
@@ -488,7 +488,7 @@ export const menuService = {
     addItem: async (item: MenuItem) => {
         const snapshot = await getDocs(collection(db, ITEMS_COL));
         const order = snapshot.size; // Append to end
-        const docRef = await addDoc(collection(db, ITEMS_COL), { ...item, order });
+        await addDoc(collection(db, ITEMS_COL), { ...item, order });
     },
 
     updateItem: async (id: number | string, data: Partial<MenuItem>) => {

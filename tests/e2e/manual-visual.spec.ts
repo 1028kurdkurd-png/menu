@@ -5,7 +5,7 @@ test.use({ viewport: { width: 1200, height: 900 } });
 
 const hosts = [process.env.TEST_HOST, 'http://localhost:3000', 'http://127.0.0.1:3000', 'http://127.0.0.1:4173', 'http://localhost:4173'].filter(Boolean as any);
 
-test('manual visual verification: product form, preview ingredients, team roles, cart', async ({ page, browserName }) => {
+test('manual visual verification: product form, preview ingredients, team roles, cart', async ({ page }) => {
   let opened = false;
   let host: string = '';
   const start = Date.now();
@@ -14,7 +14,7 @@ test('manual visual verification: product form, preview ingredients, team roles,
       try {
         await page.goto(h + '/admin2001', { timeout: 5000 });
         opened = true; host = h as string; break;
-      } catch (e) { }
+      } catch (e) { /* ignore */ }
     }
     if (!opened) await new Promise(r => setTimeout(r, 500));
   }
