@@ -1,7 +1,8 @@
 import React, { useState, useMemo } from 'react';
-import { Search, Edit2, Trash2, Plus } from 'lucide-react';
+import { Search, Edit2, Trash2, Plus, ImageOff } from 'lucide-react';
 import { MenuItem, Category, TranslationStrings } from '../../types';
 import ProductForm from './ProductForm';
+import { AdminDataTable, Column } from './ui/AdminDataTable';
 
 interface ItemsListProps {
     items: MenuItem[];
@@ -41,43 +42,6 @@ const ItemsList: React.FC<ItemsListProps> = ({ items, categories, onUpdate, onDe
         }
     };
 
-    const handleMoveItem = (index: number, direction: 'up' | 'down') => {
-        // We must operate on the FILTERED items or the FULL items? 
-        // If we only sort filtered items, it might be weird. 
-        // BUT usually admin wants to sort within a category. 
-        // If sorting "All Items", it handles global order.
-
-        // Let's operate on the displayed list `filteredItems` to make it intuitive.
-        // BUT `filteredItems` is derived. We need to find the real items in `items` array to update.
-        // Actually, simplest is to finding the item in the full `items` list and swapping with its neighbor in the FULL list 
-        // OR standard reordering.
-
-        // User Requirement: "Sort items ...". 
-        // If filter is active (specific category), we should sort relative to that category?
-        // Let's implement global sort for now, assuming user will likely sort inside a category view.
-        // Wait, if I'm in Category A, and I move Item X up, it swaps with Item Y (also in Cat A).
-        // If I'm in "All", it swaps with whatever is above it.
-
-        // Let's use the `items` prop passed in which IS sorted by `menuService`.
-        // We find the item at `index` (which index? `items.indexOf(item)`).
-
-        if (direction === 'up' && index > 0) {
-            const current = items[index];
-            const prev = items[index - 1];
-            const tempOrder = current.order ?? index;
-            const prevOrder = prev.order ?? (index - 1);
-            onUpdate(current.id, { order: prevOrder });
-            onUpdate(prev.id, { order: tempOrder });
-        } else if (direction === 'down' && index < items.length - 1) {
-            const current = items[index];
-            const next = items[index + 1];
-            const tempOrder = current.order ?? index;
-            const nextOrder = next.order ?? (index + 1);
-            onUpdate(current.id, { order: nextOrder });
-            onUpdate(next.id, { order: tempOrder });
-        }
-    };
-
     if (isAdding && onAdd) {
         return (
             <div className="animate-in slide-in-from-right duration-300">
@@ -106,99 +70,129 @@ const ItemsList: React.FC<ItemsListProps> = ({ items, categories, onUpdate, onDe
         );
     }
 
+    const columns: Column<MenuItem>[] = [
+        {
+            header: "Image",
+            accessor: (item) => (
+                <div className="w-12 h-12 rounded-lg bg-gray-50 border border-gray-100 overflow-hidden">
+                    {item.image ? (
+                        <img src={item.image} className="w-full h-full object-cover" loading="lazy" />
+                    ) : (
+                        <div className="w-full h-full flex items-center justify-center text-gray-300"><ImageOff size={16} /></div>
+                    )}
+                </div>
+            ),
+            className: "w-20"
+        },
+        {
+            header: t.itemName || "Name",
+            accessor: (item) => (
+                <div className="flex flex-col">
+                    <span className="font-bold text-primary">{item.emoji} {item.translations.ku.name}</span>
+                    <span className="text-xs text-gray-400">{item.translations.en.name}</span>
+                </div>
+            ),
+            sortable: true
+        },
+        {
+            header: t.categories || "Category",
+            accessor: (item) => {
+                const cat = categories.find(c => c.id === item.categoryId);
+                return (
+                    <span className="text-xs font-bold text-accent bg-orange-50 px-2 py-1 rounded-full whitespace-nowrap">
+                        {cat?.translations.ku || 'N/A'}
+                    </span>
+                );
+            },
+            sortable: true
+        },
+        {
+            header: t.itemPrice || "Price",
+            accessor: (item) => (
+                <span className="font-black text-gray-600 font-mono">
+                    {item.price.toLocaleString()} <span className="text-[10px]">IQD</span>
+                </span>
+            ),
+            sortable: true
+        },
+        {
+            header: "Sort",
+            accessor: (item) => (
+                <div className="text-xs text-gray-300 font-mono">#{item.order || 0}</div>
+            ),
+            sortable: true,
+            className: "w-16"
+        }
+    ];
+
     return (
         <div className="space-y-6 animate-in slide-in-from-right duration-500">
             {/* Header / Context Bar */}
             <div className="flex flex-col md:flex-row justify-between items-center gap-4 bg-white p-4 rounded-[24px] shadow-sm border border-gray-100">
-                {onBack && (
-                    <button onClick={onBack} className="self-start md:self-auto text-gray-500 hover:text-[#c68a53] flex items-center gap-2 font-bold">
-                        <span className="text-xl">←</span> {t.back}
-                    </button>
-                )}
+                <div className="flex items-center gap-4 w-full md:w-auto">
+                    {onBack && (
+                        <button onClick={onBack} className="text-gray-500 hover:text-[#c68a53] flex items-center gap-2 font-bold p-2 hover:bg-gray-50 rounded-lg transition-colors">
+                            <span className="text-xl">←</span>
+                        </button>
+                    )}
+                    <h2 className="text-xl font-black text-primary hidden md:block">{t.allItems || "Items"}</h2>
+                </div>
 
-                <div className="relative w-full md:w-80">
-                    <Search className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+                <div className="relative w-full md:w-96 group">
+                    <Search className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-accent transition-colors" size={20} />
                     <input
                         type="text"
                         placeholder={t.search}
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full bg-gray-50 border-none rounded-xl py-3 pr-12 pl-4 font-bold outline-none focus:ring-2 ring-[#c68a53]/20"
+                        className="w-full bg-gray-50 border-none rounded-xl py-3 pr-12 pl-4 font-bold outline-none focus:ring-2 ring-[#c68a53]/20 transition-all"
                     />
                 </div>
 
-                {!categoryId && (
-                    <select
-                        value={filterCategory}
-                        onChange={(e) => setFilterCategory(e.target.value)}
-                        className="w-full md:w-auto p-3 rounded-xl bg-gray-50 font-bold text-gray-600 outline-none"
-                    >
-                        <option value="all">{t.categories}</option>
-                        {categories.map(c => <option key={c.id} value={c.id}>{c.translations.ku}</option>)}
-                    </select>
-                )}
+                <div className="flex w-full md:w-auto gap-2">
+                    {!categoryId && (
+                        <select
+                            value={filterCategory}
+                            onChange={(e) => setFilterCategory(e.target.value)}
+                            className="w-full md:w-auto p-3 rounded-xl bg-gray-50 font-bold text-gray-600 outline-none border-r-[12px] border-r-transparent cursor-pointer hover:bg-gray-100 transition-colors"
+                        >
+                            <option value="all">{t.categories}</option>
+                            {categories.map(c => <option key={c.id} value={c.id}>{c.translations.ku}</option>)}
+                        </select>
+                    )}
 
-                {categoryId && onAdd && (
-                    <button onClick={() => setIsAdding(true)} className="w-full md:w-auto px-6 py-3 bg-[#231f20] text-[#c68a53] rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-[#c68a53] hover:text-white transition-colors shadow-lg">
-                        <Plus size={18} /> {t.addItem}
-                    </button>
-                )}
+                    {onAdd && (
+                        <button onClick={() => setIsAdding(true)} className="flex-shrink-0 px-6 py-3 bg-primary text-accent rounded-xl font-bold flex items-center justify-center gap-2 hover:brightness-110 shadow-lg active:scale-95 transition-all">
+                            <Plus size={18} /> <span className="hidden sm:inline">{t.addItem}</span>
+                        </button>
+                    )}
+                </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-4">
-                {filteredItems.map(item => {
-                    const catName = categories.find(c => c.id === item.categoryId)?.translations.ku || 'N/A';
-                    return (
-                        <div key={item.id} className="group bg-white p-4 rounded-[24px] border border-gray-100 shadow-sm hover:shadow-md transition-all flex items-center gap-4">
-                            <div className="w-20 h-20 rounded-2xl bg-gray-50 overflow-hidden flex-shrink-0">
-                                <img src={item.image} alt="" className="w-full h-full object-cover" />
-                            </div>
-
-                            <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-2 mb-1">
-                                    <span className="text-xs font-bold text-[#c68a53] bg-orange-50 px-2 py-0.5 rounded-full">{catName}</span>
-                                </div>
-                                <h3 className="font-black text-[#231f20] text-lg truncate">{item.translations.ku.name}</h3>
-                                <p className="text-gray-400 text-sm">{item.price.toLocaleString()} IQD</p>
-                            </div>
-
-                            <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                <div className="flex flex-col gap-1 mr-2">
-                                    <button
-                                        onClick={(e) => { e.stopPropagation(); handleMoveItem(items.indexOf(item), 'up'); }}
-                                        disabled={items.indexOf(item) === 0}
-                                        className="w-6 h-6 bg-gray-100 rounded-full text-gray-500 flex items-center justify-center hover:bg-[#c68a53] hover:text-white disabled:opacity-20"
-                                    >
-                                        ↑
-                                    </button>
-                                    <button
-                                        onClick={(e) => { e.stopPropagation(); handleMoveItem(items.indexOf(item), 'down'); }}
-                                        disabled={items.indexOf(item) === items.length - 1}
-                                        className="w-6 h-6 bg-gray-100 rounded-full text-gray-500 flex items-center justify-center hover:bg-[#c68a53] hover:text-white disabled:opacity-20"
-                                    >
-                                        ↓
-                                    </button>
-                                </div>
-                                <button
-                                    onClick={() => setEditingId(item.id)}
-                                    className="p-3 bg-blue-50 text-blue-500 rounded-xl hover:bg-blue-100 transition-colors"
-                                >
-                                    <Edit2 size={18} />
-                                </button>
-                                <button
-                                    onClick={() => { if (window.confirm(t.deleteConfirm)) onDelete(item.id); }}
-                                    className="p-3 bg-red-50 text-red-500 rounded-xl hover:bg-red-100 transition-colors"
-                                >
-                                    <Trash2 size={18} />
-                                </button>
-                            </div>
-                        </div>
-                    );
-                })}
-                {filteredItems.length === 0 && (
-                    <div className="text-center py-20 text-gray-400 font-bold">{t.noItems}</div>
+            <AdminDataTable
+                data={filteredItems}
+                columns={columns}
+                keyField="id"
+                onRowClick={(item) => setEditingId(item.id)}
+                actions={(item) => (
+                    <>
+                        <button
+                            onClick={(e) => { e.stopPropagation(); setEditingId(item.id); }}
+                            className="p-2 bg-blue-50 text-blue-500 rounded-lg hover:bg-blue-100 transition-colors"
+                            title={t.edit}
+                        >
+                            <Edit2 size={16} />
+                        </button>
+                        <button
+                            onClick={(e) => { e.stopPropagation(); if (window.confirm(t.deleteConfirm)) onDelete(item.id); }}
+                            className="p-2 bg-red-50 text-red-500 rounded-lg hover:bg-red-100 transition-colors"
+                            title={t.delete}
+                        >
+                            <Trash2 size={16} />
+                        </button>
+                    </>
                 )}
-            </div>
+            />
         </div>
     );
 };

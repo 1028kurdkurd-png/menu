@@ -44,15 +44,18 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
     .catch(e => console.warn('SW registration failed', e));
 }
 
+import { HelmetProvider } from 'react-helmet-async';
 import ErrorBoundary from './components/ErrorBoundary';
 
 const root = ReactDOM.createRoot(rootElement);
 root.render(
   <React.StrictMode>
     <ErrorBoundary>
-      <BrowserRouter basename="/">
-        <App />
-      </BrowserRouter>
+      <HelmetProvider>
+        <BrowserRouter basename="/">
+          <App />
+        </BrowserRouter>
+      </HelmetProvider>
     </ErrorBoundary>
   </React.StrictMode>
 );

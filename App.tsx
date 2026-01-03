@@ -17,6 +17,7 @@ import { AdminView } from './components/admin/AdminLayout';
 import { Header } from './components/layout/Header';
 import { CategoryCard } from './components/ui/CategoryCard';
 import { MenuItemCard } from './components/ui/MenuItemCard';
+import SEO from './components/common/SEO';
 
 import { menuService } from './services/menuService';
 import { autosave } from './services/autosave';
@@ -691,6 +692,10 @@ const App: React.FC = () => {
   // --- RENDER: CUSTOMER APP ---
   return (
     <div className={`min-h-screen flex flex-col w-full md:max-w-[580px] lg:max-w-[680px] mx-auto bg-[#faf8f5] shadow-[0_0_28px_-8px_rgba(0,0,0,0.08)] md:my-5 md:rounded-[16px] overflow-hidden relative ${isRtl ? 'rtl text-right' : 'ltr text-left'}`} dir={isRtl ? 'rtl' : 'ltr'}>
+      <SEO
+        title={view.startsWith('admin') ? 'Admin Panel' : (selectedProfile ? `${selectedProfile.name} | Team` : (currentCategory ? `${(currentCategory.translations[lang] as any)?.name || currentCategory.translations[lang]} | Menu` : 'Menu'))}
+        description={t.slogan || "Best Keto Restaurant in Erbil"}
+      />
       {pendingOutbox > 0 && (
         <div className="fixed bottom-4 right-4 bg-yellow-50 border border-yellow-300 p-3 rounded-lg shadow-md z-50 flex items-center gap-3">
           <div className="text-sm text-yellow-800 font-bold">Pending syncs: {pendingOutbox}</div>

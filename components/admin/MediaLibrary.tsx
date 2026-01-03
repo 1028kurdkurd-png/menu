@@ -4,6 +4,7 @@ import { Upload, X, Trash2, Check, Image as ImageIcon, Loader, Crop as CropIcon 
 import Cropper from 'react-easy-crop';
 import { dbService, StoredImage } from '../../services/db';
 import { TranslationStrings } from '../../types';
+import { convertToWebP } from '../../utils/imageOptimization';
 
 interface MediaLibraryProps {
     onSelect?: (_image: StoredImage) => void;
@@ -61,7 +62,16 @@ const MediaLibrary: React.FC<MediaLibraryProps> = ({ onSelect, onClose, classNam
                     console.warn('Large file detected, consider compressing before upload', file.name);
                 }
 
-                const newImage = await dbService.saveImage(file);
+                // Compress/Convert to WebP
+                let processedFile = file;
+                try {
+                    processedFile = await convertToWebP(file);
+                    console.log(`Converted ${file.name} to WebP:`, processedFile.name);
+                } catch (err) {
+                    console.warn('WebP conversion failed, using original', err);
+                }
+
+                const newImage = await dbService.saveImage(processedFile);
                 setImages(prev => [newImage, ...prev]);
             }
         } catch (err) {
@@ -113,7 +123,7 @@ const MediaLibrary: React.FC<MediaLibraryProps> = ({ onSelect, onClose, classNam
         return new Promise((resolve) => {
             canvas.toBlob((blob) => {
                 resolve(blob);
-            }, 'image/jpeg', quality);
+            }, 'image/webp', quality);
         });
     };
 
@@ -127,8 +137,8 @@ const MediaLibrary: React.FC<MediaLibraryProps> = ({ onSelect, onClose, classNam
             let quality = 0.95;
             let croppedBlob = await getCroppedImg(cropImage, croppedAreaPixels, quality);
 
-            // Compress if too large (> 900KB approx)
-            while (croppedBlob && croppedBlob.size > 900000 && quality > 0.5) {
+            // Compress if too large (> 500KB approx for WebP is plenty)
+            while (croppedBlob && croppedBlob.size > 500000 && quality > 0.5) {
                 quality -= 0.1;
                 console.log(`Image too large (${(croppedBlob.size / 1024).toFixed(0)}KB), compressing to q=${quality.toFixed(1)}...`);
                 croppedBlob = await getCroppedImg(cropImage, croppedAreaPixels, quality);
@@ -141,7 +151,8 @@ const MediaLibrary: React.FC<MediaLibraryProps> = ({ onSelect, onClose, classNam
                 }
 
                 // Convert Blob to File
-                const file = new File([croppedBlob], cropFileName, { type: 'image/jpeg' });
+                const fileName = cropFileName.replace(/\.[^/.]+$/, "") + ".webp";
+                const file = new File([croppedBlob], fileName, { type: 'image/webp' });
 
                 const blobToBase64 = (b: Blob) => new Promise<string>((resolve, reject) => {
                     const r = new FileReader();
