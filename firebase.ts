@@ -3,7 +3,7 @@ import { getFirestore } from 'firebase/firestore';
 import { getAuth, signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 
 const firebaseConfig = {
-    apiKey: "AIzaSyBz8nI_fxRsl1V-UVPtscUg-KYutb1yGZs",
+    apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
     authDomain: "mazi-keto.firebaseapp.com",
     projectId: "mazi-keto",
     storageBucket: "mazi-keto.firebasestorage.app",
