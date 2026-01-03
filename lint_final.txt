@@ -1,0 +1,19 @@
+
+> copy-of-┘àÏºÏ▓┘å-Ï¿█å-┌®█îÏ¬█å---┘à█Ä┘å█î┘ê┘ê█î-┌ò█îÏ│Ï¬█åÏ▒Ïº┘åÏ¬@0.0.0 lint
+> eslint . --ext .ts,.tsx
+
+
+D:\dyad-apps\menu\App.tsx
+  24:1  error  Include a description after the "@ts-expect-error" directive to explain why the @ts-expect-error is necessary. The description must be 3 characters or longer  @typescript-eslint/ban-ts-comment
+
+D:\dyad-apps\menu\components\admin\ui\AdminDataTable.tsx
+  6:27  warning  'item' is defined but never used. Allowed unused args must match /^_/u  no-unused-vars
+
+D:\dyad-apps\menu\components\admin\ui\AdminSidebar.tsx
+  20:20  warning  'view' is defined but never used. Allowed unused args must match /^_/u  no-unused-vars
+
+D:\dyad-apps\menu\services\autosave.ts
+  38:25  error  '_reason' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+Ô£û 4 problems (2 errors, 2 warnings)
+

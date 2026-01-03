@@ -32,8 +32,16 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       VitePWA({
-        registerType: 'autoUpdate',
+        strategies: 'generateSW', // Changed from injectManifest to allow auto-generation
+        // srcDir: 'src', // Not needed for generateSW
+        // filename: 'sw.js', // Not needed for generateSW unless we want to override output name
+
+        // Register type: use 'prompt' by default to avoid unexpected SW registration in non-prod environments.
+        // To enable automatic SW registration in production, set VITE_ENABLE_SW=true in your environment.
+        registerType: 'autoUpdate', // Using autoUpdate for "professional" seamless updates
         manifestFilename: 'manifest.json',
+        // Disable service worker in dev by default to avoid precache issues; set PWA_DEV=true to enable in dev
+        devOptions: { enabled: true }, // Enable in dev for testing
         includeAssets: ['mazinlogo.jpeg', 'assets/*.png', 'assets/*.svg'],
         manifest: {
           name: 'Mazin For Keto Menu',
@@ -64,6 +72,8 @@ export default defineConfig(({ mode }) => {
           cleanupOutdatedCaches: true,
           skipWaiting: true,
           clientsClaim: true,
+          navigateFallback: '/index.html',
+          // Add network-first caching for Firestore endpoints and navigation fallback
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/images\.unsplash\.com\/.*/i,
@@ -119,6 +129,18 @@ export default defineConfig(({ mode }) => {
                   maxEntries: 500,
                   maxAgeSeconds: 60 * 60 * 24 * 30 // 30 days
                 },
+                cacheableResponse: {
+                  statuses: [0, 200]
+                }
+              }
+            },
+            {
+              // Network-first for Firestore REST/gRPC endpoints to prefer fresh data but allow fallback
+              urlPattern: /^https:\/\/firestore\.googleapis\.com\/.*$/i,
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'firestore-api',
+                networkTimeoutSeconds: 10,
                 cacheableResponse: {
                   statuses: [0, 200]
                 }

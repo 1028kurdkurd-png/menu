@@ -7,10 +7,4 @@ Development notes
   - `npm run build` — build production assets
   - `npm run preview` — serve built `dist` locally
   - `npm run lint` — run ESLint
-  - `npx vitest run --reporter=dot --run` — run unit tests locally
-  - `npx playwright test --reporter=list` — run e2e tests locally
-
-Local CI notes:
-- To simulate CI locally you can use `act` (https://github.com/nektos/act) to run the GitHub Actions workflow.
-- The CI workflow is configured to run Vitest and Playwright; ensure you have `npx playwright install --with-deps` run locally first to install browsers.
 

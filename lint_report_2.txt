@@ -1,0 +1,76 @@
+
+> copy-of-┘àÏºÏ▓┘å-Ï¿█å-┌®█îÏ¬█å---┘à█Ä┘å█î┘ê┘ê█î-┌ò█îÏ│Ï¬█åÏ▒Ïº┘åÏ¬@0.0.0 lint
+> eslint . --ext .ts,.tsx
+
+
+D:\dyad-apps\menu\App.tsx
+    2:18  warning  'MapPin' is defined but never used                                                                                   no-unused-vars
+    2:18  error    'MapPin' is defined but never used                                                                                   @typescript-eslint/no-unused-vars
+    2:33  warning  'ArrowLeft' is defined but never used                                                                                no-unused-vars
+    2:33  error    'ArrowLeft' is defined but never used                                                                                @typescript-eslint/no-unused-vars
+    2:70  warning  'ChevronDown' is defined but never used                                                                              no-unused-vars
+    2:70  error    'ChevronDown' is defined but never used                                                                              @typescript-eslint/no-unused-vars
+   24:1   error    Use "@ts-expect-error" instead of "@ts-ignore", as "@ts-ignore" will do nothing if the following line is error-free  @typescript-eslint/ban-ts-comment
+   69:10  warning  'isLogoZoomed' is assigned a value but never used                                                                    no-unused-vars
+   69:10  error    'isLogoZoomed' is assigned a value but never used                                                                    @typescript-eslint/no-unused-vars
+   92:10  warning  'showOrders' is assigned a value but never used                                                                      no-unused-vars
+   92:10  error    'showOrders' is assigned a value but never used                                                                      @typescript-eslint/no-unused-vars
+   93:10  warning  'userOrders' is assigned a value but never used                                                                      no-unused-vars
+   93:10  error    'userOrders' is assigned a value but never used                                                                      @typescript-eslint/no-unused-vars
+  101:32  warning  'setNeedRefresh' is assigned a value but never used                                                                  no-unused-vars
+  101:32  error    'setNeedRefresh' is assigned a value but never used                                                                  @typescript-eslint/no-unused-vars
+  445:9   warning  'handleLogoClick' is assigned a value but never used                                                                 no-unused-vars
+  445:9   error    'handleLogoClick' is assigned a value but never used                                                                 @typescript-eslint/no-unused-vars
+
+D:\dyad-apps\menu\components\admin\AdminDashboard.tsx
+   8:7   warning  'ImportPreview' is assigned a value but never used      no-unused-vars
+   8:7   error    'ImportPreview' is assigned a value but never used      @typescript-eslint/no-unused-vars
+  80:11  warning  'handleQuickExport' is assigned a value but never used  no-unused-vars
+  80:11  error    'handleQuickExport' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+D:\dyad-apps\menu\components\admin\ui\AdminDataTable.tsx
+  6:27  warning  'item' is defined but never used. Allowed unused args must match /^_/u  no-unused-vars
+
+D:\dyad-apps\menu\components\admin\ui\AdminSidebar.tsx
+  20:20  warning  'view' is defined but never used. Allowed unused args must match /^_/u  no-unused-vars
+
+D:\dyad-apps\menu\components\layout\Header.tsx
+   2:62  warning  'Search' is defined but never used                                    no-unused-vars
+   2:62  error    'Search' is defined but never used                                    @typescript-eslint/no-unused-vars
+  14:23  warning  'id' is defined but never used. Allowed unused args must match /^_/u  no-unused-vars
+  16:15  warning  'l' is defined but never used. Allowed unused args must match /^_/u   no-unused-vars
+  34:5   warning  't' is defined but never used. Allowed unused args must match /^_/u   no-unused-vars
+  34:5   error    't' is defined but never used                                         @typescript-eslint/no-unused-vars
+
+D:\dyad-apps\menu\components\ui\MenuItemCard.tsx
+   3:23   warning  'ShoppingBag' is defined but never used                              no-unused-vars
+   3:23   error    'ShoppingBag' is defined but never used                              @typescript-eslint/no-unused-vars
+  14:104  warning  't' is defined but never used. Allowed unused args must match /^_/u  no-unused-vars
+  14:104  error    't' is defined but never used                                        @typescript-eslint/no-unused-vars
+  15:11   warning  'isRtl' is assigned a value but never used                           no-unused-vars
+  15:11   error    'isRtl' is assigned a value but never used                           @typescript-eslint/no-unused-vars
+
+D:\dyad-apps\menu\services\autosave.ts
+  38:25  warning  'reason' is assigned a value but never used                          no-unused-vars
+  38:25  error    'reason' is assigned a value but never used                          @typescript-eslint/no-unused-vars
+  91:24  warning  'e' is defined but never used. Allowed unused args must match /^_/u  no-unused-vars
+  91:24  error    'e' is defined but never used                                        @typescript-eslint/no-unused-vars
+
+D:\dyad-apps\menu\services\menuService.ts
+   20:10  warning  'INITIAL_MENU_ITEMS' is defined but never used  no-unused-vars
+   20:10  error    'INITIAL_MENU_ITEMS' is defined but never used  @typescript-eslint/no-unused-vars
+   20:30  warning  'CATEGORIES' is defined but never used          no-unused-vars
+   20:30  error    'CATEGORIES' is defined but never used          @typescript-eslint/no-unused-vars
+   20:42  warning  'INITIAL_SECTIONS' is defined but never used    no-unused-vars
+   20:42  error    'INITIAL_SECTIONS' is defined but never used    @typescript-eslint/no-unused-vars
+   20:60  warning  'INITIAL_ROLES' is defined but never used       no-unused-vars
+   20:60  error    'INITIAL_ROLES' is defined but never used       @typescript-eslint/no-unused-vars
+  491:15  warning  'docRef' is assigned a value but never used     no-unused-vars
+  491:15  error    'docRef' is assigned a value but never used     @typescript-eslint/no-unused-vars
+
+D:\dyad-apps\menu\tests\e2e\manual-visual.spec.ts
+  8:104  warning  'browserName' is defined but never used. Allowed unused args must match /^_/u  no-unused-vars
+  8:104  error    'browserName' is defined but never used                                        @typescript-eslint/no-unused-vars
+
+Ô£û 51 problems (24 errors, 27 warnings)
+

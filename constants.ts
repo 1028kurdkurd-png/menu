@@ -9,6 +9,12 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     search: "بگەڕێ بۆ خواردنی تەندروست...",
     myOrder: "داواکارییەکانم:",
     total: "کۆی گشتی:",
+    totalPriceLabel: "نرخی کۆی گشتی" ,
+    placeOrder: "فەرمان بنێرە",
+    orderPlaced: "فەرمان بەسەرکەوتوویی نێردرا",
+    myOrders: "داواکارییەکانم",
+    orderHistory: "مێژووی داواکارییەکان",
+
     showOrder: "سەبەتەی کڕین",
     back: "گەڕانەوە",
     addToCart: "زیادکردن",
@@ -105,13 +111,12 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     emptyBasket: "سەبەتەکەت بەتاڵە",
     premiumKeto: "پریمیۆم کیتۆ",
     logoAlt: "لۆگۆی مازن",
-    descriptionLabel: "دەربارە (ژیاننامە)",
-    // Roles
+    descriptionLabel: "دەربارە (ژیاننامە)",    team: "تیم",
+    teamIntro: "",    // Roles
     role_owner: "خاوەنی ڕێستورانت",
     role_manager: "بەڕێوەبەر",
     role_chef: "شێف",
     role_staff: "کارمەندانی ڕێستورانت",
-    team: "مازن بۆ کیتۆ تیم",
   },
   ar: {
     restaurantName: "مازن للكيتو",
@@ -120,6 +125,12 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     search: "ابحث عن طعام صحي...",
     myOrder: "طلبي:",
     total: "المجموع:",
+    totalPriceLabel: "سعر الإجمالي" ,
+    placeOrder: "إرسال الطلب",
+    orderPlaced: "تم إرسال الطلب بنجاح",
+    myOrders: "طلباتِي",
+    orderHistory: "تاريخ الطلبات",
+
     showOrder: "عرض السلة",
     back: "رجوع",
     addToCart: "إضافة",
@@ -216,12 +227,14 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     premiumKeto: "كيتو ممتاز",
     logoAlt: "شعار مازن",
     descriptionLabel: "عن الشخص (السيرة الذاتية)",
+    team: "الفريق",
+    teamIntro: "",
+    orders: "الطلبات",
     // Roles
     role_owner: "صاحب المطعم",
     role_manager: "المدير",
     role_chef: "شيف",
     role_staff: "طاقم العمل",
-    team: "مازن للكيتو فريق",
   },
   fa: {
     restaurantName: "مازن برای کیتو",
@@ -230,6 +243,12 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     search: "جستجوی غذای سالم...",
     myOrder: "سفارش من:",
     total: "مجموع:",
+    totalPriceLabel: "قیمت کل" ,
+    placeOrder: "ثبت سفارش",
+    orderPlaced: "سفارش با موفقیت ثبت شد",
+    myOrders: "سفارش‌های من",
+    orderHistory: "تاریخچه سفارش‌ها",
+
     showOrder: "نمایش سبد خرید",
     back: "بازگشت",
     addToCart: "افزودن",
@@ -326,12 +345,14 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     premiumKeto: "کیتو ممتاز",
     logoAlt: "لوگوی مازن",
     descriptionLabel: "درباره (بیوگرافی)",
+    team: "تیم",
+    teamIntro: "",
+    orders: "سفارشات",
     // Roles
     role_owner: "صاحب رستوران",
     role_manager: "مدیر",
     role_chef: "سرآشپز",
     role_staff: "کارکنان",
-    team: "تیم مازن برای کیتو",
   },
   en: {
     restaurantName: "Mazin For Keto",
@@ -340,6 +361,12 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     search: "Search healthy food...",
     myOrder: "MY ORDER:",
     total: "Total:",
+    totalPriceLabel: "Total Price" ,
+    placeOrder: "Place Order",
+    orderPlaced: "Order placed successfully",
+    myOrders: "My Orders",
+    orderHistory: "Order History",
+
     showOrder: "View Cart",
     back: "Back",
     addToCart: "Add",
@@ -436,12 +463,14 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     premiumKeto: "Premium Keto",
     logoAlt: "Mazin Logo",
     descriptionLabel: "About (Bio)",
+    team: "Team",
+    teamIntro: "",
+    orders: "Orders",
     // Roles
     role_owner: "Restaurant Owner",
     role_manager: "Manager",
     role_chef: "Chef",
     role_staff: "Restaurant Staff",
-    team: "Mazin For Keto Team",
   }
 };
 
@@ -451,18 +480,20 @@ export const INITIAL_SECTIONS: import('./types').Section[] = [
 ];
 
 export const CATEGORIES: Category[] = [
-  // Sweets Sect
-  { id: 'drinks', sectionId: 'sweets', image: '', translations: { ku: 'خواردنەوەکان', ar: 'مشروبات', fa: 'نوشیدنی‌ها', en: 'DRINKS' } },
-  { id: 'sweets', sectionId: 'sweets', image: '', translations: { ku: 'شیرینیەکانی کیتۆ', ar: 'حلويات كيتو', fa: 'شیرینی کیتو', en: 'KETO SWEETS' } },
-  { id: 'ice_cream', sectionId: 'sweets', image: '', translations: { ku: 'ئایسکرێمی کیتۆ', ar: 'آيس كريم كيتو', fa: 'بستنی کیتو', en: 'KETO ICE CREAM' } },
+  // Sweets Sect (ordered per request)
+  { id: 'drinks', sectionId: 'sweets', order: 0, image: '', translations: { ku: 'خواردنەوەکانی کیتۆ', ar: 'مشروبات', fa: 'نوشیدنی‌ها', en: 'DRINKS' } },
+  { id: 'sweets', sectionId: 'sweets', order: 1, image: '', translations: { ku: 'شیرینیەکانی کیتۆ', ar: 'حلويات كيتو', fa: 'شیرینی کیتو', en: 'KETO SWEETS' } },
+  { id: 'ice_cream', sectionId: 'sweets', order: 2, image: '', translations: { ku: 'ئایسکرێمەکانی کیتۆ', ar: 'آيس كريم كيتو', fa: 'بستنی کیتو', en: 'KETO ICE CREAM' } },
 
-  // Main Sect
-  { id: 'soup', sectionId: 'main', image: '', translations: { ku: 'شۆربا', ar: 'شوربة', fa: 'سوپ', en: 'SOUP' } },
-  { id: 'salads', sectionId: 'main', image: '', translations: { ku: 'زەڵاتەکان', ar: 'سلطات', fa: 'سالاد', en: 'SALADS' } },
-  { id: 'main_dishes', sectionId: 'main', image: '', translations: { ku: 'ژەمە سەرەکیەکان', ar: 'وجبات رئيسية', fa: 'غذاهای اصلی', en: 'MAIN DISHES' } },
-  { id: 'burger', sectionId: 'main', image: '', translations: { ku: 'بەرگری کیتۆ', ar: 'برجر كيتو', fa: 'برگر کیتو', en: 'KETO BURGER' } },
-  { id: 'pizza', sectionId: 'main', image: '', translations: { ku: 'پیزای بادەم', ar: 'بيتزا اللوز', fa: 'پیتزا بادام', en: 'ALMOND PIZZA' } },
-  { id: 'grilled', sectionId: 'main', image: '', translations: { ku: 'برژاوەکان', ar: 'مشويات', fa: 'کبابی', en: 'GRILLED' } }
+  // Main Sect (explicit order: Soup, Salads, Appetizers, Grilled, Main Dishes, Keto Burger, Almond Pizza, Market)
+  { id: 'soup', sectionId: 'main', order: 0, image: '', translations: { ku: 'شۆربا', ar: 'شوربة', fa: 'سوپ', en: 'SOUP' } },
+  { id: 'salads', sectionId: 'main', order: 1, image: '', translations: { ku: 'زەڵاتەکان', ar: 'سلطات', fa: 'سالاد', en: 'SALADS' } },
+  { id: 'appetizers', sectionId: 'main', order: 2, image: '', translations: { ku: 'پێش خواردن', ar: 'مقبلات', fa: 'پیش غذا', en: 'APPETIZERS' } },
+  { id: 'grilled', sectionId: 'main', order: 3, image: '', translations: { ku: 'برژاوەکان', ar: 'مشويات', fa: 'کبابی', en: 'GRILLED' } },
+  { id: 'main_dishes', sectionId: 'main', order: 4, image: '', translations: { ku: 'ژەمەسەریەکان', ar: 'وجبات رئيسية', fa: 'غذاهای اصلی', en: 'MAIN DISHES' } },
+  { id: 'burger', sectionId: 'main', order: 5, image: '', translations: { ku: 'بەرگەری کیتۆ', ar: 'برجر كيتو', fa: 'برگر کیتو', en: 'KETO BURGER' } },
+  { id: 'pizza', sectionId: 'main', order: 6, image: '', translations: { ku: 'پیتزای بادەم', ar: 'بيتزا اللوز', fa: 'پیتزا بادام', en: 'ALMOND PIZZA' } },
+  { id: 'market', sectionId: 'main', order: 7, image: '', translations: { ku: 'ماڕکێت', ar: 'سوق', fa: 'مارکت', en: 'MARKET' } },
 ];
 
 export const INITIAL_ROLES: import('./types').Role[] = [
@@ -525,20 +556,3 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     translations: { ku: { name: 'زەڵاتەی ئەڤۆکادۆ و سپیناخ' }, ar: { name: 'سلطة أفوكادو وسبانخ' }, fa: { name: 'سالاد آووکادو و اسفناج' }, en: { name: 'Avocado Spinach Salad' } }
   }
 ];
-
-export const THEME = {
-  name: 'classic',
-  colors: {
-    primary: '#231f20',
-    accent: '#c68a53',
-    light: '#f6f4f2',
-    muted: '#f3efe9',
-    success: '#76a35a'
-  },
-  fonts: {
-    ui: ['Inter', 'Vazirmatn', 'system-ui'],
-    arabic: ['Noto Sans Arabic']
-  },
-  radii: { sm: 8, md: 16, lg: 24 },
-  shadows: { card: '0 8px 20px rgba(35,31,32,0.12)' }
-};

@@ -1,8 +1,9 @@
 import { initializeApp } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
+import { getAuth, signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 
 const firebaseConfig = {
-    apiKey: "AIzaSyBz8nI_fxRsl1V-UVPtscUg-KYutb1yGZs",
+    apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
     authDomain: "mazi-keto.firebaseapp.com",
     projectId: "mazi-keto",
     storageBucket: "mazi-keto.firebasestorage.app",
@@ -14,6 +15,11 @@ const firebaseConfig = {
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
+export const auth = getAuth(app);
+export const reauthWithGoogle = async () => {
+    const provider = new GoogleAuthProvider();
+    return signInWithPopup(auth, provider);
+};
 
 import { enableIndexedDbPersistence } from 'firebase/firestore';
 

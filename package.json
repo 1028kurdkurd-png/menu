@@ -6,41 +6,41 @@
   "scripts": {
     "dev": "vite",
     "dev:node": "node node_modules\\vite\\bin\\vite.js",
+    "dev:local": "node ./scripts/dev-server.cjs",
+    "dev:local:auto": "cross-env AUTO_FIX=true OPEN_BROWSER=true node ./scripts/dev-server.cjs",
+    "dev:local:win": "powershell -ExecutionPolicy Bypass -File ./scripts/run-dev.ps1",
     "build": "vite build",
     "build:node": "node node_modules\\vite\\bin\\vite.js build",
     "preview": "serve -s dist -l 4173",
+    "monitor": "node ./scripts/monitor-chrome.js",
+    "sync:constants": "ts-node ./scripts/sync-with-constants.ts",
     "lint": "eslint . --ext .ts,.tsx",
     "lint:fix": "eslint . --ext .ts,.tsx --fix",
     "test": "vitest",
     "test:e2e": "playwright test",
-    "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build",
-    "test:visual": "playwright test --config=playwright.visual.config.ts",
-    "ci:debug": "npm ci && npm run build --if-present && npx vitest run --reporter=dot --run || true && npx playwright install --with-deps && npx playwright test --reporter=list || true"
+    "smoke": "playwright test tests/e2e/smoke.spec.ts --reporter=list"
   },
   "dependencies": {
+    "ajv": "^8.17.1",
     "firebase": "^12.7.0",
+    "idb": "^7.1.1",
     "lucide-react": "^0.562.0",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
     "react-easy-crop": "^5.5.6",
+    "react-helmet-async": "^2.0.5",
     "react-router-dom": "^7.11.0",
     "vite-plugin-pwa": "^1.2.0",
     "workbox-window": "^7.4.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.57.0",
-    "@storybook/addon-essentials": "^8.6.14",
-    "@storybook/addon-interactions": "^8.6.14",
-    "@storybook/react": "^8.6.15",
-    "@storybook/react-vite": "^8.6.15",
-    "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.1",
-    "@testing-library/user-event": "^14.6.1",
     "@types/node": "^22.14.0",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
+    "@types/w3c-image-capture": "^1.0.11",
     "@typescript-eslint/eslint-plugin": "^6.0.0",
     "@typescript-eslint/parser": "^6.0.0",
     "@vitejs/plugin-react": "^5.0.0",
@@ -53,8 +53,12 @@
     "postcss": "^8.5.6",
     "serve": "^14.2.5",
     "tailwindcss": "^3.4.17",
+    "ts-node": "^10.9.1",
     "typescript": "~5.8.2",
     "vite": "^6.2.0",
     "vitest": "^4.0.16"
+  },
+  "engines": {
+    "node": "20.x"
   }
 }

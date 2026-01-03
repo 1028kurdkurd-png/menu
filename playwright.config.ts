@@ -8,9 +8,9 @@ export default defineConfig({
     viewport: { width: 1280, height: 720 }
   },
   webServer: {
-    command: 'npm run preview',
-    url: 'http://localhost:4173',
+    command: 'npm run build && npm run preview',
+    url: 'http://127.0.0.1:4173',
     timeout: 120_000,
-    reuseExistingServer: process.env.CI ? false : true
+    reuseExistingServer: !process.env.CI
   }
 });

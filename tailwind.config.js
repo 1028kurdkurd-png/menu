@@ -9,25 +9,50 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: '#231f20',
-        accent: '#c68a53',
-        light: '#f6f4f2',
-        green: '#76a35a',
-        muted: '#f6f4f2',
+        primary: {
+          DEFAULT: 'var(--primary)',
+          light: 'var(--primary-light)',
+        },
+        accent: {
+          DEFAULT: 'var(--accent)',
+          light: 'var(--accent-light)',
+        },
+        bg: {
+          main: 'var(--bg-main)',
+          card: 'var(--bg-card)',
+        },
+        text: {
+          main: 'var(--text-main)',
+          muted: 'var(--text-muted)',
+        }
       },
       fontFamily: {
-        sans: ['Inter', 'Vazirmatn', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial'],
-        arabic: ['"Noto Sans Arabic"', 'Vazirmatn', 'system-ui']
+        sans: ['Inter', 'Vazirmatn', 'sans-serif'],
+        heading: ['Outfit', 'Vazirmatn', 'sans-serif'],
       },
-      borderRadius: {
-        sm: '8px',
-        md: '16px',
-        lg: '24px',
-        xl: '32px'
+      animation: {
+        'fade-up': 'fadeInUp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards',
+        'scale-in': 'scaleIn 0.4s ease-out forwards',
+        'float': 'float 6s ease-in-out infinite',
+        'shimmer': 'shimmer 1.5s infinite',
       },
-      boxShadow: {
-        'card': '0 8px 20px rgba(35,31,32,0.12)',
-        'elevated': '0 12px 40px rgba(35,31,32,0.12)'
+      keyframes: {
+        fadeInUp: {
+          '0%': { opacity: '0', transform: 'translateY(20px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        scaleIn: {
+          '0%': { opacity: '0', transform: 'scale(0.9)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
+        },
+        float: {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-10px)' },
+        },
+        shimmer: {
+          '0%': { backgroundPosition: '-200% 0' },
+          '100%': { backgroundPosition: '200% 0' },
+        }
       }
     },
   },
