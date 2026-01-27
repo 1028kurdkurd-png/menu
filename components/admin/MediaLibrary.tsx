@@ -1,6 +1,6 @@
 
 import React, { useEffect, useState, useRef, useCallback } from 'react';
-import { Upload, X, Trash2, Check, Image as ImageIcon, Loader, Crop as CropIcon } from 'lucide-react';
+import { Upload, X, Trash2, Check, Image as ImageIcon, Loader, Crop as CropIcon, Download } from 'lucide-react';
 import Cropper from 'react-easy-crop';
 import { dbService, StoredImage } from '../../services/db';
 import Button from '../ui/Button';
@@ -19,6 +19,7 @@ const MediaLibrary: React.FC<MediaLibraryProps> = ({ onSelect, onClose, classNam
     const [images, setImages] = useState<StoredImage[]>([]);
     const [loading, setLoading] = useState(true);
     const [uploading, setUploading] = useState(false);
+    const [downloading, setDownloading] = useState(false);
     const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
     const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -190,6 +191,63 @@ const MediaLibrary: React.FC<MediaLibraryProps> = ({ onSelect, onClose, classNam
         }
     };
 
+    const getMimeFromDataUrl = (dataUrl: string) => {
+        const match = dataUrl.match(/^data:([^;]+);base64,/);
+        return match ? match[1] : '';
+    };
+
+    const getExtensionFromMime = (mime: string) => {
+        const map: Record<string, string> = {
+            'image/jpeg': 'jpg',
+            'image/jpg': 'jpg',
+            'image/png': 'png',
+            'image/webp': 'webp',
+            'image/gif': 'gif',
+            'image/svg+xml': 'svg'
+        };
+        if (map[mime]) return map[mime];
+        if (!mime) return 'jpg';
+        const parts = mime.split('/');
+        return parts[1] || 'jpg';
+    };
+
+    const sanitizeFilename = (name: string) => {
+        const cleaned = name.replace(/[\\/:*?"<>|]+/g, '_').trim();
+        return cleaned.length > 0 ? cleaned : 'image';
+    };
+
+    const buildFilename = (img: StoredImage, index: number) => {
+        const baseName = sanitizeFilename(img.name || `image-${index + 1}`);
+        if (/\.[a-z0-9]+$/i.test(baseName)) return baseName;
+        const mime = img.type || getMimeFromDataUrl(img.data);
+        const ext = getExtensionFromMime(mime);
+        return `${baseName}.${ext}`;
+    };
+
+    const triggerDownload = (dataUrl: string, filename: string) => {
+        const link = document.createElement('a');
+        link.href = dataUrl;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+    };
+
+    const downloadImages = async (items: StoredImage[]) => {
+        if (items.length === 0) return;
+        setDownloading(true);
+        try {
+            let idx = 0;
+            for (const img of items) {
+                triggerDownload(img.data, buildFilename(img, idx));
+                idx += 1;
+                await new Promise(resolve => setTimeout(resolve, 150));
+            }
+        } finally {
+            setDownloading(false);
+        }
+    };
+
     // If Cropping, render Crop UI
     if (cropImage) {
         return (
@@ -275,8 +333,35 @@ const MediaLibrary: React.FC<MediaLibraryProps> = ({ onSelect, onClose, classNam
                         />
 
                         <Button
+                            onClick={() => {
+                                const selected = images.filter(img => selectedIds.has(img.id));
+                                if (selected.length === 0) return alert(t?.noImagesSelected || "No images selected");
+                                downloadImages(selected);
+                            }}
+                            size="md"
+                            className="flex items-center gap-2 bg-[#231f20] text-white px-4 py-2 rounded-xl font-bold hover:bg-[#1b1718]"
+                            disabled={downloading || uploading}
+                        >
+                            {downloading ? <Loader className="animate-spin" size={18} /> : <Download size={18} />}
+                            {t?.downloadSelected || "Download Selected"}
+                        </Button>
+
+                        <Button
+                            onClick={() => {
+                                if (images.length === 0) return alert(t?.noImages || "No images found");
+                                downloadImages(images);
+                            }}
+                            size="md"
+                            className="flex items-center gap-2 bg-white text-[#231f20] px-4 py-2 rounded-xl font-bold border border-[#e6e1dc] hover:bg-[#f6f4f2]"
+                            disabled={downloading || uploading}
+                        >
+                            <Download size={18} />
+                            {t?.downloadAll || "Download All"}
+                        </Button>
+
+                        <Button
                             onClick={async () => {
-                                if (selectedIds.size === 0) return alert(t?.noImages || "No images selected");
+                                if (selectedIds.size === 0) return alert(t?.noImagesSelected || "No images selected");
                                 if (!confirm(t?.deleteConfirm || "Delete selected images?")) return;
                                 // Bulk delete
                                 for (const id of Array.from(selectedIds)) {
