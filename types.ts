@@ -82,6 +82,9 @@ export interface TranslationStrings {
   uploadNew: string;
   uploading: string;
   noImages: string;
+  noImagesSelected: string;
+  downloadSelected: string;
+  downloadAll: string;
   deleteConfirm: string;
   uploadFailed: string;
   deleteFailed: string;
